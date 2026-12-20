@@ -33,7 +33,7 @@ public sealed record ApprovalRequestEvent(string NodeId, ApprovalDto Approval) :
 public sealed record ApprovalResolvedEvent(string NodeId, string ApprovalId, ApprovalDecision Decision) : BackendEvent("approval.resolved");
 
 /// <summary>一轮结束。</summary>
-public sealed record TurnEndEvent(string TurnId, TurnEndStatus Status, int DurationMs) : BackendEvent("turn.end");
+public sealed record TurnEndEvent(string TurnId, TurnEndStatus Status, int DurationMs, TokenUsageDto? Usage = null) : BackendEvent("turn.end");
 
 /// <summary>运行期错误事件（脚本失败等，不抛异常）。</summary>
 public sealed record ErrorEvent(string? NodeId, string Code, string Message) : BackendEvent("error");

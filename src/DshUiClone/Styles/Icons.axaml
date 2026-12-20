@@ -22,5 +22,11 @@
   <StreamGeometry x:Key="icon-eye">M 1.5,8 C 4,4.5 12,4.5 14.5,8 C 12,11.5 4,11.5 1.5,8 Z M 8,6 A 2,2 0 1 1 8,10 A 2,2 0 1 1 8,6 Z</StreamGeometry>
   <StreamGeometry x:Key="icon-arrow-left">M 13,8 L 3,8 M 7,4 L 3,8 L 7,12</StreamGeometry>
   <StreamGeometry x:Key="icon-spinner">M 8,2 A 6,6 0 1 1 2,8</StreamGeometry>
+  <StreamGeometry x:Key="icon-permission-workspace-write">M 14,6.68994 L 14,4 L 9.40444,2.14859 C 8.49914,1.80919 7.50155,1.80917 6.59624,2.14853 L 2,4 L 2,7.11961 C 2,11.6089 5.44423,13.5975 8.00035,14.5779 C 8.404,14.4231 8.8303,14.2432 9.264,14.035 M 5.5,6.5 L 10.5,6.5 M 5.5,10 L 8.5,10 M 10.37865,13.47795 L 14.23015,8.23882 M 12.5,13 L 15.5,13</StreamGeometry>
+  <StreamGeometry x:Key="icon-agent-preset">M 8,5.28 A 1.6,1.6 0 1 1 8,2.08 A 1.6,1.6 0 1 1 8,5.28 Z M 3.94,12.94 A 1.6,1.6 0 1 1 3.94,9.74 A 1.6,1.6 0 1 1 3.94,12.94 Z M 12.085,12.94 A 1.6,1.6 0 1 1 12.085,9.74 A 1.6,1.6 0 1 1 12.085,12.94 Z M 8,5.28 L 8,7.6 M 6.8,8.3 L 4.9,9.9 M 9.2,8.3 L 11.1,9.9</StreamGeometry>
+  <StreamGeometry x:Key="icon-thumb-up">M 5.5,7 L 5.5,13.3 M 5.5,7 L 8,3 C 8.5,2.6 9.3,2.9 9.5,3.5 L 9.2,6.5 L 12.5,6.5 C 13.3,6.5 13.8,7.3 13.6,8 L 12.8,12 C 12.6,12.8 12,13.3 11.2,13.3 L 5.5,13.3 M 5.5,7 L 3.2,7 L 3.2,13.3 L 5.5,13.3</StreamGeometry>
+  <StreamGeometry x:Key="icon-thumb-down">M 5.5,9 L 5.5,2.7 M 5.5,9 L 8,13 C 8.5,13.4 9.3,13.1 9.5,12.5 L 9.2,9.5 L 12.5,9.5 C 13.3,9.5 13.8,8.7 13.6,8 L 12.8,4 C 12.6,3.2 12,2.7 11.2,2.7 L 5.5,2.7 M 5.5,9 L 3.2,9 L 3.2,2.7 L 5.5,2.7</StreamGeometry>
+  <StreamGeometry x:Key="icon-share">M 8,4.8 A 1.6,1.6 0 1 1 8,1.6 A 1.6,1.6 0 1 1 8,4.8 Z M 3.5,13.4 A 1.6,1.6 0 1 1 3.5,10.2 A 1.6,1.6 0 1 1 3.5,13.4 Z M 12.5,13.4 A 1.6,1.6 0 1 1 12.5,10.2 A 1.6,1.6 0 1 1 12.5,13.4 Z M 6.9,4.6 L 4.6,10.2 M 9.1,4.6 L 11.4,10.2</StreamGeometry>
+  <StreamGeometry x:Key="icon-usage">M 3,4.5 C 3,3.4 5.2,2.5 8,2.5 C 10.8,2.5 13,3.4 13,4.5 C 13,5.6 10.8,6.5 8,6.5 C 5.2,6.5 3,5.6 3,4.5 Z M 3,4.5 L 3,11.5 C 3,12.6 5.2,13.5 8,13.5 C 10.8,13.5 13,12.6 13,11.5 L 13,4.5 M 3,8 C 3,9.1 5.2,10 8,10 C 10.8,10 13,9.1 13,8</StreamGeometry>
   <StreamGeometry x:Key="icon-whale-tail">M 3,13 C 4,8 6,5 8,5 C 10,5 12,7 13,4 C 13,7 11,8.5 9,9 C 10.5,10 12,11 13,12.5 C 10,11.5 8.5,11.5 7,12.5 C 6,12 4.5,12.4 3,13 Z</StreamGeometry>
 </ResourceDictionary>

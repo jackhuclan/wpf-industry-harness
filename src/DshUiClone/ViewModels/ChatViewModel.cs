@@ -194,7 +194,7 @@ public partial class ChatViewModel : ViewModelBase
             TurnHandleDto handle = await _backend.SendMessageAsync(sessionId, text, _settings.Current.ModelId);
             await OnUiAsync(() =>
             {
-                var bubble = new UserMessageViewModel(handle.UserNode.Id, handle.UserNode.CreatedAt)
+                var bubble = new UserMessageViewModel(handle.UserNode.Id, handle.UserNode.CreatedAt, CopyTextAsync)
                 {
                     Text = text,
                     ContainerWidth = ContentWidth,
@@ -466,6 +466,8 @@ public partial class ChatViewModel : ViewModelBase
             {
                 _anchor.IsInterrupted = true;
             }
+
+            _anchor.ApplyCompletion(e.Status, e.DurationMs, e.Usage);
         }
 
         SessionsChanged?.Invoke(this, EventArgs.Empty);
@@ -514,7 +516,7 @@ public partial class ChatViewModel : ViewModelBase
     {
         if (node.Role == NodeRole.User)
         {
-            return new UserMessageViewModel(node.Id, node.CreatedAt)
+            return new UserMessageViewModel(node.Id, node.CreatedAt, CopyTextAsync)
             {
                 Text = node.Text ?? string.Empty,
                 ContainerWidth = ContentWidth,
@@ -557,12 +559,13 @@ public partial class ChatViewModel : ViewModelBase
                 };
 
             default:
-                return new AssistantMessageViewModel(node.Id, node.CreatedAt, CopyTextAsync, () => RetryAsync(node.Id))
+                var assistant = new AssistantMessageViewModel(node.Id, node.CreatedAt, CopyTextAsync, () => RetryAsync(node.Id))
                 {
                     Text = node.Text ?? string.Empty,
-                    IsStreaming = node.Status == NodeStatus.Running,
                     ContainerWidth = ContentWidth,
                 };
+                assistant.ApplySnapshotState(node);
+                return assistant;
         }
     }
 

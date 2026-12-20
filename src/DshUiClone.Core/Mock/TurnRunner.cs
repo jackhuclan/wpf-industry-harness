@@ -1,4 +1,6 @@
+using System.Text;
 using System.Threading.Channels;
+using DshUiClone.Core.DeepSeek;
 using DshUiClone.Core.Errors;
 using DshUiClone.Core.Events;
 using DshUiClone.Core.Models;
@@ -343,7 +345,41 @@ internal sealed class TurnRunner
     private void EmitTurnEnd(TurnEndStatus status)
     {
         int durationMs = (int)Math.Max(0, (_time.GetUtcNow() - _startedAt).TotalMilliseconds);
-        Emit(new TurnEndEvent(_turnId, status, durationMs));
+        TokenUsageDto usage = EstimateUsage();
+        NodeStatus nodeStatus = status == TurnEndStatus.Error ? NodeStatus.Error : NodeStatus.Done;
+        UpdateNode(_assistantNodeId, n => n with { Status = nodeStatus, Usage = usage, DurationMs = durationMs });
+        Emit(new TurnEndEvent(_turnId, status, durationMs, usage));
+    }
+
+    /// <summary>Scripted 演示用量：按会话内用户文本与当前助手文本估算（无真实 tokenizer）。</summary>
+    private TokenUsageDto EstimateUsage()
+    {
+        var inputText = new StringBuilder();
+        var outputText = new StringBuilder();
+        lock (_session)
+        {
+            foreach (ChatNodeDto node in _session.Nodes)
+            {
+                string? text = node.Text;
+                if (string.IsNullOrEmpty(text))
+                {
+                    continue;
+                }
+
+                if (string.Equals(node.Id, _assistantNodeId, StringComparison.Ordinal))
+                {
+                    outputText.Append(text);
+                }
+                else if (node.Role == NodeRole.User)
+                {
+                    inputText.Append(text);
+                }
+            }
+        }
+
+        int input = TokenEstimator.Estimate(inputText.ToString());
+        int output = TokenEstimator.Estimate(outputText.ToString());
+        return new TokenUsageDto(input, output, input + output);
     }
 
     private void AddNodeBeforeAssistant(ChatNodeDto node)

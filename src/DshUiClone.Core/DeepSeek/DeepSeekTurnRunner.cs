@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.Text;
 using System.Threading.Channels;
 using DshUiClone.Core.Events;
 using DshUiClone.Core.Models;
@@ -29,7 +30,12 @@ internal sealed class DeepSeekTurnRunner
     private readonly Func<string> _nextNodeId;
     private readonly Action _onFinished;
     private readonly DateTimeOffset _startedAt;
+    private readonly StringBuilder _outputText = new();
     private string? _reasoningNodeId;
+    private string _promptText = string.Empty;
+    private long? _usageInput;
+    private long? _usageOutput;
+    private long? _usageTotal;
 
     /// <summary>构造单轮执行器（由后端在发送消息时创建）。</summary>
     public DeepSeekTurnRunner(
@@ -95,6 +101,7 @@ internal sealed class DeepSeekTurnRunner
                 name: "DeepSeek Harness");
 
             List<ChatMessage> messages = BuildHistory();
+            _promptText = string.Concat(messages.Select(m => m.Text ?? string.Empty));
             await foreach (AgentResponseUpdate update in agent.RunStreamingAsync(messages, null, null, timeoutCts.Token))
             {
                 ProcessUpdate(update);
@@ -177,14 +184,24 @@ internal sealed class DeepSeekTurnRunner
             if (content is TextReasoningContent reasoning && !string.IsNullOrEmpty(reasoning.Text))
             {
                 EnsureReasoningNode();
+                _outputText.Append(reasoning.Text);
                 AppendText(_reasoningNodeId!, NodeKind.Reasoning, reasoning.Text);
                 Emit(new ReasoningDeltaEvent(_reasoningNodeId!, reasoning.Text));
                 handled = true;
             }
             else if (content is TextContent text && !string.IsNullOrEmpty(text.Text))
             {
+                _outputText.Append(text.Text);
                 AppendText(_assistantNodeId, NodeKind.Text, text.Text);
                 Emit(new TextDeltaEvent(_assistantNodeId, text.Text));
+                handled = true;
+            }
+            else if (content is UsageContent usage && usage.Details is { } details)
+            {
+                // 流式结束 chunk 携带的真实 usage（prompt_tokens / completion_tokens / total_tokens）。
+                _usageInput = details.InputTokenCount;
+                _usageOutput = details.OutputTokenCount;
+                _usageTotal = details.TotalTokenCount;
                 handled = true;
             }
         }
@@ -194,6 +211,7 @@ internal sealed class DeepSeekTurnRunner
             string? fallback = update.Text;
             if (!string.IsNullOrEmpty(fallback))
             {
+                _outputText.Append(fallback);
                 AppendText(_assistantNodeId, NodeKind.Text, fallback);
                 Emit(new TextDeltaEvent(_assistantNodeId, fallback));
             }
@@ -279,7 +297,26 @@ internal sealed class DeepSeekTurnRunner
     private void EmitTurnEnd(TurnEndStatus status)
     {
         int durationMs = (int)Math.Max(0, (_time.GetUtcNow() - _startedAt).TotalMilliseconds);
-        Emit(new TurnEndEvent(_turnId, status, durationMs));
+        TokenUsageDto usage = ResolveUsage();
+        NodeStatus nodeStatus = status == TurnEndStatus.Error ? NodeStatus.Error : NodeStatus.Done;
+        UpdateNode(_assistantNodeId, n => n with { Status = nodeStatus, Usage = usage, DurationMs = durationMs });
+        Emit(new TurnEndEvent(_turnId, status, durationMs, usage));
+    }
+
+    /// <summary>优先取 provider 真实 usage；缺失时按 prompt / 输出文本估算。</summary>
+    private TokenUsageDto ResolveUsage()
+    {
+        if (_usageInput.HasValue || _usageOutput.HasValue || _usageTotal.HasValue)
+        {
+            int input = (int)Math.Max(0, _usageInput ?? 0);
+            int output = (int)Math.Max(0, _usageOutput ?? 0);
+            int total = (int)Math.Max(0, _usageTotal ?? (input + output));
+            return new TokenUsageDto(input, output, total);
+        }
+
+        int estimatedInput = TokenEstimator.Estimate(_promptText);
+        int estimatedOutput = TokenEstimator.Estimate(_outputText.ToString());
+        return new TokenUsageDto(estimatedInput, estimatedOutput, estimatedInput + estimatedOutput);
     }
 
     private void AddNodeBeforeAssistant(ChatNodeDto node)

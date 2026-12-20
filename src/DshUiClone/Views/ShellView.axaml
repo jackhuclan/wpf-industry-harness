@@ -16,8 +16,29 @@
         <ContentControl Content="{Binding Sidebar}" />
       </Border>
 
-      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+        <!-- 顶部视图切换 tab：对话 / 轨迹（设置页隐藏） -->
         <Border Grid.Row="0"
+                Height="40"
+                Padding="20,0,0,0"
+                IsVisible="{Binding IsConversationView}"
+                BorderBrush="{DynamicResource dsw-alias-border-l3}"
+                BorderThickness="0,0,0,0.5">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Classes="trace-tab" Classes.active="{Binding IsChatActive}"
+                    Command="{Binding ShowChatCommand}"
+                    ToolTip.Tip="{x:Static services:Copy.Conversation}">
+              <TextBlock Text="{x:Static services:Copy.Conversation}" />
+            </Button>
+            <Button Classes="trace-tab" Classes.active="{Binding IsTraceActive}"
+                    Command="{Binding ShowTraceCommand}"
+                    ToolTip.Tip="{x:Static services:Copy.Trace}">
+              <TextBlock Text="{x:Static services:Copy.Trace}" />
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1"
                 IsVisible="{Binding HasError}"
                 Background="{DynamicResource dsw-alias-state-warn-tertiary}"
                 Padding="16,8">
@@ -27,7 +48,7 @@
                      Foreground="{DynamicResource dsw-alias-state-error-primary}"
                      TextWrapping="Wrap" />
         </Border>
-        <ContentControl Grid.Row="1" Content="{Binding CurrentView}" />
+        <ContentControl Grid.Row="2" Content="{Binding CurrentView}" />
       </Grid>
     </Grid>
 

@@ -68,8 +68,8 @@ public static class MockSeed
     /// <summary>模型种子（deepseek-v3 非推理 / deepseek-r1 推理）。</summary>
     public static IReadOnlyList<ModelDto> Models { get; } =
     [
-        new ModelDto("deepseek-v3", "DeepSeek V3", "DeepSeek", false),
-        new ModelDto("deepseek-r1", "DeepSeek R1", "DeepSeek", true),
+        new ModelDto("deepseek-v3", "DeepSeek-V4.1-Flash", "DeepSeek", false),
+        new ModelDto("deepseek-r1", "DeepSeek-V4-Pro", "DeepSeek", true),
     ];
 
     /// <summary>剧本 0：文本回复（标题 + 段落 + 代码块 + 列表）。</summary>

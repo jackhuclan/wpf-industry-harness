@@ -26,6 +26,9 @@
     <DataTemplate DataType="vm:SettingsViewModel" x:DataType="vm:SettingsViewModel">
       <views:SettingsView />
     </DataTemplate>
+    <DataTemplate DataType="vm:TraceViewModel" x:DataType="vm:TraceViewModel">
+      <views:TraceView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SidebarViewModel" x:DataType="vm:SidebarViewModel">
       <views:SidebarView />
     </DataTemplate>

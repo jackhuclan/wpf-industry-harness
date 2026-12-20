@@ -26,6 +26,7 @@ public partial class ShellViewModel : ViewModelBase
     private readonly SidebarViewModel _sidebar;
     private readonly ChatViewModel? _chat;
     private readonly SettingsViewModel? _settingsVm;
+    private readonly TraceViewModel? _trace;
     private readonly ISettingsStore? _store;
 
     /// <summary>数据是否已就绪。</summary>
@@ -61,8 +62,11 @@ public partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isDrawerOpen;
 
-    /// <summary>当前主视图（ChatViewModel 或 SettingsViewModel）。</summary>
+    /// <summary>当前主视图（ChatViewModel / TraceViewModel / SettingsViewModel）。</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsChatActive))]
+    [NotifyPropertyChangedFor(nameof(IsTraceActive))]
+    [NotifyPropertyChangedFor(nameof(IsConversationView))]
     private object? _currentView;
 
     /// <summary>窗口标题（随会话标题变化）。</summary>
@@ -71,6 +75,15 @@ public partial class ShellViewModel : ViewModelBase
 
     /// <summary>是否有顶部错误。</summary>
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
+    /// <summary>当前是否在对话视图（顶部 tab 选中态）。</summary>
+    public bool IsChatActive => CurrentView is ChatViewModel;
+
+    /// <summary>当前是否在轨迹视图（顶部 tab 选中态）。</summary>
+    public bool IsTraceActive => CurrentView is TraceViewModel;
+
+    /// <summary>是否显示顶部对话/轨迹 tab（设置页隐藏）。</summary>
+    public bool IsConversationView => CurrentView is ChatViewModel or TraceViewModel;
 
     /// <summary>侧边栏 VM。</summary>
     public SidebarViewModel Sidebar => _sidebar;
@@ -81,6 +94,9 @@ public partial class ShellViewModel : ViewModelBase
     /// <summary>设置页 VM（T05 起非空）。</summary>
     public SettingsViewModel? Settings => _settingsVm;
 
+    /// <summary>轨迹页 VM。</summary>
+    public TraceViewModel? Trace => _trace;
+
     /// <summary>构造（聊天 / 设置 VM 为可选参数，便于分阶段装配与测试）。</summary>
     public ShellViewModel(
         IHarnessBackend backend,
@@ -88,7 +104,8 @@ public partial class ShellViewModel : ViewModelBase
         SidebarViewModel sidebar,
         ChatViewModel? chat = null,
         SettingsViewModel? settings = null,
-        ISettingsStore? store = null)
+        ISettingsStore? store = null,
+        TraceViewModel? trace = null)
     {
         _backend = backend;
         _coordinator = coordinator;
@@ -96,6 +113,7 @@ public partial class ShellViewModel : ViewModelBase
         _chat = chat;
         _settingsVm = settings;
         _store = store;
+        _trace = trace;
 
         _sidebar.SessionSelected += OnSessionSelected;
         _sidebar.SessionDeleted += OnSessionDeleted;
@@ -137,7 +155,7 @@ public partial class ShellViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Trace.WriteLine($"[shell] initialize failed: {ex}");
+            System.Diagnostics.Trace.WriteLine($"[shell] initialize failed: {ex}");
             await OnUiAsync(() =>
             {
                 ErrorMessage = ex.Message;
@@ -195,6 +213,21 @@ public partial class ShellViewModel : ViewModelBase
             CurrentView = _chat;
         }
 
+        UpdateWindowTitle();
+    }
+
+    /// <summary>切换到轨迹页（刷新当前会话轨迹）。</summary>
+    [RelayCommand]
+    private async Task ShowTraceAsync()
+    {
+        if (_trace is null)
+        {
+            return;
+        }
+
+        IsDrawerOpen = false;
+        CurrentView = _trace;
+        await _trace.RefreshAsync();
         UpdateWindowTitle();
     }
 
@@ -284,6 +317,15 @@ public partial class ShellViewModel : ViewModelBase
 
     private void UpdateWindowTitle()
     {
+        if (CurrentView is TraceViewModel)
+        {
+            string? traceSession = _trace?.SessionTitle;
+            WindowTitle = string.IsNullOrWhiteSpace(traceSession)
+                ? string.Format(Copy.WindowTitleFormat, Copy.Trace, Copy.AppName)
+                : string.Format(Copy.WindowTitleFormat, traceSession, Copy.AppName);
+            return;
+        }
+
         string? sessionTitle = _chat?.ActiveSessionTitle;
         WindowTitle = string.IsNullOrWhiteSpace(sessionTitle)
             ? Copy.AppName

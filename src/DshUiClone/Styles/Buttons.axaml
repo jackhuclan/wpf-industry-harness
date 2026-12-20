@@ -254,10 +254,72 @@
     <Setter Property="Opacity" Value="0.4" />
   </Style>
 
-  <!-- 模式 / 模型 chip：高 28 / 圆角 8 / padding 0 20 0 8 / 13-20 wt500 -->
+  <!-- 模型选择 trigger（chip）：高 28 / 圆角 8 / padding 8 0 4 0 / gap 4 / 13-20 wt400 / 前景 label-secondary -->
   <Style Selector="Button.chip">
     <Setter Property="Height" Value="28" />
-    <Setter Property="Padding" Value="8,0,20,0" />
+    <Setter Property="Padding" Value="8,0,4,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.chip /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+
+  <!-- Hero 工作区 chip：高 28 / 圆角 8 / padding 8 0 / gap 4 / 13-20 wt500 / 前景 label-primary -->
+  <Style Selector="Button.hero-workspace-chip">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.hero-workspace-chip /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+  <Style Selector="Button.hero-workspace-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+
+  <!-- Hero 预设 chip：高 28 / 圆角 8 / padding 12 0 4 0 / gap 4 / 13-20 wt500 / 前景 label-secondary -->
+  <Style Selector="Button.hero-preset-chip">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="12,0,4,0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.hero-preset-chip /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Button.hero-preset-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+
+  <!-- 权限 trigger（工作区内修改）：高 28 / 圆角 8 / padding 12 0 4 0 / gap 4 / 13-20 wt500 / 前景 label-secondary -->
+  <Style Selector="Button.permission-chip">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="12,0,4,0" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
@@ -266,7 +328,10 @@
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.permission-chip /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Button.permission-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
   </Style>
@@ -298,5 +363,33 @@
     <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
     <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-state-business-primary}" />
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+
+  <!-- 消息底栏图标按钮：24×24 / 圆角 6 / padding 4 / 透明底 / 前景 label-secondary；hover 交互底；active 转 business-primary -->
+  <Style Selector="Button.footer-icon">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinWidth" Value="24" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.footer-icon /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Button.footer-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+  </Style>
+  <Style Selector="Button.footer-icon.active">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+  <Style Selector="Button.footer-icon.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
   </Style>
 </Styles>

@@ -150,4 +150,128 @@
     <Setter Property="LineHeight" Value="18" />
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-error-primary}" />
   </Style>
+
+  <!-- 上下文用量胶囊：高 22 / 圆角 11 / padding 8 0 / business-tertiary 底 / 12-18 wt500 -->
+  <Style Selector="Border.context-pill">
+    <Setter Property="Height" Value="22" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-tertiary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.context-pill-text">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ==================== 轨迹页 ==================== -->
+  <!-- 顶部 tab（对话 / 轨迹）：底栏 0.5px、选中 primary 字 + 2px 下划线 -->
+  <Style Selector="Button.trace-tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-tertiary}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.trace-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Button.trace-tab.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+
+  <!-- 轨迹角色徽章：小圆角标签，按角色使用语义色 -->
+  <Style Selector="Border.trace-badge">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.trace-badge-text">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Border.trace-badge.system">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-bg-layer-3}" />
+  </Style>
+  <Style Selector="Border.trace-badge.system TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.user">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-tertiary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.user TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.context">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover-solid}" />
+  </Style>
+  <Style Selector="Border.trace-badge.context TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-tertiary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.assistant">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-tertiary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.assistant TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary-bluish}" />
+  </Style>
+  <Style Selector="Border.trace-badge.reasoning">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-warn-tertiary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.reasoning TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-warn-primary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.tool">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-done-primary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.tool TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-on-color}" />
+  </Style>
+  <Style Selector="Border.trace-badge.approval">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-warn-tertiary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.approval TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-warn-primary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.error">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-error-primary}" />
+  </Style>
+  <Style Selector="Border.trace-badge.error TextBlock.trace-badge-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-on-color}" />
+  </Style>
+
+  <!-- 轨迹轮次分组卡 -->
+  <Style Selector="Border.trace-turn">
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-border-l3}" />
+    <Setter Property="BorderThickness" Value="0,0,0,0.5" />
+    <Setter Property="Padding" Value="0,8,0,12" />
+  </Style>
+
+  <!-- 轨迹条目行（hover 微亮） -->
+  <Style Selector="Border.trace-entry">
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="Border.trace-entry:pointerover">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+  </Style>
+
+  <!-- 轨迹占比条：细高条、圆角、左右两段 -->
+  <Style Selector="Border.trace-bar-track">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover-solid}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.trace-bar-output">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+  <Style Selector="Border.trace-bar-tool">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-done-primary}" />
+  </Style>
 </Styles>

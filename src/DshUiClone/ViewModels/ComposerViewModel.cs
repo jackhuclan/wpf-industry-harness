@@ -48,6 +48,9 @@ public partial class ComposerViewModel : ViewModelBase
     /// <summary>当前模型显示名。</summary>
     public string SelectedModelLabel => Models.FirstOrDefault(m => m.Id == SelectedModelId)?.Label ?? SelectedModelId;
 
+    /// <summary>上下文用量胶囊文本（设计基线；后续可接真实 usage）。</summary>
+    public string ContextTokensText => "1214";
+
     /// <summary>输入区最小高度（Hero 52 / docked 36）。</summary>
     public double ComposerMinHeight => IsHero ? 52.0 : 36.0;
 

@@ -169,9 +169,23 @@
     </Grid>
     </Border>
 
-    <!-- 收起轨：56 宽图标轨（logo / 新建 / 会话图标 / 设置） -->
+    <!-- 收起轨：56 宽图标轨（展开 / logo / 新建 / 会话图标 / 设置） -->
     <Border IsVisible="{Binding IsRail}" Padding="6,8">
     <StackPanel Spacing="6">
+      <!-- 展开入口：收起后点此回到 280 展开态（CollapseSidebar → CollapseRequested → ToggleSidebar 反转） -->
+      <Button Classes="round-icon"
+              HorizontalAlignment="Center"
+              Command="{Binding CollapseSidebarCommand}"
+              ToolTip.Tip="{x:Static services:Copy.OpenSidebar}">
+        <Path Data="{StaticResource icon-panel-left}"
+              Stroke="{DynamicResource dsw-alias-label-primary}"
+              StrokeThickness="1.5"
+              StrokeLineCap="Round"
+              StrokeJoin="Round"
+              Width="16"
+              Height="16"
+              Stretch="None" />
+      </Button>
       <Border Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
         <controls:FishLogo Width="26"
                            Height="19.1"

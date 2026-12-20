@@ -58,3 +58,26 @@
 | 10 | 停止后锚点 | `turn.end(Stopped)` 时给最后一个助手锚点置 `IsInterrupted`；已生成文本保留（节点不删除），与 PRD §4.5 一致。 |
 | 11 | xunit 栈 | 采用 xunit.v3 3.2.2（`Avalonia.Headless.XUnit 12.0.4` 硬依赖），测试工程 `OutputType=Exe`；`dotnet test` 与 `dotnet run --project tests/DshUiClone.Tests` 均可执行（本机用前者）。 |
 | 12 | 测试工程 `NoWarn xUnit1051` | 仅屏蔽 xunit 分析器对「未传 `TestContext.Current.CancellationToken`」的提示，不影响断言与覆盖。 |
+
+## 5. 增量修复（侧栏展开 Bug + Hero 对齐官方截图）
+
+### 5.1 侧栏收起后无法展开（根因与修复）
+- 根因：`SidebarView.axaml` 的「收起」按钮只存在于展开态分支（且 rail 分支无任何展开入口）；`ShellView.axaml` 的浮动打开按钮仅 `IsMobile` 显示；`ShellViewModel.ToggleSidebar()` 虽可逆但 rail 态无 UI 触发。
+- 修复：在 `SidebarView.axaml` rail 分支（`IsVisible="{Binding IsRail}"`）顶部新增 `Button Classes="round-icon"`，`Command="{Binding CollapseSidebarCommand}"`（→ `CollapseRequested` → `ShellViewModel.ToggleSidebar` 反转回 280），`ToolTip.Tip` 绑定 `Copy.OpenSidebar`，图标 `icon-panel-left`。未引入新状态源，`OnWindowWidthChanged` 三档与抽屉逻辑不变。
+- 回归测试：`tests/DshUiClone.Tests/Headless/SidebarExpandRegressionTests.cs`（2 用例）：1440 宽 `ToggleSidebarCommand` 收轨（IsRail/Sidebar.IsRail/SidebarWidth=56）→ 视觉树唯一可见且 `Command == Sidebar.CollapseSidebarCommand` 的按钮 → 执行后回到 280 展开态；1000 宽自动 rail 同样可展开。
+
+### 5.2 Hero / 输入卡对齐官方截图
+- `HeroView.axaml`：FishLogo → 34×25.02；删除 360 宽 `workspace-row`，改为与输入卡等宽（`Width=ComposerWidth`）且内容左对齐的 chip 行：`hero-workspace-chip`（`icon-folder`16 + 工作区名 + chevron12，label-primary）与 `hero-preset-chip`（`icon-agent-preset`16 + 「标准模式」+ chevron12，label-secondary），均静态无 Command。
+- `DeepSeekOptions`：工作区名 `工作区` → `默认工作区`；模型显示名 → `DeepSeek-V4.1-Flash` / `DeepSeek-V4-Pro`（Id 仍 `deepseek-v3` / `deepseek-r1`，API 映射不变）；`MockSeed` 同步模型显示名，`MockSeed.Workspaces` 保持 `工作区`（契约测试断言）。
+- `Copy`：`PlaceholderHero` / `PlaceholderDocked` 单行中文逗号；新增 `PermissionLabel=工作区内修改`、`AgentPresetLabel=标准模式`、`ModelEffort=High`、`InputCommandsTip=添加文件或调用指令`（源 locale `input.commands`）。
+- `ComposerView.axaml` + `ComposerViewModel` + `Icons.axaml` + `Styles`：`+` 按钮 tooltip 改为 `InputCommandsTip`；左下模式 chip 换成 `permission-chip`（`icon-permission-workspace-write` 取源 `PermissionIcon.tsx` WorkspaceWriteArtwork 三 path 合一，描边 1.3 +「工作区内修改」+ chevron）；右下新增 `context-pill`「1214」（`ComposerViewModel.ContextTokensText`，设计基线，可后接真实 usage）；模型 chip 改为官方 trigger 样式（`Button.chip` padding 8,0,4,0 / wt400 / label-secondary），后接 `High`（caption 色）与 chevron（caption 色）。新增图标 `icon-agent-preset`（源 `agent-preset-outline` 简化描边版）与 `icon-permission-workspace-write`。
+- 同步更新断言：`UiFlowExtraTests` 模型显示名 → `DeepSeek-V4-Pro`。
+- 自验：`dotnet build DshUiClone.sln -c Release` → 0 警告 0 错误；`dotnet test DshUiClone.sln -c Release` → **137/137 通过**（原 135 + 新增 2）；静态守卫（裸色值 / 样式类白名单 / 编译绑定 / 契约形状）全绿。
+
+## 6. 对话区元信息、操作反馈与 token 用量
+
+- Core 契约（向后兼容）：`TokenUsageDto(InputTokens, OutputTokens, TotalTokens)`；`TurnEndEvent(..., TokenUsageDto? Usage = null)`；`ChatNodeDto` 新增可选 `Usage` / `DurationMs`（仅助手正文节点）；新增 `Core/DeepSeek/TokenEstimator.Estimate(text)`（CJK≈1 字/token、其余 4 字符/token，向上取整，空串 0）。
+- DeepSeekTurnRunner：`ProcessUpdate` 新增 `UsageContent` 分支，缓存 `Details.InputTokenCount/OutputTokenCount/TotalTokenCount`；同时累积 prompt（`BuildHistory` 文本）与输出（正文 + 思考增量）用于兜底估算；`EmitTurnEnd` 统一解析 usage（优先真实，否则估算）→ 更新助手节点 `Status/Usage/DurationMs` 快照 + 广播带 usage 的 `turn.end`。
+- Scripted TurnRunner：`EmitTurnEnd` 遍历会话节点（用户文本 → 输入，当前助手文本 → 输出）用 `TokenEstimator` 估算 usage，同样回写助手节点快照。
+- VM：`ChatNodeViewModel.TimeText`（本地 HH:mm）；`UserMessageViewModel` 新增 `CopyCommand` + `IsCopied`（1.5s 自动复位）；`AssistantMessageViewModel` 新增 `StatusText/HasStatus/UsageText/HasUsage/UsageDetailTip/IsCopied/IsLiked/IsDisliked`、`CopyCommand`、`ToggleLikeCommand`/`ToggleDislikeCommand`（互斥）、`ApplyCompletion`（Done/Stopped/Error + 秒数取整）、`ApplySnapshotState`（快照恢复状态行/用量）、`FormatCount`（≥1000 → 18.1K）；`ChatViewModel.FinishTurn` 调 `ApplyCompletion`，快照恢复调 `ApplySnapshotState`，用户 VM 注入 `CopyTextAsync`。
+- View/样式：`ChatView.axaml` 用户气泡下右对齐元信息行（时间 + copy + 已复制）；助手模板改为 状态行（用时 + chevron）+ 1px `border-l1` 分隔线 + Markdown + 已中断标记 + 底栏（copy/👍/👎/share/用量胶囊/时间）；新增 `Button.footer-icon`（24×24/圆角 6/hover 交互底/active business-primary，定义于 `Styles/Buttons.axaml`）与图标 `icon-thumb-up`、`icon-thumb-down`、`icon-share`、`icon-usage`；移除旧 `msg-actions`（copy/retry）块；`RetryCommand` 保留兼容。

@@ -97,7 +97,48 @@ public class DeepSeekBackendTests
     }
 
     [Fact]
-    public async Task AuthFailure_401_EmitsAuthFailedError_And_EndsWithError()
+    public async Task StreamingTurn_RealUsage_FlowsToTurnEnd_AndAssistantSnapshot()
+    {
+        using var stub = new StubDeepSeekServer
+        {
+            Usage = new Dictionary<string, object?>
+            {
+                ["prompt_tokens"] = 9,
+                ["completion_tokens"] = 1,
+                ["total_tokens"] = 10,
+            },
+        };
+        var options = new DeepSeekOptions { ApiKey = "test-key", BaseUrl = stub.BaseUrl };
+        var backend = new DeepSeekHarnessBackend(options: options);
+        SessionDto session = await backend.CreateSessionAsync();
+
+        TurnHandleDto handle = await backend.SendMessageAsync(session.Id, "你好", "deepseek-v3");
+        TokenUsageDto? usage = null;
+        int durationMs = -1;
+        await foreach (BackendEvent evt in backend.SubscribeEventsAsync(session.Id, handle.TurnId))
+        {
+            if (evt is TurnEndEvent end)
+            {
+                usage = end.Usage;
+                durationMs = end.DurationMs;
+            }
+        }
+
+        Assert.NotNull(usage);
+        Assert.Equal(9, usage!.InputTokens);
+        Assert.Equal(1, usage.OutputTokens);
+        Assert.Equal(10, usage.TotalTokens);
+        Assert.True(durationMs >= 0);
+
+        SessionDetailDto detail = await backend.GetSessionAsync(session.Id);
+        ChatNodeDto assistant = detail.Nodes.Single(n => n.Role == NodeRole.Assistant);
+        Assert.Equal(NodeStatus.Done, assistant.Status);
+        Assert.Equal(usage, assistant.Usage);
+        Assert.Equal(durationMs, assistant.DurationMs);
+    }
+
+    [Fact]
+    public async Task AuthFailure_401_EmitsAuthFailedError_AndEndsWithError()
     {
         using var stub = new StubDeepSeekServer { ResponseStatus = 401 };
         var options = new DeepSeekOptions { ApiKey = "bad-key", BaseUrl = stub.BaseUrl };
@@ -204,6 +245,9 @@ public class DeepSeekBackendTests
 
         public string[] Chunks { get; set; } = ["你好", "，世界"];
 
+        /// <summary>非空时附加到结束 chunk 的 usage 字段（模拟 DeepSeek 真实用量）。</summary>
+        public Dictionary<string, object?>? Usage { get; set; }
+
         public StubDeepSeekServer()
         {
             int port = GetFreePort();
@@ -283,7 +327,7 @@ public class DeepSeekBackendTests
                         builder.Append("data: ").Append(BuildChunk(chunk, null)).Append("\n\n");
                     }
 
-                    builder.Append("data: ").Append(BuildChunk(null, "stop")).Append("\n\n");
+                    builder.Append("data: ").Append(BuildChunk(null, "stop", Usage)).Append("\n\n");
                     builder.Append("data: [DONE]\n\n");
                     byte[] payload = Encoding.UTF8.GetBytes(builder.ToString());
                     context.Response.OutputStream.Write(payload, 0, payload.Length);
@@ -304,7 +348,7 @@ public class DeepSeekBackendTests
             }
         }
 
-        private static string BuildChunk(string? content, string? finishReason)
+        private static string BuildChunk(string? content, string? finishReason, Dictionary<string, object?>? usage = null)
         {
             var delta = new Dictionary<string, object?>();
             if (content is not null)
@@ -326,6 +370,11 @@ public class DeepSeekBackendTests
                 ["model"] = "deepseek-chat",
                 ["choices"] = new object[] { choice },
             };
+            if (usage is not null)
+            {
+                root["usage"] = usage;
+            }
+
             return JsonSerializer.Serialize(root);
         }
     }

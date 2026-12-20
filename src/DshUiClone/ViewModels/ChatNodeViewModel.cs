@@ -19,6 +19,9 @@ public abstract class ChatNodeViewModel : ViewModelBase
     /// <summary>创建时间。</summary>
     public DateTimeOffset CreatedAt { get; }
 
+    /// <summary>消息时间文本（本地时区 HH:mm，12/18 元信息行使用）。</summary>
+    public string TimeText => CreatedAt.ToLocalTime().ToString("HH:mm");
+
     /// <summary>流内边距（由具体节点类型给出；模板绑定到根容器）。</summary>
     public Thickness Margin { get; protected set; }
 

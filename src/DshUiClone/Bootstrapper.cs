@@ -49,13 +49,19 @@ public static class Bootstrapper
         services.AddSingleton(sp => new SettingsViewModel(
             sp.GetRequiredService<SettingsCoordinator>(),
             sp.GetRequiredService<IHarnessBackend>()));
+        services.AddSingleton(sp => new TraceViewModel(
+            sp.GetRequiredService<IHarnessBackend>(),
+            sp.GetRequiredService<ChatViewModel>(),
+            sp.GetRequiredService<SettingsCoordinator>(),
+            sp.GetRequiredService<IClipboardService>()));
         services.AddSingleton(sp => new ShellViewModel(
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<SettingsCoordinator>(),
             sp.GetRequiredService<SidebarViewModel>(),
             sp.GetRequiredService<ChatViewModel>(),
             sp.GetRequiredService<SettingsViewModel>(),
-            sp.GetRequiredService<ISettingsStore>()));
+            sp.GetRequiredService<ISettingsStore>(),
+            sp.GetRequiredService<TraceViewModel>()));
         return services.BuildServiceProvider();
     }
 }

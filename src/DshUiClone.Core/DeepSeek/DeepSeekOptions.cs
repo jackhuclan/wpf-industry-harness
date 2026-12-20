@@ -42,8 +42,8 @@ public sealed class DeepSeekOptions
     /// <summary>界面可选模型列表。</summary>
     public static IReadOnlyList<ModelDto> Models { get; } =
     [
-        new ModelDto(DefaultModelId, "DeepSeek V3", "DeepSeek", false),
-        new ModelDto(ReasoningModelId, "DeepSeek R1", "DeepSeek", true),
+        new ModelDto(DefaultModelId, "DeepSeek-V4.1-Flash", "DeepSeek", false),
+        new ModelDto(ReasoningModelId, "DeepSeek-V4-Pro", "DeepSeek", true),
     ];
 
     /// <summary>默认设置（浅色 / 14px / deepseek-v3）。</summary>
@@ -52,7 +52,7 @@ public sealed class DeepSeekOptions
     /// <summary>工作区种子（本地默认工作区）。</summary>
     public static IReadOnlyList<WorkspaceDto> Workspaces { get; } =
     [
-        new WorkspaceDto(DefaultWorkspaceId, "工作区", "/workspace"),
+        new WorkspaceDto(DefaultWorkspaceId, "默认工作区", "/workspace"),
     ];
 
     /// <summary>将界面模型 Id 映射为 DeepSeek API 的 model 名称。</summary>

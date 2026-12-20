@@ -25,6 +25,9 @@ public sealed record ApprovalDto(string ApprovalId, string Headline, string? Des
 /// <summary>错误信息（错误行或错误事件使用）。</summary>
 public sealed record ErrorInfoDto(string Title, string Message, string? Code);
 
+/// <summary>单轮 token 用量（来自 provider usage；流式结束后可得）。</summary>
+public sealed record TokenUsageDto(int InputTokens, int OutputTokens, int TotalTokens);
+
 /// <summary>会话流中的单个节点（同一 DTO 供快照与事件引用）。</summary>
 public sealed record ChatNodeDto
 {
@@ -37,6 +40,12 @@ public sealed record ChatNodeDto
     public ToolInfoDto? Tool { get; init; }
     public ApprovalDto? Approval { get; init; }
     public ErrorInfoDto? Error { get; init; }
+
+    /// <summary>单轮 token 用量（仅助手正文节点；流式结束后可得）。</summary>
+    public TokenUsageDto? Usage { get; init; }
+
+    /// <summary>单轮耗时毫秒（仅助手正文节点；流式结束后可得）。</summary>
+    public int? DurationMs { get; init; }
 }
 
 /// <summary>首屏一次性数据。</summary>

@@ -22,10 +22,14 @@ public static class Copy
     public const string HeroTitle = "探索未至之境";
     public const string PreviewBadge = "预览版";
     public const string SelectWorkspace = "选择工作区";
-    public const string PlaceholderHero = "描述你想要构建的内容,\n调用指令, @ 文件或对话";
-    public const string PlaceholderDocked = "发消息或创建任务,\n调用指令, @ 文件或对话";
+    public const string PlaceholderHero = "描述你想要构建的内容，/ 调用指令，@ 文件或对话";
+    public const string PlaceholderDocked = "发消息或创建任务，/ 调用指令，@ 文件或对话";
     public const string PlaceholderNoWorkspace = "选择一个工作区开始";
     public const string ModeLabel = "智能体";
+    public const string PermissionLabel = "工作区内修改";
+    public const string AgentPresetLabel = "标准模式";
+    public const string ModelEffort = "High";
+    public const string InputCommandsTip = "添加文件或调用指令";
 
     // 运行态
     public const string Running = "深度求索中";
@@ -74,8 +78,49 @@ public static class Copy
     public const string VersionValue = "0.1.0";
     public const string SettingsFile = "设置文件";
 
+    // 消息元信息 / 用量
+    public const string CompletedStatusFormat = "已完成，用时 {0} 秒";
+    public const string CompletedStatus = "已完成";
+    public const string StoppedStatusFormat = "已停止，用时 {0} 秒";
+    public const string StoppedStatus = "已停止";
+    public const string ErrorStatus = "执行失败";
+    public const string UsageFormat = "用量 {0} tok";
+    public const string UsageTipFormat = "输入 {0} · 输出 {1} tok";
+    public const string Copied = "已复制";
+    public const string Like = "点赞";
+    public const string Dislike = "点踩";
+    public const string Share = "分享";
+
     // 错误
     public const string EmptyMessage = "消息内容不能为空";
     public const string SendFailed = "发送失败";
     public const string LoadFailed = "加载失败";
+
+    // 轨迹
+    public const string Conversation = "对话";
+    public const string Trace = "轨迹";
+    public const string TraceRounds = "轮次";
+    public const string TraceCalls = "调用";
+    public const string TraceOutput = "输出";
+    public const string TraceTool = "工具";
+    public const string TraceSearch = "搜索轨迹";
+    public const string TraceEmpty = "暂无轨迹记录";
+    public const string TraceEmptyHint = "发送一条消息后即可查看执行轨迹";
+    public const string TraceRoundFormat = "第 {0} 轮";
+    public const string TraceRoleSystem = "系统";
+    public const string TraceRoleUser = "用户";
+    public const string TraceRoleContext = "上下文";
+    public const string TraceRoleAssistant = "助手";
+    public const string TraceRoleReasoning = "思考";
+    public const string TraceRoleApproval = "审批";
+    public const string TraceRoleError = "错误";
+    public const string SystemPromptInitial = "初始系统提示词";
+    public const string ContextSessionReminderFormat = "<system-reminder> 当前会话：{0} · 工作区：{1} · 模型：{2}</system-reminder>";
+    public const string ContextSkillsReminder = "<system-reminder> 已加载技能：复用既有组件、样式与接口，遵循分层架构约束。</system-reminder>";
+    public const string TraceRefresh = "刷新轨迹";
+    public const string TraceClearSearch = "清空搜索";
+    public const string TraceStatsFormat = "共 {0} 轮次 · {1} 次调用";
+    public const string TraceLegend = "输出 / 工具 占比";
+    public const string TraceExpand = "展开";
+    public const string TraceCollapse = "折叠";
 }

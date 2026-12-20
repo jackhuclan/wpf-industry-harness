@@ -463,7 +463,7 @@ public class ArchitectureGuardTests
         Assert.Equal(["UserName", "Workspaces", "Models", "Settings", "ActiveWorkspaceId"], Parameters<BootstrapDto>());
         Assert.Equal(["Title", "Message", "Code"], Parameters<ErrorInfoDto>());
         Assert.Equal(["NodeId", "Code", "Message"], Parameters<ErrorEvent>());
-        Assert.Equal(["TurnId", "Status", "DurationMs"], Parameters<TurnEndEvent>());
+        Assert.Equal(["TurnId", "Status", "DurationMs", "Usage"], Parameters<TurnEndEvent>());
     }
 
     private static HashSet<string> KeysOf(XElement dictionary, XNamespace x)

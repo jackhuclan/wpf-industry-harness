@@ -277,7 +277,7 @@ public class UiFlowExtraTests
         composer.ModelOptions[1].SelectCommand.Execute(null);
         Assert.False(composer.IsMenuOpen);
         Assert.Equal("deepseek-r1", composer.SelectedModelId);
-        Assert.Equal("DeepSeek R1", composer.SelectedModelLabel);
+        Assert.Equal("DeepSeek-V4-Pro", composer.SelectedModelLabel);
         await WaitUntilAsync(() => store.Saved?.ModelId == "deepseek-r1");
         Assert.Equal("deepseek-r1", (await backend.GetSettingsAsync()).ModelId);
 
