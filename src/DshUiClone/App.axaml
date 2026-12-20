@@ -1,0 +1,46 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DshUiClone.ViewModels"
+             xmlns:views="using:DshUiClone.Views"
+             x:Class="DshUiClone.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Styles/Tokens.axaml" />
+        <ResourceInclude Source="/Styles/Metrics.axaml" />
+        <ResourceInclude Source="/Styles/Icons.axaml" />
+        <ResourceInclude Source="/Styles/ScrollBarTheme.axaml" />
+        <ResourceInclude Source="/Styles/ControlThemes.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:ShellViewModel" x:DataType="vm:ShellViewModel">
+      <views:ShellView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ChatViewModel" x:DataType="vm:ChatViewModel">
+      <views:ChatView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel" x:DataType="vm:SettingsViewModel">
+      <views:SettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SidebarViewModel" x:DataType="vm:SidebarViewModel">
+      <views:SidebarView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ApprovalCardViewModel" x:DataType="vm:ApprovalCardViewModel">
+      <views:ApprovalCardView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ComposerViewModel" x:DataType="vm:ComposerViewModel">
+      <views:ComposerView />
+    </DataTemplate>
+  </Application.DataTemplates>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="/Styles/Base.axaml" />
+    <StyleInclude Source="/Styles/Buttons.axaml" />
+    <StyleInclude Source="/Styles/Controls.axaml" />
+  </Application.Styles>
+</Application>

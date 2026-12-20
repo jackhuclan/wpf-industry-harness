@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DshUiClone.ViewModels"
+             xmlns:views="using:DshUiClone.Views"
+             xmlns:controls="using:DshUiClone.Controls"
+             xmlns:services="using:DshUiClone.Services"
+             x:Class="DshUiClone.Views.HeroView"
+             x:DataType="vm:ChatViewModel">
+  <Grid Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel Spacing="12" HorizontalAlignment="Center">
+      <!-- 标题行：鲸鱼 24 + 26/32 wt500 标题 + 预览版徽标 -->
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+        <controls:FishLogo Width="24"
+                           Height="17.66"
+                           Foreground="{DynamicResource dsw-alias-label-primary}"
+                           VerticalAlignment="Center" />
+        <TextBlock Text="{x:Static services:Copy.HeroTitle}"
+                   FontSize="26"
+                   LineHeight="32"
+                   FontWeight="Medium"
+                   VerticalAlignment="Center" />
+        <Border Classes="badge-preview" VerticalAlignment="Top" Margin="0,3,0,0">
+          <TextBlock Classes="badge-preview-text" Text="{x:Static services:Copy.PreviewBadge}" />
+        </Border>
+      </StackPanel>
+
+      <!-- 工作区行：高 28 / 13-20 wt500 / max 360 -->
+      <Button Classes="workspace-row" Width="360" MaxWidth="360" HorizontalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Path Grid.Column="0"
+                Data="{StaticResource icon-folder}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                StrokeJoin="Round"
+                Width="16"
+                Height="16"
+                Stretch="None"
+                VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding WorkspaceName}"
+                     FontSize="13"
+                     LineHeight="20"
+                     FontWeight="Medium"
+                     Margin="6,0,0,0"
+                     VerticalAlignment="Center" />
+          <Path Grid.Column="2"
+                Data="{StaticResource icon-chevron-down}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                Width="12"
+                Height="12"
+                Stretch="None"
+                VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <!-- 输入卡（Hero 态最小高 52） -->
+      <ContentControl Content="{Binding Composer}"
+                      Width="{Binding ComposerWidth}"
+                      HorizontalAlignment="Center" />
+      <TextBlock Classes="danger"
+                 Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding HasError}"
+                 Width="{Binding ComposerWidth}"
+                 Margin="8,0,0,0" />
+    </StackPanel>
+  </Grid>
+</UserControl>

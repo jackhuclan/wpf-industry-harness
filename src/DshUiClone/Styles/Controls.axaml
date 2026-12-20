@@ -1,0 +1,153 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 用户气泡：圆角 20 / padding 10 16 -->
+  <Style Selector="Border.bubble">
+    <Setter Property="Background" Value="{DynamicResource dsw-specific-bubble}" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="16,10" />
+  </Style>
+
+  <!-- 输入卡片：圆角 28 / padding-top 8 / bottom 4 / input-major / elevation-soft -->
+  <Style Selector="Border.input-card">
+    <Setter Property="Background" Value="{DynamicResource dsw-specific-input-major}" />
+    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="Padding" Value="0,8,0,4" />
+    <Setter Property="BoxShadow" Value="{DynamicResource dsw-elevation-soft}" />
+  </Style>
+
+  <!-- 审批卡片：1px warn-secondary / 圆角 20 / input-major / shadow-lv2 -->
+  <Style Selector="Border.approval-card">
+    <Setter Property="Background" Value="{DynamicResource dsw-specific-input-major}" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-state-warn-secondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="{DynamicResource dsw-shadow-lv2}" />
+  </Style>
+
+  <!-- 审批提示条：warn-tertiary 底 + warn-primary 字 / 已处理转中性或错误色 -->
+  <Style Selector="Border.approval-banner">
+    <Setter Property="CornerRadius" Value="20,20,0,0" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-interactive-bg-hover}" />
+  </Style>
+  <Style Selector="Border.approval-banner.warn">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-warn-tertiary}" />
+  </Style>
+  <Style Selector="TextBlock.approval-banner-text">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Border.approval-banner.warn TextBlock.approval-banner-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-warn-primary}" />
+  </Style>
+  <Style Selector="Border.approval-banner.error TextBlock.approval-banner-text">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-error-primary}" />
+  </Style>
+
+  <!-- 菜单表面：半透明底 + prominent 阴影 + 圆角 16 + 内距 4（无 backdrop blur，见 §8 Δ9） -->
+  <Style Selector="Border.menu-surface">
+    <Setter Property="Background" Value="{DynamicResource dsw-menu-surface}" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="BoxShadow" Value="{DynamicResource dsw-elevation-prominent}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+
+  <!-- Hero 预览版徽标 -->
+  <Style Selector="Border.badge-preview">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-tertiary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-border-l3}" />
+    <Setter Property="BorderThickness" Value="0.5" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="6,1" />
+  </Style>
+  <Style Selector="TextBlock.badge-preview-text">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary-bluish}" />
+  </Style>
+
+  <!-- 消息操作行（仅最新消息常显） -->
+  <Style Selector="Border.msg-actions">
+    <Setter Property="Margin" Value="0,16,0,0" />
+  </Style>
+
+  <!-- 侧栏 / 工作区行（占位容器样式，与 Button 版本对齐） -->
+  <Style Selector="Border.sidebar-row">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="9,5" />
+  </Style>
+  <Style Selector="Border.workspace-row">
+    <Setter Property="Height" Value="28" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+
+  <!-- 错误行红点 -->
+  <Style Selector="Ellipse.error-dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{DynamicResource dsw-alias-state-error-primary}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="1,6,0,0" />
+  </Style>
+
+  <!-- 输入框（Composer）：透明底、去边框、内距 14/4/8/0、自增高 14 行（336） -->
+  <Style Selector="TextBox.composer-input">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="14,4,8,0" />
+    <Setter Property="FontSize" Value="{DynamicResource dsh-content-font-size}" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="MaxHeight" Value="336" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="CaretBrush" Value="{DynamicResource dsw-alias-state-business-primary}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource dsw-alias-state-business-tertiary}" />
+  </Style>
+  <Style Selector="TextBox.composer-input /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.composer-input:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="TextBox.composer-input:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- 设置页卡片 -->
+  <Style Selector="Border.settings-card">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-bg-layer-1}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-border-l2}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,8" />
+  </Style>
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,8,0,4" />
+  </Style>
+  <Style Selector="TextBlock.row-label">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.hint">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-tertiary}" />
+  </Style>
+  <Style Selector="TextBlock.danger">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-error-primary}" />
+  </Style>
+</Styles>

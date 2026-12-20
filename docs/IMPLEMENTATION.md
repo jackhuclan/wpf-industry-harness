@@ -1,0 +1,60 @@
+# 实现说明与自验记录（T01–T05）
+
+- 实现者：工程师 寇豆码（software-engineer）
+- 依据：`docs/PRD.md`（533 行）、`docs/ARCHITECTURE.md`（1096 行，F01–F91）
+- 交付：`DshUiClone.sln`（`src/DshUiClone.Core`、`src/DshUiClone`、`tests/DshUiClone.Tests`）
+
+## 1. 文件交付
+
+- 根级：`DshUiClone.sln`、`Directory.Build.props`、`Directory.Packages.props`、`nuget.config`、`.editorconfig`、`.gitignore`、`README.md`
+- Core（F11–F22）：`DshUiClone.Core.csproj`、`Models/{HarnessEnums,Dtos}.cs`、`Events/BackendEvent.cs`、`Errors/HarnessException.cs`、`Abstractions/IHarnessBackend.cs`、`Mock/{ScriptedBackendOptions,MockSeed,SessionState,TurnRunner,MockScripts,ScriptedHarnessBackend}.cs`
+- App（F23–F79）：`DshUiClone.csproj`、`Program.cs`、`App.axaml(.cs)`、`MainWindow.axaml(.cs)`、`Bootstrapper.cs`、`Services/*`（Copy、IThemeService/ThemeService、ISettingsStore/JsonSettingsStore、IClipboardService/ClipboardService、SettingsCoordinator）、`ViewModels/*`（16 个文件）、`Views/*`（7 组 axaml + code-behind）、`Controls/{BrandWordmark,FishLogo,SpinIcon,MarkdownPresenter}.cs`、`Markdown/{MarkdownBlock,MarkdownParser}.cs`、`Styles/{Tokens,Metrics,Icons,Base,Buttons,Controls,ControlThemes,ScrollBarTheme}.axaml`
+- Tests（F80–F91）：`DshUiClone.Tests.csproj`、`TestAppBuilder.cs`、`Support/{EventCollector,TestDoubles}.cs`、`Core/{BackendContractTests,ScriptedTurnTests,ApprovalFlowTests,ApprovalTimeoutTests,StopAndErrorTests,SettingsCoordinatorTests}.cs`、`Headless/{ShellSmokeTests,ChatFlowSmokeTests}.cs`
+
+合计 91 个架构文件 + 1 个补充文件 `ViewModels/ModelOptionViewModel.cs`（模型菜单 / 设置页模型选项子项 VM，自带 `SelectCommand`，避免 `$parent[UserControl]` 反向取上下文，满足 §7.3）。
+
+## 2. 自验结果
+
+| 项 | 命令 | 结果 |
+|----|------|------|
+| 还原 | `dotnet restore DshUiClone.sln` | 成功（全部命中本地缓存，Avalonia 12.0.4 全家族 / CommunityToolkit.Mvvm 8.4.2 / MS.DI 10.0.0 / xunit.v3 3.2.2 / TimeProvider.Testing 10.4.0） |
+| 构建 | `dotnet build DshUiClone.sln -c Release` | **0 警告 0 错误** |
+| 测试 | `dotnet test DshUiClone.sln -c Release` | **32/32 通过**（Core 26 + Headless 6；约 0.6s） |
+| 运行冒烟 | `dotnet run --project src/DshUiClone -c Release` | 窗口进程启动并稳定运行 16s 无 stderr / 异常（随后手动结束进程） |
+
+### §7.8 自检命令
+
+1. 颜色字面量：`grep -rnE "#[0-9A-Fa-f]{3,8}\b|rgba?\(" src/DshUiClone --include=*.axaml --include=*.cs | grep -v Tokens | grep -v Metrics | grep -v BrandWordmark.cs | grep -v FishLogo.cs` → **无输出**（`Tests` 与全部样式外文件无裸色值；唯一颜色定义处为 `Styles/Tokens.axaml`）。
+2. `ScriptedHarnessBackend` 出现处：仅 `Bootstrapper.cs`（注释 + 唯一注册行）。
+3. Core 引用 Avalonia：源码（`src/DshUiClone.Core/**/*.cs`、`*.csproj`）**无引用**；仅 `obj/` 还原产物含包名（构建生成文件，非源码）。
+4. csproj `Version=`：`grep -rn "Version=" src tests --include=*.csproj` → **无输出**（版本集中在 `Directory.Packages.props` / `Directory.Build.props`）。
+5. `x:DataType` / `x:CompileBindings`：所有 `Views/*.axaml`（及 `App.axaml`、`MainWindow.axaml`）均有 `x:DataType`；仅 `Styles/*.axaml`（ResourceDictionary / Styles 资源文件，不含数据上下文绑定）无 `x:DataType`，属预期豁免。
+
+## 3. 关键实现说明
+
+- **Core 契约**：`shared` DTO / 11 类事件 / `HarnessException` / `IHarnessBackend` 逐字按 PRD §5.1–5.4；`ScriptedHarnessBackend` 内存字典 + `Channel<BackendEvent>`（unbounded）+ `TurnRunner` 4 剧本（`n % 4`）+ 分块器（`Random(1234)`，2–6 字）；错误分支 `/error` 前缀或 `mock-error`；审批 `WaitAsync(ApprovalTimeout, TimeProvider, stopCt)`（先注册计时器再广播 `approval.request`，避免 `FakeTimeProvider.Advance` 竞态）；重复提交 `ApprovalClosed`、未知审批 `NotFound`；`StopTurnAsync` 幂等。
+- **主题**：`Styles/Tokens.axaml` 用 `ThemeDictionaries`（Light/Dark）定义全部 `dsw-*` 画刷（含 3 个预计算色、`dsw-menu-surface`、`dsw-elevation-soft/prominent` 阴影）；`ThemeService.Apply` 写 `RequestedThemeVariant` 与 5 个字号资源（C# 公式替代 CSS calc）。
+- **MVVM**：CommunityToolkit.Mvvm 源生成器；`ChatViewModel` 事件泵在 UI 线程启动，`Dispatcher.UIThread.Post(() => ApplyEvent(evt))` FIFO 保序；`ApplyEvent` 维护锚点插入（reasoning / tool / approval 插到助手锚点之前）、`IsLatest`、停止后 `IsInterrupted`；`GetSessionAsync` 快照与节点 VM 双向同源。
+- **列宽 / 滚动**：`ChatView.SizeChanged` → `SetColumnWidth(w)` → `ContentWidth = Min(Clamp(0.64w, 680, 880), w-64)`、`ComposerWidth = Min(ContentWidth+32, w-32)`（1440 窗口减去 280 侧栏 → 742.4 / 774.4，含 Headless 断言）；`ScrollChanged` 距底 ≤48px 时 `ScrollToEnd`（`DispatcherPriority.Background`）。
+- **审批卡**：`ApprovalCardViewModel` 1s `DispatcherTimer` 更新「拒绝 (Ns)」；到 0 只禁用按钮（`CanDecide=false`），最终状态以服务端 `approval.resolved` 为准（`_timedOut` 用于文案「已超时」）。
+- **输入卡**：Fluent `TextBox` + `Classes="composer-input"`（透明底、去边框、`AcceptsReturn` / `Wrap`、`MaxHeight=336`、最小高 36/52），占位文案独立 `TextBlock`（`label-caption`）；`Enter` 发送 / `Shift+Enter` 换行由 `ComposerView` 隧道 `KeyDown` 处理；模型 `Popup`（`IsLightDismissEnabled`、`Placement=BottomEdgeAlignedRight`）半透明表面 + 阴影 + `MenuRowTheme`。
+- **Markdown**：`MarkdownParser` 纯函数（围栏代码块 / 标题 / 列表 / 引用 / 分隔线 / 段落）；`MarkdownPresenter`（`StackPanel` 派生）`Text` 变化 50ms 合并重建；行内 `**粗体**` / `*斜体*` / `` `行内码` ``；颜色/字号全部走样式类（`md-*` 在 `Base.axaml`，`DynamicResource`）。
+- **品牌**：`FishLogo` / `BrandWordmark` 为 `Control + Render(DrawingContext)`，路径数据脚本化复制自 `/tmp/_dsh_src`（MIT 署名注释），`Foreground` / `BadgeGlyphBrush` 由 `{DynamicResource}` 注入，支持深浅主题；鲸鱼绘制保留源 `clipPath` 区域（`PushClip`）。
+- **设置**：`JsonSettingsStore`（平台路径 + `System.Text.Json` + 容错）、`SettingsCoordinator`（校验→后端→`ThemeService.Apply`→落盘→`Changed`）、`SettingsViewModel` 字号 120ms 防抖、`ShellViewModel` 启动顺序（先读本地并 `Apply` → 建窗 → `InitializeAsync` 回灌后端）。
+
+## 4. 偏离与说明
+
+| # | 项 | 说明 |
+|---|----|------|
+| 1 | +1 文件 `ViewModels/ModelOptionViewModel.cs` | 模型菜单与设置页模型单选共用子项 VM（自带 `SelectCommand`），规避 §7.3 禁止的 `$parent[UserControl]` 反向绑定；`ComposerViewModel`/`SettingsViewModel` 仍保留 `Models`/`SelectModelCommand`。 |
+| 2 | `ComposerViewModel` 由 `ChatViewModel` 内部创建并暴露 `Chat.Composer` | 避免「Composer 需回调 Chat 的发送/停止」与 DI 循环；`Bootstrapper` 仍注册 `ChatViewModel` 单例，`Composer` 通过 `ChatViewModel` 唯一实例共享。 |
+| 3 | `ShellViewModel` 构造参数增加可选 `ISettingsStore? store = null` | 用于 `InitializeAsync` 读取本地设置回灌后端（§1.4 步骤 2–3）；默认参数保持兼容文档构造签名。 |
+| 4 | `JsonSettingsStore(string? directory = null)` 可选目录参数 | 便于单测临时目录往返；生产用平台默认目录。 |
+| 5 | `Grid` / `StackPanel` 无 `Padding` | Avalonia 12 中二者无 `Padding` 属性，等价内距用包裹 `Border Padding=…` 实现（视觉一致，非设计偏离）。 |
+| 6 | `MarkdownPresenter` 行内代码字体 | 用静态 `FontFamily` 常量（等价 `dsh-font-code` 栈）赋给 `Run`，代码块字体仍走 `{DynamicResource dsh-font-code}`。 |
+| 7 | `ControlTheme` 菜单项放 `Styles/ControlThemes.axaml` | 资源字典形式（`MenuRowTheme`）；`Controls.axaml` 负责类样式（含 `Button.option`、`Button.new-session`、`Button.settings-row` 等已在 `Buttons.axaml` 定义的白名单类）。 |
+| 8 | `ScrollBarTheme.axaml` 自定义 `ControlTheme` | 5px 宽、thumb 圆角 2.5、`scrollbar-bg-l1` → hover `scrollbar-hover-l1`；仅竖滚动条场景验证（横向滚动均禁用）。 |
+| 9 | 审批超时用例的时序 | 为保证 `FakeTimeProvider.Advance` 确定性，`TurnRunner` 在广播 `approval.request` **之前**注册 `WaitAsync(timeout, timeProvider, ct)` 计时器。 |
+| 10 | 停止后锚点 | `turn.end(Stopped)` 时给最后一个助手锚点置 `IsInterrupted`；已生成文本保留（节点不删除），与 PRD §4.5 一致。 |
+| 11 | xunit 栈 | 采用 xunit.v3 3.2.2（`Avalonia.Headless.XUnit 12.0.4` 硬依赖），测试工程 `OutputType=Exe`；`dotnet test` 与 `dotnet run --project tests/DshUiClone.Tests` 均可执行（本机用前者）。 |
+| 12 | 测试工程 `NoWarn xUnit1051` | 仅屏蔽 xunit 分析器对「未传 `TestContext.Current.CancellationToken`」的提示，不影响断言与覆盖。 |

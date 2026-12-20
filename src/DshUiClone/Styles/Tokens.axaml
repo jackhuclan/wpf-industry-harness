@@ -1,0 +1,118 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 唯一颜色定义处：资源键 = 源 token 去掉 "-"；浅/深各一份，换肤只改 ThemeVariant。 -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- 表面与文字 -->
+      <SolidColorBrush x:Key="dsw-alias-bg-base" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-specific-sidebar-fill" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-1" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-2" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-3" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-bg-mask-1" Color="#3D000000" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary" Color="#0F1115" />
+      <SolidColorBrush x:Key="dsw-alias-label-secondary" Color="#61666B" />
+      <SolidColorBrush x:Key="dsw-alias-label-tertiary" Color="#81858C" />
+      <SolidColorBrush x:Key="dsw-alias-label-caption" Color="#ADB2B8" />
+      <SolidColorBrush x:Key="dsw-alias-label-on-color" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary-inverted" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary-bluish" Color="#0E3074" />
+      <SolidColorBrush x:Key="dsw-alias-label-deep-diving" Color="#345EBA" />
+      <SolidColorBrush x:Key="dsw-alias-label-deep-diving-shimmer" Color="#243D80" />
+      <SolidColorBrush x:Key="dsw-alias-link" Color="#4176E6" />
+      <SolidColorBrush x:Key="dsw-alias-border-l1" Color="#0A000000" />
+      <SolidColorBrush x:Key="dsw-alias-border-l2" Color="#1A000000" />
+      <SolidColorBrush x:Key="dsw-alias-border-l3" Color="#1F000000" />
+      <SolidColorBrush x:Key="dsw-alias-border-l4" Color="#29000000" />
+      <!-- 交互与状态 -->
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-hover" Color="#0F263148" />
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-active" Color="#1A263148" />
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-hover-solid" Color="#F1F3F5" />
+      <SolidColorBrush x:Key="dsw-alias-button-primary-fill" Color="#0F1115" />
+      <SolidColorBrush x:Key="dsw-alias-button-primary-hover" Color="#43454A" />
+      <SolidColorBrush x:Key="dsw-alias-button-elevated-fill" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-button-floating-hover" Color="#F1F3F5" />
+      <SolidColorBrush x:Key="dsw-alias-button-info-fill" Color="#4176E6" />
+      <SolidColorBrush x:Key="dsw-alias-button-info-hover" Color="#7AAAFF" />
+      <SolidColorBrush x:Key="dsw-alias-state-business-primary" Color="#4176E6" />
+      <SolidColorBrush x:Key="dsw-alias-state-business-tertiary" Color="#E4EDFD" />
+      <SolidColorBrush x:Key="dsw-alias-state-success-primary" Color="#22C55E" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-primary" Color="#F59E0B" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-secondary" Color="#F7AD31" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-tertiary" Color="#FEF5E7" />
+      <SolidColorBrush x:Key="dsw-alias-state-error-primary" Color="#EC1313" />
+      <SolidColorBrush x:Key="dsw-alias-state-done-primary" Color="#7C3AED" />
+      <!-- 聊天专用 -->
+      <SolidColorBrush x:Key="dsw-specific-bubble" Color="#EDF3FE" />
+      <SolidColorBrush x:Key="dsw-specific-input-major" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-specific-selector" Color="#F5F6F7" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-code-block" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-code-block-banner" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-inline-code" Color="#FAFAFA" />
+      <SolidColorBrush x:Key="dsw-alias-toast-bg" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-bg-l1" Color="#E5E5E5" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-bg-l2" Color="#E5E5E5" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-hover-l1" Color="#D4D4D4" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-hover-l2" Color="#D4D4D4" />
+      <!-- 菜单半透明底（Avalonia 无 backdrop-filter，用半透明底 + prominent 阴影近似） -->
+      <SolidColorBrush x:Key="dsw-menu-surface" Color="#B3FCFDFE" />
+      <!-- 阴影（含 0.5px 描边色，随主题切换；见 ARCHITECTURE §3.6 / R18） -->
+      <BoxShadows x:Key="dsw-elevation-soft">0 0 0 0.5 #1A000000, 0 4 16 0 #08000000, 0 0 24 0 #08000000</BoxShadows>
+      <BoxShadows x:Key="dsw-elevation-prominent">0 0 0 0.5 #0A000000, 0 4 16 0 #0A000000, 0 0 32 0 #0F000000</BoxShadows>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="dsw-alias-bg-base" Color="#151517" />
+      <SolidColorBrush x:Key="dsw-specific-sidebar-fill" Color="#1B1B1C" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-1" Color="#232324" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-2" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="dsw-alias-bg-layer-3" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-bg-mask-1" Color="#80000000" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-label-secondary" Color="#CFD3D6" />
+      <SolidColorBrush x:Key="dsw-alias-label-tertiary" Color="#ADB2B8" />
+      <SolidColorBrush x:Key="dsw-alias-label-caption" Color="#81858C" />
+      <SolidColorBrush x:Key="dsw-alias-label-on-color" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary-inverted" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-label-primary-bluish" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-label-deep-diving" Color="#7D9ADE" />
+      <SolidColorBrush x:Key="dsw-alias-label-deep-diving-shimmer" Color="#8ABCFE" />
+      <SolidColorBrush x:Key="dsw-alias-link" Color="#7AAAFF" />
+      <SolidColorBrush x:Key="dsw-alias-border-l1" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-border-l2" Color="#1FFFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-border-l3" Color="#29FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-border-l4" Color="#33FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-hover" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-active" Color="#24FFFFFF" />
+      <SolidColorBrush x:Key="dsw-alias-interactive-bg-hover-solid" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-button-primary-fill" Color="#F9FAFB" />
+      <SolidColorBrush x:Key="dsw-alias-button-primary-hover" Color="#EBEEF2" />
+      <SolidColorBrush x:Key="dsw-alias-button-elevated-fill" Color="#43454A" />
+      <SolidColorBrush x:Key="dsw-alias-button-floating-hover" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-button-info-fill" Color="#7AAAFF" />
+      <SolidColorBrush x:Key="dsw-alias-button-info-hover" Color="#4176E6" />
+      <SolidColorBrush x:Key="dsw-alias-state-business-primary" Color="#7AAAFF" />
+      <SolidColorBrush x:Key="dsw-alias-state-business-tertiary" Color="#34415B" />
+      <SolidColorBrush x:Key="dsw-alias-state-success-primary" Color="#22C55E" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-primary" Color="#F59E0B" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-secondary" Color="#F7AD31" />
+      <SolidColorBrush x:Key="dsw-alias-state-warn-tertiary" Color="#27241F" />
+      <SolidColorBrush x:Key="dsw-alias-state-error-primary" Color="#F25A5A" />
+      <SolidColorBrush x:Key="dsw-alias-state-done-primary" Color="#A78BFA" />
+      <SolidColorBrush x:Key="dsw-specific-bubble" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="dsw-specific-input-major" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="dsw-specific-selector" Color="#353638" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-code-block" Color="#1B1B1C" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-code-block-banner" Color="#2C2C2E" />
+      <SolidColorBrush x:Key="dsw-alias-markdown-inline-code" Color="#292929" />
+      <SolidColorBrush x:Key="dsw-alias-toast-bg" Color="#43454A" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-bg-l1" Color="#3C3C3D" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-bg-l2" Color="#545557" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-hover-l1" Color="#545557" />
+      <SolidColorBrush x:Key="dsw-alias-scrollbar-hover-l2" Color="#65676B" />
+      <SolidColorBrush x:Key="dsw-menu-surface" Color="#B32C2C2E" />
+      <BoxShadows x:Key="dsw-elevation-soft">0 0 0 0.5 #1FFFFFFF, 0 4 16 0 #08000000, 0 0 24 0 #08000000</BoxShadows>
+      <BoxShadows x:Key="dsw-elevation-prominent">0 0 0 0.5 #0FFFFFFF, 0 4 16 0 #1A000000, 0 0 32 0 #1F000000</BoxShadows>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

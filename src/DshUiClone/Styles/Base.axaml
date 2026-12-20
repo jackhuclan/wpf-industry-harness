@@ -1,0 +1,113 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 全局默认：窗口承载背景/前景/正文字号；正文行高 24 由 TextBlock 样式给出 -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-bg-base}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+    <Setter Property="FontSize" Value="{DynamicResource dsh-content-font-size}" />
+  </Style>
+
+  <Style Selector="TextBlock">
+    <Setter Property="LineHeight" Value="{DynamicResource dsh-body-line-height}" />
+  </Style>
+
+  <Style Selector="SelectableTextBlock">
+    <Setter Property="LineHeight" Value="{DynamicResource dsh-body-line-height}" />
+  </Style>
+
+  <!-- 键盘聚焦环（指针点击不显示）：2px 蓝色、内缩 2px 近似 -->
+  <Style Selector=":focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-state-business-primary}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <!-- 运行态文字 shimmer（只动画 Opacity，稳） -->
+  <Style Selector="TextBlock.shimmer">
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-deep-diving}" />
+  </Style>
+  <Style Selector="TextBlock.shimmer">
+    <Style.Animations>
+      <Animation Duration="0:0:1.8" IterationCount="INFINITE" Easing="SineEaseInOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+        <KeyFrame Cue="50%">
+          <Setter Property="Opacity" Value="0.45" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <!-- 等宽数字（数字稳定性：用等宽字体族近似 tabular-nums） -->
+  <Style Selector="TextBlock.tabular">
+    <Setter Property="FontFamily" Value="{DynamicResource dsh-font-code}" />
+  </Style>
+
+  <!-- Markdown 排版阶梯（标题 21/19/18/14；段落 14/24；引用/列表 13/24） -->
+  <Style Selector="TextBlock.md-h1">
+    <Setter Property="FontSize" Value="21" />
+    <Setter Property="LineHeight" Value="30" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Margin" Value="0,8,0,4" />
+  </Style>
+  <Style Selector="TextBlock.md-h2">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="LineHeight" Value="28" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Margin" Value="0,8,0,4" />
+  </Style>
+  <Style Selector="TextBlock.md-h3">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="LineHeight" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Margin" Value="0,6,0,4" />
+  </Style>
+  <Style Selector="TextBlock.md-h4">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,4,0,2" />
+  </Style>
+  <Style Selector="TextBlock.md-p">
+    <Setter Property="FontSize" Value="{DynamicResource dsh-content-font-size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource dsh-body-line-height}" />
+    <Setter Property="Margin" Value="0,4,0,4" />
+  </Style>
+  <Style Selector="TextBlock.md-item">
+    <Setter Property="FontSize" Value="{DynamicResource dsh-content-font-size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource dsh-body-line-height}" />
+    <Setter Property="Margin" Value="0,2,0,2" />
+  </Style>
+  <Style Selector="TextBlock.md-quote">
+    <Setter Property="FontSize" Value="{DynamicResource dsh-content-font-size}" />
+    <Setter Property="LineHeight" Value="{DynamicResource dsh-body-line-height}" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-secondary}" />
+  </Style>
+  <Style Selector="Border.md-code-block">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-markdown-code-block}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Margin" Value="0,8,0,8" />
+  </Style>
+  <Style Selector="SelectableTextBlock.md-code">
+    <Setter Property="FontFamily" Value="{DynamicResource dsh-font-code}" />
+    <Setter Property="FontSize" Value="{DynamicResource dsh-code-font-size}" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+  <Style Selector="Border.md-rule">
+    <Setter Property="Height" Value="0.5" />
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-border-l2}" />
+    <Setter Property="Margin" Value="0,8,0,8" />
+  </Style>
+  <Style Selector="Border.md-quote-bar">
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-border-l3}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="Padding" Value="10,0,0,0" />
+    <Setter Property="Margin" Value="0,4,0,4" />
+  </Style>
+</Styles>

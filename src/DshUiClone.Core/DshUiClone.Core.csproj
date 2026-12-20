@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" />
+    <PackageReference Include="Microsoft.Agents.AI.OpenAI" />
+  </ItemGroup>
+  <PropertyGroup>
+    <RootNamespace>DshUiClone.Core</RootNamespace>
+    <AssemblyName>DshUiClone.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

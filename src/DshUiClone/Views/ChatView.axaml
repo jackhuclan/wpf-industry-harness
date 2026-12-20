@@ -1,0 +1,265 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DshUiClone.ViewModels"
+             xmlns:views="using:DshUiClone.Views"
+             xmlns:controls="using:DshUiClone.Controls"
+             xmlns:services="using:DshUiClone.Services"
+             x:Class="DshUiClone.Views.ChatView"
+             x:DataType="vm:ChatViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- 标题栏：高 40 / padding 20 10 28 0 / 0.5px 底分隔 -->
+    <Border Grid.Row="0"
+            Height="40"
+            Padding="20,10,28,0"
+            BorderBrush="{DynamicResource dsw-alias-border-l3}"
+            BorderThickness="0,0,0,0.5">
+      <TextBlock Text="{Binding HeaderTitle}"
+                 FontSize="14"
+                 LineHeight="20"
+                 FontWeight="Medium"
+                 VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis" />
+    </Border>
+
+    <!-- 会话流 / Hero 空态 -->
+    <Grid Grid.Row="1">
+      <views:HeroView IsVisible="{Binding IsEmpty}" />
+
+      <ScrollViewer x:Name="StreamScroll"
+                    IsVisible="{Binding !IsEmpty}"
+                    Padding="32,16"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding Nodes}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.DataTemplates>
+              <!-- 用户气泡：右对齐 / 圆角 20 / padding 10 16 / 14-22 -->
+              <DataTemplate DataType="vm:UserMessageViewModel" x:DataType="vm:UserMessageViewModel">
+                <Grid Width="{Binding ContainerWidth}" Margin="{Binding Margin}" HorizontalAlignment="Center">
+                  <Border Classes="bubble" HorizontalAlignment="Right" MaxWidth="{Binding BubbleMaxWidth}">
+                    <SelectableTextBlock Text="{Binding Text}"
+                                         FontSize="{DynamicResource dsh-content-font-size}"
+                                         LineHeight="22"
+                                         Foreground="{DynamicResource dsw-alias-label-primary}"
+                                         TextWrapping="Wrap" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+
+              <!-- 助手正文：全宽 / Markdown / 中断标记 / 操作行（仅最新） -->
+              <DataTemplate DataType="vm:AssistantMessageViewModel" x:DataType="vm:AssistantMessageViewModel">
+                <Grid Width="{Binding ContainerWidth}" Margin="{Binding Margin}" HorizontalAlignment="Center">
+                  <StackPanel>
+                    <controls:MarkdownPresenter Text="{Binding Text}" />
+                    <Border IsVisible="{Binding IsInterrupted}"
+                            Background="{DynamicResource dsw-alias-interactive-bg-hover}"
+                            CornerRadius="8"
+                            Padding="6,2"
+                            HorizontalAlignment="Left"
+                            Margin="0,6,0,0">
+                      <TextBlock Text="{x:Static services:Copy.Interrupted}"
+                                 FontSize="11"
+                                 LineHeight="18"
+                                 Foreground="{DynamicResource dsw-alias-label-tertiary}" />
+                    </Border>
+                    <Border Classes="msg-actions" IsVisible="{Binding IsLatest}">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Classes="ghost" Command="{Binding CopyCommand}" ToolTip.Tip="{x:Static services:Copy.CopyText}">
+                          <Path Data="{StaticResource icon-copy}"
+                                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                                StrokeThickness="1.5"
+                                StrokeLineCap="Round"
+                                StrokeJoin="Round"
+                                Width="14"
+                                Height="14"
+                                Stretch="None" />
+                        </Button>
+                        <Button Classes="ghost" Command="{Binding RetryCommand}" ToolTip.Tip="{x:Static services:Copy.Retry}">
+                          <Path Data="{StaticResource icon-retry}"
+                                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                                StrokeThickness="1.5"
+                                StrokeLineCap="Round"
+                                Width="14"
+                                Height="14"
+                                Stretch="None" />
+                        </Button>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+
+              <!-- 思考折叠行 -->
+              <DataTemplate DataType="vm:ReasoningViewModel" x:DataType="vm:ReasoningViewModel">
+                <Grid Width="{Binding ContainerWidth}" Margin="{Binding Margin}" HorizontalAlignment="Center">
+                  <StackPanel>
+                    <Button Classes="proc-row" Command="{Binding ToggleCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:SpinIcon IsVisible="{Binding IsRunning}"
+                                           Data="{StaticResource icon-spinner}"
+                                           IsSpinning="{Binding IsRunning}"
+                                           Foreground="{DynamicResource dsw-alias-label-tertiary}"
+                                           Width="16"
+                                           Height="16" />
+                        <Path IsVisible="{Binding !IsRunning}"
+                              Data="{StaticResource icon-brain}"
+                              Stroke="{DynamicResource dsw-alias-label-tertiary}"
+                              StrokeThickness="1.5"
+                              StrokeLineCap="Round"
+                              Width="16"
+                              Height="16"
+                              Stretch="None" />
+                        <TextBlock Text="{Binding Header}"
+                                   FontSize="13"
+                                   LineHeight="24"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Border IsVisible="{Binding IsExpanded}"
+                            Margin="22,2,0,4"
+                            Padding="8,0,0,0"
+                            BorderBrush="{DynamicResource dsw-alias-border-l2}"
+                            BorderThickness="0.5,0,0,0">
+                      <TextBlock Text="{Binding Text}"
+                                 FontSize="13"
+                                 LineHeight="24"
+                                 Foreground="{DynamicResource dsw-alias-label-secondary}"
+                                 TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+
+              <!-- 工具调用折叠行 -->
+              <DataTemplate DataType="vm:ToolCallViewModel" x:DataType="vm:ToolCallViewModel">
+                <Grid Width="{Binding ContainerWidth}" Margin="{Binding Margin}" HorizontalAlignment="Center">
+                  <StackPanel>
+                    <Button Classes="proc-row" Command="{Binding ToggleCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <controls:SpinIcon IsVisible="{Binding IsRunning}"
+                                           Data="{StaticResource icon-spinner}"
+                                           IsSpinning="{Binding IsRunning}"
+                                           Foreground="{DynamicResource dsw-alias-label-tertiary}"
+                                           Width="16"
+                                           Height="16" />
+                        <Path IsVisible="{Binding IsDone}"
+                              Data="{StaticResource icon-check}"
+                              Stroke="{DynamicResource dsw-alias-state-success-primary}"
+                              StrokeThickness="1.5"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="16"
+                              Height="16"
+                              Stretch="None" />
+                        <Path IsVisible="{Binding IsError}"
+                              Data="{StaticResource icon-alert}"
+                              Stroke="{DynamicResource dsw-alias-state-error-primary}"
+                              StrokeThickness="1.5"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="16"
+                              Height="16"
+                              Stretch="None" />
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="13"
+                                   LineHeight="24"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding ArgsPreview}"
+                                   FontSize="11"
+                                   LineHeight="24"
+                                   Foreground="{DynamicResource dsw-alias-label-caption}"
+                                   VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Border IsVisible="{Binding IsExpanded}"
+                            Margin="22,2,0,4"
+                            Padding="8,0,0,0"
+                            BorderBrush="{DynamicResource dsw-alias-border-l2}"
+                            BorderThickness="0.5,0,0,0">
+                      <Border Classes="md-code-block">
+                        <SelectableTextBlock Classes="md-code" Text="{Binding Output}" />
+                      </Border>
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+
+              <!-- 审批卡片 -->
+              <DataTemplate DataType="vm:ApprovalCardViewModel" x:DataType="vm:ApprovalCardViewModel">
+                <views:ApprovalCardView />
+              </DataTemplate>
+
+              <!-- 错误行：3 列（10 / * / Auto）gap 8 -->
+              <DataTemplate DataType="vm:ErrorRowViewModel" x:DataType="vm:ErrorRowViewModel">
+                <Grid Width="{Binding ContainerWidth}" Margin="{Binding Margin}" HorizontalAlignment="Center" ColumnDefinitions="10,*,Auto">
+                  <Ellipse Grid.Column="0" Classes="error-dot" />
+                  <StackPanel Grid.Column="1" Spacing="0">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="13"
+                               LineHeight="20"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource dsw-alias-state-error-primary}" />
+                    <TextBlock Text="{Binding Message}"
+                               FontSize="13"
+                               LineHeight="20"
+                               Foreground="{DynamicResource dsw-alias-label-secondary}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2"
+                             Text="{Binding Code}"
+                             FontFamily="{DynamicResource dsh-font-code}"
+                             FontSize="11"
+                             LineHeight="20"
+                             Foreground="{DynamicResource dsw-alias-label-caption}"
+                             VerticalAlignment="Top" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.DataTemplates>
+          </ItemsControl>
+
+          <!-- 运行态：28 高（margin-top 4）、上方 0.5px 线、12/22 deep-diving + shimmer -->
+          <Grid IsVisible="{Binding Running.IsActive}"
+                Width="{Binding ContentWidth}"
+                Margin="0,4,0,0"
+                HorizontalAlignment="Center">
+            <StackPanel>
+              <Border Height="0.5" Background="{DynamicResource dsw-alias-border-l2}" Margin="0,0,0,4" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <controls:FishLogo Width="14"
+                                   Height="10.3"
+                                   Foreground="{DynamicResource dsw-alias-label-deep-diving}"
+                                   VerticalAlignment="Center" />
+                <TextBlock Classes="shimmer"
+                           Text="{Binding Running.Text}"
+                           FontSize="12"
+                           LineHeight="22"
+                           VerticalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- docked 输入卡（空态时由 HeroView 承载） -->
+    <StackPanel Grid.Row="2"
+                IsVisible="{Binding !IsEmpty}"
+                HorizontalAlignment="Center"
+                Spacing="6"
+                Margin="0,0,0,16">
+      <ContentControl Content="{Binding Composer}"
+                      Width="{Binding ComposerWidth}"
+                      HorizontalAlignment="Center" />
+      <TextBlock Classes="danger"
+                 Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding HasError}"
+                 Width="{Binding ComposerWidth}"
+                 Margin="8,0,0,0" />
+    </StackPanel>
+  </Grid>
+</UserControl>

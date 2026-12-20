@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+logs/
+TestResults/
+*.binlog
+.DS_Store
+
+# 本地密钥/凭据（从不入库）
+secrets.json
+*.secret
+.env
+appsettings.*.local.json

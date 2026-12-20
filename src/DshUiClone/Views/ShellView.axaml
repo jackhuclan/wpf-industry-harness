@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DshUiClone.ViewModels"
+             xmlns:services="using:DshUiClone.Services"
+             x:Class="DshUiClone.Views.ShellView"
+             x:DataType="vm:ShellViewModel">
+  <Grid>
+    <!-- 主网格：侧栏列（Auto，宽度由 VM 下发）+ 主列 -->
+    <Grid ColumnDefinitions="Auto,*">
+      <Border Grid.Column="0"
+              Width="{Binding SidebarWidth}"
+              IsVisible="{Binding IsSidebarInFlow}"
+              Background="{DynamicResource dsw-specific-sidebar-fill}"
+              BorderBrush="{DynamicResource dsw-alias-border-l3}"
+              BorderThickness="0,0,0.5,0">
+        <ContentControl Content="{Binding Sidebar}" />
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <Border Grid.Row="0"
+                IsVisible="{Binding HasError}"
+                Background="{DynamicResource dsw-alias-state-warn-tertiary}"
+                Padding="16,8">
+          <TextBlock Text="{Binding ErrorMessage}"
+                     FontSize="13"
+                     LineHeight="18"
+                     Foreground="{DynamicResource dsw-alias-state-error-primary}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <ContentControl Grid.Row="1" Content="{Binding CurrentView}" />
+      </Grid>
+    </Grid>
+
+    <!-- 窄屏：打开抽屉按钮 -->
+    <Button Classes="round-icon sm"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            Margin="8"
+            IsVisible="{Binding IsMobile}"
+            Command="{Binding ToggleSidebarCommand}"
+            ToolTip.Tip="{x:Static services:Copy.OpenSidebar}">
+      <Path Data="{StaticResource icon-panel-left}"
+            Stroke="{DynamicResource dsw-alias-label-primary}"
+            StrokeThickness="1.5"
+            StrokeLineCap="Round"
+            StrokeJoin="Round"
+            Width="16"
+            Height="16"
+            Stretch="None" />
+    </Button>
+
+    <!-- 窄屏抽屉层：遮罩（点击关闭）+ 280 侧栏（z 序在遮罩之上） -->
+    <Grid IsVisible="{Binding IsDrawerOpen}">
+      <Border Background="{DynamicResource dsw-alias-bg-mask-1}" PointerPressed="OnMaskPointerPressed" />
+      <Border Width="280"
+              HorizontalAlignment="Left"
+              Background="{DynamicResource dsw-specific-sidebar-fill}"
+              BorderBrush="{DynamicResource dsw-alias-border-l3}"
+              BorderThickness="0,0,0.5,0">
+        <ContentControl Content="{Binding Sidebar}" />
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DshUiClone.ViewModels"
+        xmlns:views="using:DshUiClone.Views"
+        x:Class="DshUiClone.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1440"
+        Height="900"
+        MinWidth="960"
+        MinHeight="640"
+        Background="{DynamicResource dsw-alias-bg-base}">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewSessionCommand}" />
+    <KeyBinding Gesture="Meta+N" Command="{Binding NewSessionCommand}" />
+    <KeyBinding Gesture="Ctrl+OemComma" Command="{Binding ShowSettingsCommand}" />
+    <KeyBinding Gesture="Meta+OemComma" Command="{Binding ShowSettingsCommand}" />
+  </Window.KeyBindings>
+  <views:ShellView />
+</Window>

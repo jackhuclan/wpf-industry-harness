@@ -1,0 +1,167 @@
+%% DeepSeek Harness UI 复刻版（Avalonia 本地桌面客户端）— 时序图
+%% 提取自 docs/ARCHITECTURE.md §4。共 6 张独立 sequenceDiagram；若渲染器一次只支持一张，请按 %% ==== 分段渲染。
+
+%% ============ C1 启动 / DI / 主题初始化 ============
+sequenceDiagram
+  autonumber
+  participant P as Program
+  participant A as App(组合根)
+  participant B as Bootstrapper
+  participant ST as ISettingsStore
+  participant TS as IThemeService
+  participant W as MainWindow
+  participant SH as ShellViewModel
+  participant API as IHarnessBackend
+
+  P->>P: BuildAvaloniaApp().StartWithClassicDesktopLifetime(args)
+  P->>A: OnFrameworkInitializationCompleted（ApplicationLifetime 为 ClassicDesktopStyleApplicationLifetime）
+  A->>B: Build(TimeProvider.System, ScriptedBackendOptions, JsonSettingsStore, ClipboardService)
+  B-->>A: ServiceProvider（全部 Singleton）
+  A->>ST: Load() → 本地 SettingsDto 或 null
+  A->>TS: Apply(local ?? 默认) —— 建窗之前
+  TS->>TS: RequestedThemeVariant = Light / Dark / Default
+  TS->>TS: Resources["dsh-*"] = 14 / 24 / 13 / 18 / 11 派生值
+  A->>W: new MainWindow { DataContext = shell }
+  A->>W: Show()（1440×900，最小 960×640）
+  W->>SH: SizeChanged → OnWindowWidthChanged(1440) → Tier=Wide, SidebarWidth=280
+  A->>SH: InitializeAsync()（fire-and-forget，异常写 ErrorMessage）
+  SH->>API: GetBootstrapAsync()
+  API-->>SH: BootstrapDto（1 工作区 / 2 模型 / 默认设置 / 0 会话）
+  SH->>SH: 本地设置存在且与后端不同 → SettingsCoordinator.InitializeAsync(local)
+  SH->>SH: Sidebar.RefreshAsync() → ListSessionsAsync() → 0 行 → IsEmpty=true
+  SH->>SH: IsReady=true, WindowTitle="DeepSeek Harness"
+
+%% ============ C2 首屏 bootstrap（Hero）与新建 / 切换会话 ============
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant SH as ShellViewModel
+  participant SB as SidebarViewModel
+  participant CH as ChatViewModel
+  participant API as IHarnessBackend
+  participant W as MainWindow
+
+  SH->>CH: ActiveSessionId = null → IsEmpty=true
+  SH->>SH: CurrentView = Chat → ChatView 显示 Hero（边距 24，栈 gap 12）
+  Note over CH: HeroView：FishLogo 24 + 「探索未至之境」26/32 + 「预览版」徽标 + 工作区行 28 + 输入卡（Hero，MinHeight 52）
+  U->>SB: 点击「新建会话」（或 Ctrl / Meta + N）
+  SB->>API: CreateSessionAsync(activeWorkspaceId, null)
+  API-->>SB: SessionDto（Title="新会话", Status=Idle）
+  SB->>SB: Sessions.Insert(0, 行 VM)，IsSelected=true
+  SB-->>SH: 事件 SessionSelected(session)
+  SH->>CH: SelectSessionAsync(id)
+  CH->>API: GetSessionAsync(id)
+  API-->>CH: SessionDetailDto(session, Nodes=[])
+  CH->>CH: Nodes.Clear(), IsEmpty=true（仍 Hero）
+  CH->>CH: ActiveSessionId=id, ActiveSessionTitle="新会话"
+  SH->>W: WindowTitle = "新会话 — DeepSeek Harness"
+  Note over U,W: 切换其它会话同路径；若 Session.Status==Running → 额外 StartEventPump(turnId=null) 接管当前轮次
+
+%% ============ C3 发送消息 → 事件流 → 流式渲染 ============
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant CP as ComposerViewModel
+  participant CH as ChatViewModel
+  participant API as IHarnessBackend
+  participant TR as TurnRunner
+  participant CHN as Channel-事件
+  participant D as Dispatcher(UI 线程)
+
+  U->>CP: 输入文本 + Enter（KeyBinding → PrimaryActionCommand）
+  CP->>CH: SendAsync(text)
+  CH->>CH: IsSending=true（按钮旋转弧）
+  CH->>API: SendMessageAsync(sessionId ?? 先 CreateSessionAsync, text, settings.ModelId)
+  API->>API: 校验（空白→BadRequest，Running→TurnRunning），写 user 节点，建 TurnState + Channel
+  API->>TR: Task.Run(RunAsync)（先登记 channel，故不丢 turn.start）
+  API-->>CH: TurnHandleDto(turnId, UserNode)
+  CH->>CH: Nodes.Add(UserMessageViewModel)，IsSending=false，IsRunning=true
+  CH->>CH: StartEventPump()（UI 线程启动）
+  CH->>API: await foreach SubscribeEventsAsync(sessionId, turnId, pumpCt)
+  TR->>TR: 播剧本（index%4），每块 await Task.Delay(ChunkDelayMs, TimeProvider, stopCt)
+  loop 每个事件（约 30–50ms 一块）
+    TR->>CHN: Emit(TextDeltaEvent / ReasoningDeltaEvent / ToolDeltaEvent …)
+    CHN-->>CH: MoveNext 返回 BackendEvent（在 UI SynchronizationContext 上恢复）
+    CH->>D: Post(() => ApplyEvent(evt))
+    D->>CH: ApplyEvent → 更新 Text / 插入节点 / 启动计时
+    CH->>CH: 属性通知 → 绑定刷新（正文逐字追加）
+    CH->>CH: 跟随尾部：Extent-Offset-Viewport ≤ 48px → ScrollToEnd
+  end
+  TR->>CHN: Emit(TurnEndEvent(turnId, Done, durationMs))，Writer.TryComplete()
+  CHN-->>CH: TurnEnd → 枚举结束
+  CH->>CH: IsRunning=false，Running.Stop()，IsStreaming=false，IsLatest / IsInterrupted 收尾
+  CH-->>SH: SessionsChanged → 刷新侧栏（UpdatedAt / 标题）+ 窗口标题
+  CH->>API: pumpCt.Cancel（释放订阅）
+
+%% ============ C4 审批两分支（allow / deny + 超时） ============
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant AV as ApprovalCardViewModel
+  participant CH as ChatViewModel
+  participant API as IHarnessBackend
+  participant TR as TurnRunner
+  participant CHN as Channel-事件
+
+  TR->>CHN: Emit(ToolStartEvent(run_command)) → Emit(ApprovalRequestEvent)
+  CHN-->>CH: 两事件 → 插工具行（running）+ 审批卡（IsPending=true，倒计时 120s）
+  TR->>TR: await approvalTcs.Task.WaitAsync(ApprovalTimeout, timeProvider, stopCt)
+  alt 允许
+    U->>AV: 点击「允许」（拒绝按钮仍显示 拒绝 (Ns) 倒计时）
+    AV->>CH: ResolveApprovalAsync(turnId, approvalId, Allow)
+    CH->>API: ResolveApprovalAsync → TR.ResolveApproval 唤醒 → 返回
+    TR->>CHN: Emit(ToolEndEvent(Done, output)) → Emit(ApprovalResolvedEvent(Allow))
+    TR->>CHN: Emit(TextDeltaEvent …) → Emit(TurnEndEvent(Done))
+  else 拒绝
+    U->>AV: 点击「拒绝 (Ns)」
+    AV->>CH: ResolveApprovalAsync(turnId, approvalId, Deny)
+    TR->>CHN: Emit(ToolEndEvent(Error)) → Emit(ApprovalResolvedEvent(Deny))
+    TR->>CHN: Emit(TextDeltaEvent("已跳过该命令")) → Emit(TurnEndEvent(Done))
+  else 120s 超时
+    TR->>TR: 超时视为 Deny（同 Deny 分支）
+    Note over TR: 之后对该 approval 的任何提交 → HarnessException(ApprovalClosed)，UI 静默忽略
+  end
+  CHN-->>CH: ApprovalResolved → 卡片按钮禁用、提示条中性化、StatusNote = 已允许 / 已拒绝 / 已超时
+
+%% ============ C5 停止生成 ============
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant CP as ComposerViewModel
+  participant CH as ChatViewModel
+  participant API as IHarnessBackend
+  participant TR as TurnRunner
+  participant CHN as Channel-事件
+
+  U->>CP: 点击「停止生成」（IsRunning=true → PrimaryAction 为 Stop）
+  CP->>CH: StopAsync()
+  CH->>API: StopTurnAsync(turnId)
+  API->>TR: RequestStop() → Cts.Cancel()
+  TR->>TR: Task.Delay 抛 OperationCanceledException（或审批等待被拒绝）
+  TR->>CHN: Emit(TurnEndEvent(turnId, Stopped, durationMs))，TryComplete
+  CHN-->>CH: TurnEnd(Stopped) → IsRunning=false，末尾助手节点 IsInterrupted=true（「已中断」标记）
+  CH->>CH: 已生成文本保留（节点不删除）
+  CH-->>U: 发送键回到「发送」，操作行出现
+
+%% ============ C6 主题 / 字号 / 模型切换与持久化 ============
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant SV as SettingsViewModel
+  participant CO as SettingsCoordinator
+  participant API as IHarnessBackend
+  participant TS as IThemeService
+  participant FS as ISettingsStore
+  participant APP as Application
+
+  U->>SV: 选择「深色」/ 拖动字号滑杆（10–22）/ 选择模型
+  SV->>CO: UpdateAsync(SettingsPatch(Theme=Dark)) 等
+  CO->>API: UpdateSettingsAsync(patch)（校验失败 → HarnessException(BadRequest)）
+  API-->>CO: 最新 SettingsDto
+  CO->>TS: Apply(settings)
+  TS->>APP: RequestedThemeVariant = ThemeVariant.Dark
+  TS->>APP: Resources["dsh-content-font-size" …] = 派生值
+  CO->>FS: Save(settings) → settings.json（失败仅记 Trace）
+  CO-->>SV: Changed 事件 → Current 更新（滑杆 / 单选回显）
+  APP-->>U: 所有 DynamicResource 立即换肤（零控件改动）
+  Note over CO,FS: 下次启动：JsonSettingsStore.Load() → ThemeService.Apply → InitializeAsync 回灌后端

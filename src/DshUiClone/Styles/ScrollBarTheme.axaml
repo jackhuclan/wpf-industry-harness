@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- 滚动条皮肤（P1-8）：宽 5 / thumb 圆角 2.5 / scrollbar-bg-l1，hover → scrollbar-hover-l1。
+       Fluent 模板内写死画刷，必须用 ControlTheme 覆盖（见 ARCHITECTURE R1）。 -->
+  <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+    <Setter Property="Width" Value="5" />
+    <Setter Property="MinWidth" Value="5" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="AllowAutoHide" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent">
+          <Track Name="PART_Track" Orientation="{TemplateBinding Orientation}">
+            <Track.Thumb>
+              <Thumb Name="PART_Thumb" MinHeight="16" Background="{DynamicResource dsw-alias-scrollbar-bg-l1}">
+                <Thumb.Template>
+                  <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="2.5" />
+                  </ControlTemplate>
+                </Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+          </Track>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Thumb#PART_Thumb">
+      <Setter Property="Background" Value="{DynamicResource dsw-alias-scrollbar-hover-l1}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
