@@ -2,8 +2,20 @@
 
 `DshUiClone` 是一个 **.NET 10 / Avalonia 12 / C# / MVVM** 的跨平台本地桌面客户端，复刻 DeepSeek Harness 0.3.0-rc.4 的界面外观与关键视觉状态。单进程、单窗口、无 WebView、无本地端口；默认通过 **Microsoft Agent Framework**（`Microsoft.Agents.AI.OpenAI`）真实调用 DeepSeek API 进行多轮流式对话；会话数据仅存内存，外观设置落本地 `settings.json`。
 
-- 设计与需求文档：`docs/PRD.md`、`docs/ARCHITECTURE.md`、`docs/class-diagram.mermaid`、`docs/sequence-diagram.mermaid`
-- 实现说明与自验记录：`docs/IMPLEMENTATION.md`
+## 文档索引
+
+全部设计与过程文档位于 `docs/`，并已作为解决方案文件夹纳入 `DshUiClone.sln`（在 IDE 解决方案资源管理器中可直接访问）：
+
+| 文档 | 说明 |
+| --- | --- |
+| [`docs/PRD.md`](docs/PRD.md) | 产品需求规格（UI 外观、契约、验收标准） |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 系统架构设计（决策 F01–F91、模块划分、关键流程） |
+| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | 实现说明与自验记录（T01–T05） |
+| [`docs/QA-REPORT.md`](docs/QA-REPORT.md) | QA 验证报告 |
+| [`docs/参考规范-ddd-wpf-hmi.md`](docs/参考规范-ddd-wpf-hmi.md) | 参考仓库 `ddd-wpf-hmi` 工程管理规范证据提取 |
+| [`docs/class-diagram.mermaid`](docs/class-diagram.mermaid) | 类图（Core 契约/实现 + App VM/服务） |
+| [`docs/sequence-diagram.mermaid`](docs/sequence-diagram.mermaid) | 时序图（C1–C6） |
+| [`docs/archive/ARCHITECTURE-web-superseded.md`](docs/archive/ARCHITECTURE-web-superseded.md) | 旧 Web 版架构（已归档，仅存档，勿照其实现） |
 
 ## 工程结构
 
@@ -12,7 +24,8 @@ DshUiClone.sln
 ├─ Directory.Build.props / Directory.Packages.props / nuget.config / .editorconfig
 ├─ src/DshUiClone.Core      # 契约层：IHarnessBackend / DTO / 11 类事件 / HarnessException；DeepSeekHarnessBackend（MAF 真实调用） + ScriptedHarnessBackend（测试桩），零 UI 依赖
 ├─ src/DshUiClone           # Avalonia 应用：Views / ViewModels / Services / Styles / Controls / Markdown
-└─ tests/DshUiClone.Tests   # xunit.v3 3.2.2：Core 单测 + Avalonia.Headless 冒烟
+├─ tests/DshUiClone.Tests   # xunit.v3 3.2.2：Core 单测 + Avalonia.Headless 冒烟
+└─ docs/                    # PRD / ARCHITECTURE / IMPLEMENTATION / QA-REPORT / 参考规范 / 类图+时序图 / archive/（旧版归档）
 ```
 
 依赖方向：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core` 不引用任何 UI 包，仅引入 Microsoft Agent Framework 相关 NuGet 包（`Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`）。

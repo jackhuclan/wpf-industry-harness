@@ -22,6 +22,22 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		README.md = README.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{D150F2C6-6B2C-4F24-8722-609C43FBB1CE}"
+	ProjectSection(SolutionItems) = preProject
+		docs\ARCHITECTURE.md = docs\ARCHITECTURE.md
+		docs\IMPLEMENTATION.md = docs\IMPLEMENTATION.md
+		docs\PRD.md = docs\PRD.md
+		docs\QA-REPORT.md = docs\QA-REPORT.md
+		docs\参考规范-ddd-wpf-hmi.md = docs\参考规范-ddd-wpf-hmi.md
+		docs\class-diagram.mermaid = docs\class-diagram.mermaid
+		docs\sequence-diagram.mermaid = docs\sequence-diagram.mermaid
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "archive", "archive", "{D487BDDB-4967-47FD-B337-700B269C8ED9}"
+	ProjectSection(SolutionItems) = preProject
+		docs\archive\ARCHITECTURE-web-superseded.md = docs\archive\ARCHITECTURE-web-superseded.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -76,5 +92,6 @@ Global
 		{6B4195E5-57DC-4555-AA1F-2532F742E393} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{4FB4A4ED-34F4-4863-9E93-A62454337F83} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{9BB1166E-5B97-4EB0-AC52-494A864499A4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{D487BDDB-4967-47FD-B337-700B269C8ED9} = {D150F2C6-6B2C-4F24-8722-609C43FBB1CE}
 	EndGlobalSection
 EndGlobal
