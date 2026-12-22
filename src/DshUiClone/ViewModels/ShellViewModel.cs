@@ -26,6 +26,7 @@ public partial class ShellViewModel : ViewModelBase
     private readonly SidebarViewModel _sidebar;
     private readonly ChatViewModel? _chat;
     private readonly SettingsViewModel? _settingsVm;
+    private readonly NuGetManagerViewModel? _nugetVm;
     private readonly TraceViewModel? _trace;
     private readonly ISettingsStore? _store;
 
@@ -94,6 +95,9 @@ public partial class ShellViewModel : ViewModelBase
     /// <summary>设置页 VM（T05 起非空）。</summary>
     public SettingsViewModel? Settings => _settingsVm;
 
+    /// <summary>NuGet 包管理页 VM。</summary>
+    public NuGetManagerViewModel? NuGetManager => _nugetVm;
+
     /// <summary>轨迹页 VM。</summary>
     public TraceViewModel? Trace => _trace;
 
@@ -105,7 +109,8 @@ public partial class ShellViewModel : ViewModelBase
         ChatViewModel? chat = null,
         SettingsViewModel? settings = null,
         ISettingsStore? store = null,
-        TraceViewModel? trace = null)
+        TraceViewModel? trace = null,
+        NuGetManagerViewModel? nuget = null)
     {
         _backend = backend;
         _coordinator = coordinator;
@@ -114,10 +119,12 @@ public partial class ShellViewModel : ViewModelBase
         _settingsVm = settings;
         _store = store;
         _trace = trace;
+        _nugetVm = nuget;
 
         _sidebar.SessionSelected += OnSessionSelected;
         _sidebar.SessionDeleted += OnSessionDeleted;
         _sidebar.SettingsRequested += (_, _) => ShowSettingsCommand.Execute(null);
+        _sidebar.NuGetRequested += (_, _) => ShowNuGetManagerCommand.Execute(null);
         _sidebar.CollapseRequested += (_, _) => ToggleSidebarCommand.Execute(null);
         if (_chat is not null)
         {
@@ -127,6 +134,11 @@ public partial class ShellViewModel : ViewModelBase
         if (_settingsVm is not null)
         {
             _settingsVm.CloseRequested += (_, _) => ShowChatCommand.Execute(null);
+        }
+
+        if (_nugetVm is not null)
+        {
+            _nugetVm.CloseRequested += (_, _) => ShowChatCommand.Execute(null);
         }
     }
 
@@ -243,6 +255,20 @@ public partial class ShellViewModel : ViewModelBase
         IsDrawerOpen = false;
         CurrentView = _settingsVm;
         _ = _settingsVm.RefreshAsync();
+    }
+
+    /// <summary>切换到 NuGet 包管理页。</summary>
+    [RelayCommand]
+    private void ShowNuGetManager()
+    {
+        if (_nugetVm is null)
+        {
+            return;
+        }
+
+        IsDrawerOpen = false;
+        CurrentView = _nugetVm;
+        _ = _nugetVm.RefreshAsync();
     }
 
     /// <summary>新建会话（快捷键 Ctrl/Meta+N 绑定）。</summary>

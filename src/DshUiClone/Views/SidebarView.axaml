@@ -8,7 +8,7 @@
   <Grid>
     <!-- 展开态：280 宽（品牌 60 / 新建 38 / 分组头 36 / 列表 * / 设置 42） -->
     <Border IsVisible="{Binding !IsRail}" Padding="8,6">
-    <Grid RowDefinitions="60,38,36,*,42">
+    <Grid RowDefinitions="60,38,36,*,42,42">
       <!-- 品牌行 -->
       <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8,8,8,8">
         <controls:BrandWordmark Grid.Column="0"
@@ -150,8 +150,25 @@
         </ScrollViewer>
       </Grid>
 
+      <!-- NuGet 包入口 -->
+      <Button Grid.Row="4" Classes="settings-row" Command="{Binding OpenNuGetCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Path Data="{StaticResource icon-globe}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                Width="16"
+                Height="16"
+                Stretch="None" />
+          <TextBlock Text="{x:Static services:Copy.NuGetPackages}"
+                     FontSize="14"
+                     LineHeight="22"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+
       <!-- 设置入口 -->
-      <Button Grid.Row="4" Classes="settings-row" Command="{Binding OpenSettingsCommand}">
+      <Button Grid.Row="5" Classes="settings-row" Command="{Binding OpenSettingsCommand}">
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <Path Data="{StaticResource icon-settings}"
                 Stroke="{DynamicResource dsw-alias-label-secondary}"

@@ -29,6 +29,7 @@ public partial class App : Application
             ISettingsStore store = provider.GetRequiredService<ISettingsStore>();
             SettingsDto? local = store.Load();
             provider.GetRequiredService<IThemeService>().Apply(local ?? SettingsCoordinator.DefaultSettings);
+            provider.GetRequiredService<ProviderCoordinator>().InitializeAsync();
             ShellViewModel shell = provider.GetRequiredService<ShellViewModel>();
             var window = new MainWindow { DataContext = shell };
             desktop.MainWindow = window;

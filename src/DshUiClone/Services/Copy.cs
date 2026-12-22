@@ -66,6 +66,7 @@ public static class Copy
     public const string Back = "返回";
     public const string Appearance = "外观";
     public const string General = "通用";
+    public const string Providers = "服务商";
     public const string Theme = "主题";
     public const string ThemeLight = "浅色";
     public const string ThemeDark = "深色";
@@ -77,6 +78,18 @@ public static class Copy
     public const string Version = "版本";
     public const string VersionValue = "0.1.0";
     public const string SettingsFile = "设置文件";
+    public const string ProviderAdd = "新增服务商";
+    public const string ProviderName = "名称";
+    public const string ProviderBaseUrl = "接口地址";
+    public const string ProviderModel = "默认模型";
+    public const string ProviderApiKey = "API Key";
+    public const string ProviderCurrent = "当前";
+    public const string ProviderSetActive = "设为当前";
+    public const string ProviderEdit = "编辑";
+    public const string ProviderSave = "保存";
+    public const string ProviderCancel = "取消";
+    public const string ProviderFile = "服务商配置";
+    public const string ProviderApiKeyHint = "留空表示保持原 Key 不变";
 
     // 消息元信息 / 用量
     public const string CompletedStatusFormat = "已完成，用时 {0} 秒";
@@ -95,6 +108,37 @@ public static class Copy
     public const string EmptyMessage = "消息内容不能为空";
     public const string SendFailed = "发送失败";
     public const string LoadFailed = "加载失败";
+
+    // NuGet 包管理
+    public const string NuGetPackages = "NuGet 包";
+    public const string NuGetSources = "源";
+    public const string NuGetSourceAdd = "新增源";
+    public const string NuGetSourceEdit = "编辑";
+    public const string NuGetSourceDelete = "删除";
+    public const string NuGetSourceEnable = "启用";
+    public const string NuGetSourceDisable = "禁用";
+    public const string NuGetSourceName = "名称";
+    public const string NuGetSourceUrl = "地址";
+    public const string NuGetSourceApiKey = "API Key";
+    public const string NuGetSourceEnabled = "启用";
+    public const string NuGetSourceEmpty = "暂无源";
+    public const string NuGetSearch = "搜索包";
+    public const string NuGetSearchPlaceholder = "按包 ID 或关键字搜索";
+    public const string NuGetSearchHint = "未搜索";
+    public const string NuGetSearching = "搜索中…";
+    public const string NuGetNoResult = "未找到匹配的包";
+    public const string NuGetVersion = "版本";
+    public const string NuGetPackageId = "包 ID";
+    public const string NuGetDownload = "下载";
+    public const string NuGetDownloading = "下载中…";
+    public const string NuGetDownloaded = "已下载";
+    public const string NuGetTargetDirectory = "下载目录";
+    public const string NuGetAuthors = "作者";
+    public const string NuGetDescription = "描述";
+    public const string NuGetIncludePrerelease = "包含预发布版本";
+    public const string NuGetDownloadedTipFormat = "已下载 {0}";
+    public const string NuGetStatus = "状态";
+    public const string NuGetIdle = "就绪";
 
     // 轨迹
     public const string Conversation = "对话";

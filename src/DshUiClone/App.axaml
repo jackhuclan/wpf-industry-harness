@@ -29,6 +29,9 @@
     <DataTemplate DataType="vm:TraceViewModel" x:DataType="vm:TraceViewModel">
       <views:TraceView />
     </DataTemplate>
+    <DataTemplate DataType="vm:NuGetManagerViewModel" x:DataType="vm:NuGetManagerViewModel">
+      <views:NuGetManagerView />
+    </DataTemplate>
     <DataTemplate DataType="vm:SidebarViewModel" x:DataType="vm:SidebarViewModel">
       <views:SidebarView />
     </DataTemplate>

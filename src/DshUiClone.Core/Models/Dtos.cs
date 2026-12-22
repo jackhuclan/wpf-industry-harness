@@ -57,3 +57,16 @@ public sealed record SessionDetailDto(SessionDto Session, IReadOnlyList<ChatNode
 
 /// <summary>发送消息后的轮次句柄。</summary>
 public sealed record TurnHandleDto(string TurnId, ChatNodeDto UserNode);
+
+/// <summary>
+/// 服务商（provider）配置条目。ApiKey 仅在新增/修改时由调用方传入，读取时一律置空，避免密钥随列表外泄。
+/// </summary>
+public sealed record ProviderDto(string Id, string Name, string? BaseUrl, string? DefaultModelId, bool IsCurrent);
+
+/// <summary>
+/// 服务商配置的写入载荷（新增/修改）。ApiKey 为明文，仅在落盘时出现，绝不写日志、绝不随列表返回。
+/// </summary>
+public sealed record ProviderUpsertDto(string Id, string Name, string? BaseUrl, string? DefaultModelId, string? ApiKey);
+
+/// <summary>服务商配置集合快照（读取时不含任何 ApiKey 明文）。</summary>
+public sealed record ProviderConfigDto(IReadOnlyList<ProviderDto> Providers, string ActiveProviderId);

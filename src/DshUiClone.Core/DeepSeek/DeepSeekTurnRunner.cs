@@ -23,6 +23,7 @@ internal sealed class DeepSeekTurnRunner
     private readonly string _assistantNodeId;
     private readonly string _modelId;
     private readonly string _apiKey;
+    private readonly string _baseUrl;
     private readonly DeepSeekOptions _options;
     private readonly ChannelWriter<BackendEvent> _writer;
     private readonly CancellationTokenSource _stopCts;
@@ -44,6 +45,7 @@ internal sealed class DeepSeekTurnRunner
         string assistantNodeId,
         string modelId,
         string apiKey,
+        string baseUrl,
         DeepSeekOptions options,
         ChannelWriter<BackendEvent> writer,
         CancellationTokenSource stopCts,
@@ -56,6 +58,7 @@ internal sealed class DeepSeekTurnRunner
         _assistantNodeId = assistantNodeId;
         _modelId = modelId;
         _apiKey = apiKey;
+        _baseUrl = baseUrl;
         _options = options;
         _writer = writer;
         _stopCts = stopCts;
@@ -92,7 +95,7 @@ internal sealed class DeepSeekTurnRunner
                 new ApiKeyCredential(_apiKey),
                 new OpenAIClientOptions
                 {
-                    Endpoint = new Uri(_options.BaseUrl),
+                    Endpoint = new Uri(_baseUrl),
                     NetworkTimeout = _options.RequestTimeout,
                 });
 

@@ -192,6 +192,27 @@ public class DeepSeekBackendTests
         }
     }
 
+    [Fact]
+    public async Task SendMessage_UsesActiveProviderBaseUrl_FromRegistry()
+    {
+        // 用本地桩验证：切换 provider 后，实际请求打到该 provider 的 BaseUrl，而非默认 DeepSeek 地址。
+        using var stub = new StubDeepSeekServer();
+        var registry = new DshUiClone.Core.Providers.ProviderRegistry();
+        await registry.AddProviderAsync(new DshUiClone.Core.Models.ProviderUpsertDto(
+            "custom", "Custom", stub.BaseUrl, "deepseek-v3", "custom-key"));
+        await registry.SetActiveProviderAsync("custom");
+
+        var backend = new DeepSeekHarnessBackend(providerRegistry: registry);
+        SessionDto session = await backend.CreateSessionAsync();
+
+        TurnResult result = await RunTurnAsync(backend, session.Id, "你好");
+
+        Assert.Equal(TurnEndStatus.Done, result.End);
+        Assert.Equal("你好，世界", result.Text);
+        Assert.Single(stub.RequestBodies);
+        Assert.All(stub.Authorizations, a => Assert.Equal("Bearer custom-key", a));
+    }
+
     private static async Task<TurnResult> RunTurnAsync(DeepSeekHarnessBackend backend, string sessionId, string text)
     {
         TurnHandleDto handle = await backend.SendMessageAsync(sessionId, text, "deepseek-v3");

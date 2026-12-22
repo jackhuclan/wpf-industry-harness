@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using DshUiClone.Core.Abstractions;
 using DshUiClone.Core.DeepSeek;
+using DshUiClone.Core.Hmi.Assembly;
 using DshUiClone.Core.Mock;
+using DshUiClone.Core.Providers;
 using DshUiClone.Services;
 using DshUiClone.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,19 +22,26 @@ public static class Bootstrapper
         TimeProvider? time = null,
         ScriptedBackendOptions? options = null,
         ISettingsStore? store = null,
-        IClipboardService? clipboard = null)
+        IClipboardService? clipboard = null,
+        INuGetSourceStore? nugetSourceStore = null,
+        IProviderStore? providerStore = null)
     {
         TimeProvider timeProvider = time ?? TimeProvider.System;
         ScriptedBackendOptions backendOptions = options ?? new ScriptedBackendOptions();
         ISettingsStore settingsStore = store ?? new JsonSettingsStore();
         IClipboardService clipboardService = clipboard ?? new ClipboardService(
             () => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow);
+        INuGetSourceStore sourceStore = nugetSourceStore ?? new JsonNuGetSourceStore();
+        IProviderStore providersStore = providerStore ?? new JsonProviderStore();
 
         var services = new ServiceCollection();
         services.AddSingleton(timeProvider);
         services.AddSingleton(backendOptions);
-        services.AddSingleton<IHarnessBackend>(_ => options is null
-            ? new DeepSeekHarnessBackend(timeProvider)
+        services.AddSingleton<ProviderRegistry>();
+        services.AddSingleton<IProviderRegistry>(sp => sp.GetRequiredService<ProviderRegistry>());
+        services.AddSingleton<IProviderStore>(providersStore);
+        services.AddSingleton<IHarnessBackend>(sp => options is null
+            ? new DeepSeekHarnessBackend(timeProvider, providerRegistry: sp.GetRequiredService<IProviderRegistry>())
             : new ScriptedHarnessBackend(timeProvider, backendOptions));
         services.AddSingleton<ISettingsStore>(settingsStore);
         services.AddSingleton<IClipboardService>(clipboardService);
@@ -41,6 +50,9 @@ public static class Bootstrapper
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<IThemeService>(),
             sp.GetRequiredService<ISettingsStore>()));
+        services.AddSingleton(sp => new ProviderCoordinator(
+            sp.GetRequiredService<ProviderRegistry>(),
+            sp.GetRequiredService<IProviderStore>()));
         services.AddSingleton(sp => new SidebarViewModel(sp.GetRequiredService<IHarnessBackend>()));
         services.AddSingleton(sp => new ChatViewModel(
             sp.GetRequiredService<IHarnessBackend>(),
@@ -48,7 +60,17 @@ public static class Bootstrapper
             sp.GetRequiredService<IClipboardService>()));
         services.AddSingleton(sp => new SettingsViewModel(
             sp.GetRequiredService<SettingsCoordinator>(),
-            sp.GetRequiredService<IHarnessBackend>()));
+            sp.GetRequiredService<IHarnessBackend>(),
+            sp.GetRequiredService<ProviderCoordinator>()));
+        services.AddSingleton<INuGetSourceStore>(sourceStore);
+        services.AddSingleton(sp => new NuGetSourceManager(sp.GetRequiredService<INuGetSourceStore>()));
+        services.AddSingleton(sp => new NuGetPackageManager(
+            sp.GetRequiredService<NuGetSourceManager>(),
+            JsonNuGetSourceStore.ResolveDefaultDirectory()));
+        services.AddSingleton(sp => new NuGetManagerViewModel(
+            sp.GetRequiredService<NuGetSourceManager>(),
+            sp.GetRequiredService<NuGetPackageManager>(),
+            sp.GetRequiredService<INuGetSourceStore>()));
         services.AddSingleton(sp => new TraceViewModel(
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<ChatViewModel>(),
@@ -61,7 +83,8 @@ public static class Bootstrapper
             sp.GetRequiredService<ChatViewModel>(),
             sp.GetRequiredService<SettingsViewModel>(),
             sp.GetRequiredService<ISettingsStore>(),
-            sp.GetRequiredService<TraceViewModel>()));
+            sp.GetRequiredService<TraceViewModel>(),
+            sp.GetRequiredService<NuGetManagerViewModel>()));
         return services.BuildServiceProvider();
     }
 }

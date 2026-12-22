@@ -9,12 +9,13 @@ using DshUiClone.Services;
 namespace DshUiClone.ViewModels;
 
 /// <summary>
-/// 设置页 VM：主题三选、正文字号滑杆（10–22，120ms 防抖落盘）、模型单选；错误行内提示、返回聊天。
+/// 设置页 VM：主题三选、正文字号滑杆（10–22，120ms 防抖落盘）、模型单选、服务商配置；错误行内提示、返回聊天。
 /// </summary>
 public partial class SettingsViewModel : ViewModelBase
 {
     private readonly SettingsCoordinator _settings;
     private readonly IHarnessBackend _backend;
+    private readonly ProviderCoordinator _providers;
     private CancellationTokenSource? _fontCts;
 
     /// <summary>当前主题模式。</summary>
@@ -52,6 +53,41 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>模型选项（带命令）。</summary>
     public ObservableCollection<ModelOptionViewModel> ModelOptions { get; } = [];
 
+    /// <summary>服务商选项（带命令）。</summary>
+    public ObservableCollection<ProviderOptionViewModel> ProviderOptions { get; } = [];
+
+    /// <summary>服务商表单：Id（编辑态只读）。</summary>
+    [ObservableProperty]
+    private string _providerFormId = string.Empty;
+
+    /// <summary>服务商表单：名称。</summary>
+    [ObservableProperty]
+    private string _providerFormName = string.Empty;
+
+    /// <summary>服务商表单：接口地址。</summary>
+    [ObservableProperty]
+    private string _providerFormBaseUrl = string.Empty;
+
+    /// <summary>服务商表单：默认模型。</summary>
+    [ObservableProperty]
+    private string _providerFormModel = string.Empty;
+
+    /// <summary>服务商表单：API Key（密码框）。</summary>
+    [ObservableProperty]
+    private string _providerFormApiKey = string.Empty;
+
+    /// <summary>是否处于「编辑已有服务商」模式（否则为新增模式）。</summary>
+    [ObservableProperty]
+    private bool _isEditingProvider;
+
+    /// <summary>服务商表单是否可见。</summary>
+    [ObservableProperty]
+    private bool _isProviderFormVisible;
+
+    /// <summary>服务商配置文件路径说明。</summary>
+    [ObservableProperty]
+    private string _providerFileInfo = string.Empty;
+
     /// <summary>版本号（通用分组展示）。</summary>
     public string Version => Copy.VersionValue;
 
@@ -68,13 +104,17 @@ public partial class SettingsViewModel : ViewModelBase
     public event EventHandler? CloseRequested;
 
     /// <summary>构造。</summary>
-    public SettingsViewModel(SettingsCoordinator settings, IHarnessBackend backend)
+    public SettingsViewModel(SettingsCoordinator settings, IHarnessBackend backend, ProviderCoordinator providers)
     {
         _settings = settings;
         _backend = backend;
+        _providers = providers;
         _persistenceInfo = new JsonSettingsStore().FilePath;
+        _providerFileInfo = new JsonProviderStore().FilePath;
         _settings.Changed += (_, _) => OnUi(SyncFromCoordinator);
+        _providers.Changed += (_, _) => OnUi(SyncProvidersFromCoordinator);
         SyncFromCoordinator();
+        SyncProvidersFromCoordinator();
     }
 
     /// <summary>进入设置页时刷新模型列表与当前值。</summary>
@@ -94,6 +134,7 @@ public partial class SettingsViewModel : ViewModelBase
                 ApplySettings(bootstrap.Settings);
                 ErrorMessage = null;
             });
+            SyncProvidersFromCoordinator();
         }
         catch (HarnessException ex)
         {
@@ -159,6 +200,139 @@ public partial class SettingsViewModel : ViewModelBase
     private void Close()
     {
         CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>打开「新增服务商」表单。</summary>
+    [RelayCommand]
+    private void ShowAddProvider()
+    {
+        IsEditingProvider = false;
+        ProviderFormId = string.Empty;
+        ProviderFormName = string.Empty;
+        ProviderFormBaseUrl = string.Empty;
+        ProviderFormModel = string.Empty;
+        ProviderFormApiKey = string.Empty;
+        IsProviderFormVisible = true;
+        ErrorMessage = null;
+    }
+
+    /// <summary>打开「编辑服务商」表单（预填，Id 只读，Key 留空表示保持不变）。</summary>
+    [RelayCommand]
+    private void EditProvider(ProviderOptionViewModel? option)
+    {
+        if (option is null)
+        {
+            return;
+        }
+
+        IsEditingProvider = true;
+        ProviderFormId = option.Id;
+        ProviderFormName = option.Name;
+        ProviderFormBaseUrl = option.BaseUrl ?? string.Empty;
+        ProviderFormModel = option.DefaultModelId ?? string.Empty;
+        ProviderFormApiKey = string.Empty;
+        IsProviderFormVisible = true;
+        ErrorMessage = null;
+    }
+
+    /// <summary>保存服务商表单（新增或修改）。</summary>
+    [RelayCommand]
+    private async Task SaveProviderAsync()
+    {
+        string id = ProviderFormId.Trim();
+        string name = ProviderFormName.Trim();
+        try
+        {
+            var upsert = new ProviderUpsertDto(
+                id,
+                name,
+                string.IsNullOrWhiteSpace(ProviderFormBaseUrl) ? null : ProviderFormBaseUrl.Trim(),
+                string.IsNullOrWhiteSpace(ProviderFormModel) ? null : ProviderFormModel.Trim(),
+                string.IsNullOrWhiteSpace(ProviderFormApiKey) ? null : ProviderFormApiKey.Trim());
+
+            if (IsEditingProvider)
+            {
+                await _providers.UpdateAsync(upsert);
+            }
+            else
+            {
+                await _providers.AddAsync(upsert);
+            }
+
+            IsProviderFormVisible = false;
+            ErrorMessage = null;
+        }
+        catch (HarnessException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    /// <summary>取消服务商表单编辑。</summary>
+    [RelayCommand]
+    private void CancelProvider()
+    {
+        IsProviderFormVisible = false;
+        ErrorMessage = null;
+    }
+
+    private void OnProviderActivate(ProviderOptionViewModel option)
+    {
+        _ = ActivateProviderAsync(option.Id);
+    }
+
+    private void OnProviderEdit(ProviderOptionViewModel option)
+    {
+        EditProviderCommand.Execute(option);
+    }
+
+    private void OnProviderRemove(ProviderOptionViewModel option)
+    {
+        _ = RemoveProviderAsync(option.Id);
+    }
+
+    private async Task ActivateProviderAsync(string providerId)
+    {
+        try
+        {
+            await _providers.SetActiveAsync(providerId);
+            ErrorMessage = null;
+        }
+        catch (HarnessException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private async Task RemoveProviderAsync(string providerId)
+    {
+        try
+        {
+            await _providers.RemoveAsync(providerId);
+            ErrorMessage = null;
+        }
+        catch (HarnessException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private void SyncProvidersFromCoordinator()
+    {
+        ProviderConfigDto config = _providers.Current;
+        ProviderOptions.Clear();
+        foreach (ProviderDto provider in config.Providers)
+        {
+            ProviderOptions.Add(new ProviderOptionViewModel(
+                provider.Id,
+                provider.Name,
+                provider.BaseUrl,
+                provider.DefaultModelId,
+                provider.IsCurrent,
+                OnProviderActivate,
+                OnProviderEdit,
+                OnProviderRemove));
+        }
     }
 
     private void OnModelOptionSelected(ModelOptionViewModel option)

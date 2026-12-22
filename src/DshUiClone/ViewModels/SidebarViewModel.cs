@@ -37,6 +37,9 @@ public partial class SidebarViewModel : ViewModelBase
     /// <summary>点击「设置」行。</summary>
     public event EventHandler? SettingsRequested;
 
+    /// <summary>点击「NuGet 包」行。</summary>
+    public event EventHandler? NuGetRequested;
+
     /// <summary>列表发生增删改。</summary>
     public event EventHandler? SessionsMutated;
 
@@ -170,6 +173,13 @@ public partial class SidebarViewModel : ViewModelBase
     private void OpenSettings()
     {
         SettingsRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>点击 NuGet 包行。</summary>
+    [RelayCommand]
+    private void OpenNuGet()
+    {
+        NuGetRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private SessionRowViewModel CreateRow(SessionDto session, DateTimeOffset now)

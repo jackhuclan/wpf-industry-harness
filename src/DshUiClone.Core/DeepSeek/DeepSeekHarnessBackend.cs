@@ -20,6 +20,7 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
     private readonly DeepSeekOptions _options;
     private readonly TimeProvider _time;
     private readonly Func<string?>? _apiKeyProvider;
+    private readonly IProviderRegistry? _providerRegistry;
     private readonly object _settingsGate = new();
     private SettingsDto _settings = DeepSeekOptions.DefaultSettings;
     private int _sessionSeq;
@@ -29,15 +30,18 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
     /// <summary>
     /// 构造后端。
     /// <paramref name="options"/> 为空时使用默认配置；<paramref name="apiKeyProvider"/> 为空时读取环境变量/安全文件。
+    /// <paramref name="providerRegistry"/> 非空时优先从当前生效 provider 解析 ApiKey 与 BaseUrl，确保使用最新配置。
     /// </summary>
     public DeepSeekHarnessBackend(
         TimeProvider? timeProvider = null,
         DeepSeekOptions? options = null,
-        Func<string?>? apiKeyProvider = null)
+        Func<string?>? apiKeyProvider = null,
+        IProviderRegistry? providerRegistry = null)
     {
         _time = timeProvider ?? TimeProvider.System;
         _options = options ?? new DeepSeekOptions();
         _apiKeyProvider = apiKeyProvider;
+        _providerRegistry = providerRegistry;
     }
 
     /// <inheritdoc />
@@ -141,7 +145,7 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
     }
 
     /// <inheritdoc />
-    public Task<TurnHandleDto> SendMessageAsync(string sessionId, string text, string? modelId = null, CancellationToken ct = default)
+    public async Task<TurnHandleDto> SendMessageAsync(string sessionId, string text, string? modelId = null, CancellationToken ct = default)
     {
         DeepSeekSessionState session = RequireSession(sessionId);
         if (string.IsNullOrWhiteSpace(text))
@@ -149,12 +153,35 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
             throw new HarnessException(HarnessErrorCode.BadRequest, "消息内容不能为空");
         }
 
-        string apiKey = ResolveApiKey() ?? throw new HarnessException(
-            HarnessErrorCode.Internal,
-            $"未配置 DeepSeek API Key：请设置环境变量 {DeepSeekOptions.EnvVarName}，或写入 {DeepSeekCredentialStore.ResolveSecretsFilePath()}（文件权限 600、字段 deepseekApiKey）。");
-
         string trimmed = text.Trim();
         string effectiveModel = string.IsNullOrWhiteSpace(modelId) ? GetSettingsSnapshot().ModelId : modelId;
+        string effectiveBaseUrl = _options.BaseUrl;
+        string? apiKey = null;
+
+        // 有 provider registry 时，优先用当前生效 provider 解析 ApiKey 与 BaseUrl（使用最新配置）。
+        if (_providerRegistry is not null)
+        {
+            ProviderCredential? credential = await _providerRegistry.ResolveActiveCredentialAsync(ct).ConfigureAwait(false);
+            if (credential is not null)
+            {
+                if (!string.IsNullOrWhiteSpace(credential.BaseUrl))
+                {
+                    effectiveBaseUrl = credential.BaseUrl;
+                }
+
+                apiKey = credential.ApiKey;
+            }
+        }
+
+        // 无 registry 或 registry 未解析出 Key 时，回退到 options / 环境变量 / secrets.json。
+        apiKey ??= ResolveApiKey();
+
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            throw new HarnessException(
+                HarnessErrorCode.Internal,
+                $"未配置 API Key：请在设置页配置服务商，或设置环境变量 {DeepSeekOptions.EnvVarName}，或写入 {DeepSeekCredentialStore.ResolveSecretsFilePath()}（文件权限 600、字段 deepseekApiKey）。");
+        }
 
         lock (session)
         {
@@ -206,6 +233,7 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
                 assistantNodeId,
                 effectiveModel,
                 apiKey,
+                effectiveBaseUrl,
                 _options,
                 channel.Writer,
                 stopCts,
@@ -226,7 +254,7 @@ public sealed class DeepSeekHarnessBackend : IHarnessBackend
 
             // 先登记 channel 再启动请求：调用方返回后立刻订阅不会漏掉 turn.start。
             turn.RunTask = Task.Run(runner.RunAsync);
-            return Task.FromResult(new TurnHandleDto(turnId, userNode));
+            return new TurnHandleDto(turnId, userNode);
         }
     }
 
