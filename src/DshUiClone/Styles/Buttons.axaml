@@ -365,6 +365,25 @@
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
   </Style>
 
+  <!-- 界面模板卡片：截图 + 信息，选中态高亮边框（用于模板选择弹窗 / 设置页模板分区） -->
+  <Style Selector="Button.template-card">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource dsw-specific-bubble}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-border-l2}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource dsw-alias-label-primary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.template-card:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+  <Style Selector="Button.template-card.selected">
+    <Setter Property="BorderBrush" Value="{DynamicResource dsw-alias-state-business-primary}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
   <!-- 消息底栏图标按钮：24×24 / 圆角 6 / padding 4 / 透明底 / 前景 label-secondary；hover 交互底；active 转 business-primary -->
   <Style Selector="Button.footer-icon">
     <Setter Property="Width" Value="24" />

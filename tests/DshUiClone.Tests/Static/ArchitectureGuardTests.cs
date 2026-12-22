@@ -152,10 +152,15 @@ public class ArchitectureGuardTests
     public void CoreProject_HasNoAvaloniaReference_AndUsesAgentFrameworkPackage()
     {
         // 需求变更（真实 DeepSeek 对话）：Core 允许引用 Microsoft Agent Framework 等非 UI 包，但仍禁止 Avalonia 与项目反向引用。
+        // 架构演进：Core 允许 ProjectReference 到 Hmi.Abstractions（上位机运行时契约基础层），但禁止引用 Avalonia 或反向引用上层工程。
         string csproj = Path.Combine(Root, "src/DshUiClone.Core/DshUiClone.Core.csproj");
         string csprojText = File.ReadAllText(csproj);
         Assert.DoesNotContain("Avalonia", csprojText, StringComparison.Ordinal);
-        Assert.DoesNotContain("ProjectReference", csprojText, StringComparison.Ordinal);
+        // 仅允许 ProjectReference 指向 Hmi.Abstractions（更底层契约库）。
+        foreach (Match m in Regex.Matches(csprojText, @"<ProjectReference\s+Include=""([^""]+)"""))
+        {
+            Assert.EndsWith("Hmi.Abstractions.csproj", m.Groups[1].Value, StringComparison.Ordinal);
+        }
         Assert.Contains("Microsoft.Agents.AI.OpenAI", csprojText, StringComparison.Ordinal);
 
         var violations = new List<string>();
@@ -174,12 +179,17 @@ public class ArchitectureGuardTests
     public void CsprojFiles_UseCentralPackageManagement_NoVersionAttributes()
     {
         string[] csprojs = [.. SourceFiles("src", "*.csproj"), .. SourceFiles("tests", "*.csproj")];
-        // src 下工程：DshUiClone.Core / DshUiClone / DshUiClone.Host + src/plugins/ 三个通用能力插件（Hmi.Plugin.*）共 6 个。
-        Assert.Equal(6, csprojs.Length);
+        // src 下工程：Hmi.Abstractions / DshUiClone.Core / DshUiClone + src/plugins/ 三个通用能力插件（Hmi.Plugin.*）共 6 个；
+        // 加上 tests 下 1 个，共 7 个。
+        Assert.Equal(7, csprojs.Length);
         foreach (string csproj in csprojs)
         {
             string text = File.ReadAllText(csproj);
-            Assert.DoesNotContain("Version=", text, StringComparison.Ordinal);
+            // CPM 约束：PackageReference 不得内联版本（版本统一由 Directory.Packages.props 管理）。
+            // 注意：工程自身的 <Version>（独立版本号）是允许的——各插件/契约库独立维护版本。
+            Assert.False(
+                Regex.IsMatch(text, @"<PackageReference[^>]*\sVersion\s*=", RegexOptions.IgnoreCase),
+                $"PackageReference 不得内联版本（应走 CPM）：{Relative(csproj)}");
         }
 
         string packages = File.ReadAllText(Path.Combine(Root, "Directory.Packages.props"));

@@ -1,5 +1,5 @@
 using DshUiClone.Core.Hmi.Assembly;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Plugins;
 using DshUiClone.Core.Hmi.Skills;
 using Xunit;
 
@@ -20,7 +20,7 @@ public class SkillOrchestrationTests
         Capabilities = ["protocol:modbus", "采集", "scada"],
         TopicContracts =
         [
-            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Producer, ContractType = "DshUiClone.Core.Hmi.Contracts.IRealtimePoint" },
+            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Producer, ContractType = "Hmi.Abstractions.Contracts.IRealtimePoint" },
         ],
     };
 

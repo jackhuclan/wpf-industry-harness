@@ -1,4 +1,5 @@
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Bus;
+using Hmi.Abstractions.Plugins;
 
 namespace DshUiClone.Core.Hmi.Assembly;
 
@@ -16,6 +17,13 @@ public sealed record AssemblySpec
 
     /// <summary>要装配的插件列表（按装配顺序）。</summary>
     public required IReadOnlyList<PluginSpec> Plugins { get; init; }
+
+    /// <summary>
+    /// 界面模板标识（决策 D25：界面由模板库提供，Agent 不现生成布局）。
+    /// 引用 <see cref="Templates.HmiTemplateCatalog"/> 中的某个模板；为空或失效时由装配期回退到默认模板。
+    /// 缺省为空字符串，表示「未显式指定」，向后兼容旧装配描述。
+    /// </summary>
+    public string TemplateId { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -128,8 +136,8 @@ public static class AssemblyValidator
                 // 1) 模式完全相同（覆盖同一 topic 空间，最常见的 Producer/Consumer 对接方式）；
                 // 2) 或一个模式是另一个的具体实例（如 Producer 用通配、Consumer 用具体 topic）。
                 string.Equals(p, consumer, StringComparison.OrdinalIgnoreCase)
-                || Bus.TopicMatcher.Matches(p, consumer)
-                || Bus.TopicMatcher.Matches(consumer, p));
+                || TopicMatcher.Matches(p, consumer)
+                || TopicMatcher.Matches(consumer, p));
             if (!hasProducer)
             {
                 errors.Add($"topic 契约 '{consumer}' 被订阅但无对应发布方，连接校验失败。");

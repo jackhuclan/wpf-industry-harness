@@ -103,6 +103,9 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>请求返回聊天视图（Shell 监听）。</summary>
     public event EventHandler? CloseRequested;
 
+    /// <summary>请求打开模板选择弹窗（Shell 监听并弹出）。</summary>
+    public event EventHandler? TemplatePickerRequested;
+
     /// <summary>构造。</summary>
     public SettingsViewModel(SettingsCoordinator settings, IHarnessBackend backend, ProviderCoordinator providers)
     {
@@ -200,6 +203,13 @@ public partial class SettingsViewModel : ViewModelBase
     private void Close()
     {
         CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>打开界面模板选择弹窗。</summary>
+    [RelayCommand]
+    private void OpenTemplatePicker()
+    {
+        TemplatePickerRequested?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>打开「新增服务商」表单。</summary>

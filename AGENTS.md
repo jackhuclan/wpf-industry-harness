@@ -41,6 +41,7 @@ src/
   DshUiClone.Core/               # 契约层（零 UI 依赖；含运行时契约 + 装配引擎 + skill）
     Abstractions/ Models/ Events/ Errors/ Mock/ DeepSeek/ Hmi/
   DshUiClone/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
+    skills/                      # 应用技能统一目录（技能定义包，见 §4 第 10 条；每个技能一个子目录 + SKILL.md）
   plugins/                       # 通用能力插件（Hmi.Plugin.*，源码入库，可跨客户复用；见 §4 第 9 条）
 templates/
   host-skeleton/                 # 宿主骨架模板（独立维护，与 agent 工程分离，见 §4 第 8 条）
@@ -102,6 +103,11 @@ projects/                        # 客户项目目录（插件源码入库；产
    - **通用能力插件（可跨客户复用）**：统一放在 `src/plugins/{插件}/`（源码入库），作为 agent 项目的通用能力沉淀。协议驱动（Modbus TCP）、报警引擎、趋势图等 SCADA 通用能力均属此类，即便其 ID 为 `hmi.driver.modbus-tcp` / `hmi.logic.alarm-engine` / `hmi.ui.trend-chart`。
    - **客户定制插件（仅该客户专用）**：放在 `projects/{项目名称}/plugins/`（源码入库），不入 `src/`。
    - 两类插件的 `ProjectReference` 指向 `DshUiClone.Core` 时须用正确的相对路径（`src/plugins/{插件}/` 到 `src/` 为 2 级 `..`；`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
+10. **技能（skill）统一目录（强制）**：后续所有「新增技能」一律放在 `src/DshUiClone/skills/` 下，每个技能一个子目录（技能名 kebab-case），并以 `SKILL.md` 为入口。定位与既有概念严格区分，不得混放：
+   - `src/DshUiClone/skills/` —— 应用内「技能定义包」（描述 + 参数 schema + 脚本/配置，非编译型 UI 源）；
+   - `src/DshUiClone.Core/Hmi/Skills/` —— 上位机 Agent 的「领域 skill」C# 代码（`IDomainSkill` 实现，如 `ScadaSkill`，决策 D8）；
+   - `src/plugins/` —— 通用能力「插件」工程（`Hmi.Plugin.*` 五件套）。
+   - 技能目录不得包含 UI 编译源（`.axaml`/`.cs`）；需 C# 领域能力时应复用 `DshUiClone.Core` 既有契约。详细约定见 `src/DshUiClone/skills/README.md`。
 
 ---
 

@@ -1,4 +1,4 @@
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Plugins;
 
 namespace DshUiClone.Core.Hmi.Assembly;
 

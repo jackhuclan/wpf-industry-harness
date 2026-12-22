@@ -36,13 +36,16 @@ public static class AssemblyCodeGenerator
         sb.AppendLine("// 由装配引擎生成的声明式装配代码（零逻辑，勿手改）。");
         sb.AppendLine("// 来源 AssemblySpec：AppName = " + spec.AppName);
         sb.AppendLine();
-        sb.AppendLine("using DshUiClone.Core.Hmi.Plugins;");
+        sb.AppendLine("using Hmi.Abstractions.Plugins;");
         sb.AppendLine();
         sb.AppendLine("namespace DshUiClone.Generated;");
         sb.AppendLine();
         sb.AppendLine("/// <summary>装配清单：声明式描述用哪些插件及参数。</summary>");
         sb.AppendLine($"public static class {SanitizeIdentifier(spec.AppName)}Assembly");
         sb.AppendLine("{");
+        sb.AppendLine("    /// <summary>本应用的界面模板标识（引用模板库，缺省为默认模板）。</summary>");
+        sb.AppendLine("    public const string TemplateId = \"" + Escape(string.IsNullOrWhiteSpace(spec.TemplateId) ? string.Empty : spec.TemplateId) + "\";");
+        sb.AppendLine();
         sb.AppendLine("    /// <summary>返回本应用的插件装配清单。</summary>");
         sb.AppendLine("    public static IReadOnlyList<PluginAssemblyEntry> Entries => new[]");
         sb.AppendLine("    {");

@@ -4,7 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.0</Version>
+    <!-- 注意：不再在此统一声明 <Version>。各工程（尤其插件）必须在自己的 .csproj 内独立声明版本号，
+         遵循「小改动第3位+1 / 大改动第2位+1 / ≥500行改动第1位+1」的独立版本规则。 -->
     <Authors>jackhuclan</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Deterministic>true</Deterministic>

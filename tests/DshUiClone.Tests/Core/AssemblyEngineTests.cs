@@ -1,5 +1,5 @@
 using DshUiClone.Core.Hmi.Assembly;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Plugins;
 using Xunit;
 
 namespace DshUiClone.Tests.Core;
@@ -17,7 +17,7 @@ public class AssemblyEngineTests
         Dependencies = ["hmi.core.contracts"],
         TopicContracts =
         [
-            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Producer, ContractType = "DshUiClone.Core.Hmi.Contracts.IRealtimePoint" },
+            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Producer, ContractType = "Hmi.Abstractions.Contracts.IRealtimePoint" },
         ],
     };
 
@@ -31,7 +31,7 @@ public class AssemblyEngineTests
         Dependencies = ["hmi.core.contracts"],
         TopicContracts =
         [
-            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Consumer, ContractType = "DshUiClone.Core.Hmi.Contracts.IRealtimePoint" },
+            new TopicContract { Pattern = "device.modbus.*.*", Direction = TopicDirection.Consumer, ContractType = "Hmi.Abstractions.Contracts.IRealtimePoint" },
         ],
     };
 

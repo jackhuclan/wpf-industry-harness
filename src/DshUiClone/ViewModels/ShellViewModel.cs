@@ -29,6 +29,7 @@ public partial class ShellViewModel : ViewModelBase
     private readonly NuGetManagerViewModel? _nugetVm;
     private readonly TraceViewModel? _trace;
     private readonly ISettingsStore? _store;
+    private readonly HmiTemplatePickerViewModel? _templatePicker;
 
     /// <summary>数据是否已就绪。</summary>
     [ObservableProperty]
@@ -62,6 +63,10 @@ public partial class ShellViewModel : ViewModelBase
     /// <summary>窄屏抽屉是否打开。</summary>
     [ObservableProperty]
     private bool _isDrawerOpen;
+
+    /// <summary>模板选择弹窗是否打开。</summary>
+    [ObservableProperty]
+    private bool _isTemplatePickerOpen;
 
     /// <summary>当前主视图（ChatViewModel / TraceViewModel / SettingsViewModel）。</summary>
     [ObservableProperty]
@@ -101,6 +106,9 @@ public partial class ShellViewModel : ViewModelBase
     /// <summary>轨迹页 VM。</summary>
     public TraceViewModel? Trace => _trace;
 
+    /// <summary>模板选择弹窗 VM。</summary>
+    public HmiTemplatePickerViewModel? TemplatePicker => _templatePicker;
+
     /// <summary>构造（聊天 / 设置 VM 为可选参数，便于分阶段装配与测试）。</summary>
     public ShellViewModel(
         IHarnessBackend backend,
@@ -110,7 +118,8 @@ public partial class ShellViewModel : ViewModelBase
         SettingsViewModel? settings = null,
         ISettingsStore? store = null,
         TraceViewModel? trace = null,
-        NuGetManagerViewModel? nuget = null)
+        NuGetManagerViewModel? nuget = null,
+        HmiTemplatePickerViewModel? templatePicker = null)
     {
         _backend = backend;
         _coordinator = coordinator;
@@ -120,6 +129,7 @@ public partial class ShellViewModel : ViewModelBase
         _store = store;
         _trace = trace;
         _nugetVm = nuget;
+        _templatePicker = templatePicker;
 
         _sidebar.SessionSelected += OnSessionSelected;
         _sidebar.SessionDeleted += OnSessionDeleted;
@@ -134,11 +144,17 @@ public partial class ShellViewModel : ViewModelBase
         if (_settingsVm is not null)
         {
             _settingsVm.CloseRequested += (_, _) => ShowChatCommand.Execute(null);
+            _settingsVm.TemplatePickerRequested += (_, _) => OpenTemplatePickerCommand.Execute(null);
         }
 
         if (_nugetVm is not null)
         {
             _nugetVm.CloseRequested += (_, _) => ShowChatCommand.Execute(null);
+        }
+
+        if (_templatePicker is not null)
+        {
+            _templatePicker.SelectionCompleted += OnTemplateSelectionCompleted;
         }
     }
 
@@ -277,6 +293,38 @@ public partial class ShellViewModel : ViewModelBase
     {
         IsDrawerOpen = false;
         await _sidebar.CreateSessionAsync();
+    }
+
+    /// <summary>
+    /// 打开模板选择弹窗（供设置页模板分区或 Agent 需求编排层调用）。
+    /// 弹窗以模态形式覆盖在当前视图之上，客户点选后通过 <see cref="TemplateSelected"/> 事件回传模板 Id。
+    /// </summary>
+    [RelayCommand]
+    private void OpenTemplatePicker()
+    {
+        if (_templatePicker is null)
+        {
+            return;
+        }
+
+        _templatePicker.Reload();
+        IsTemplatePickerOpen = true;
+    }
+
+    /// <summary>关闭模板选择弹窗。</summary>
+    [RelayCommand]
+    private void CloseTemplatePicker()
+    {
+        IsTemplatePickerOpen = false;
+    }
+
+    /// <summary>模板选择完成事件：携带选定的模板 Id（null 表示跳过/取消，采用默认模板）。</summary>
+    public event EventHandler<string?>? TemplateSelected;
+
+    private void OnTemplateSelectionCompleted(object? sender, string? templateId)
+    {
+        IsTemplatePickerOpen = false;
+        TemplateSelected?.Invoke(this, templateId);
     }
 
     /// <summary>侧栏展开 / 收轨 / 抽屉开关。</summary>

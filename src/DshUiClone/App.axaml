@@ -41,6 +41,9 @@
     <DataTemplate DataType="vm:ComposerViewModel" x:DataType="vm:ComposerViewModel">
       <views:ComposerView />
     </DataTemplate>
+    <DataTemplate DataType="vm:HmiTemplatePickerViewModel" x:DataType="vm:HmiTemplatePickerViewModel">
+      <views:HmiTemplatePickerView />
+    </DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

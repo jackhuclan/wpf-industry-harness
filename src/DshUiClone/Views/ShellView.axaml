@@ -81,5 +81,10 @@
         <ContentControl Content="{Binding Sidebar}" />
       </Border>
     </Grid>
+
+    <!-- 模板选择弹窗层（模态，覆盖全屏，z 序最高） -->
+    <Grid IsVisible="{Binding IsTemplatePickerOpen}">
+      <ContentControl Content="{Binding TemplatePicker}" />
+    </Grid>
   </Grid>
 </UserControl>

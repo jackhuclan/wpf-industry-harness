@@ -17,12 +17,12 @@
     {
       "pattern": "device.modbus.*.*",
       "direction": "Consumer",
-      "contractType": "DshUiClone.Core.Hmi.Contracts.IRealtimePoint"
+      "contractType": "Hmi.Abstractions.Contracts.IRealtimePoint"
     },
     {
       "pattern": "alarm.*",
       "direction": "Producer",
-      "contractType": "DshUiClone.Core.Hmi.Contracts.IAlarmEvent"
+      "contractType": "Hmi.Abstractions.Contracts.IAlarmEvent"
     }
   ]
 }

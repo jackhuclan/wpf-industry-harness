@@ -140,6 +140,17 @@ public static class Copy
     public const string NuGetStatus = "状态";
     public const string NuGetIdle = "就绪";
 
+    // 界面模板
+    public const string HmiTemplate = "界面模板";
+    public const string HmiTemplatePick = "选择界面模板";
+    public const string HmiTemplateCategoryScada = "监控大屏";
+    public const string HmiTemplateCategoryHmi = "设备面板";
+    public const string HmiTemplateCategoryUi = "数据看板";
+    public const string HmiTemplateApply = "应用";
+    public const string HmiTemplateSkip = "使用默认模板";
+    public const string HmiTemplateEmpty = "暂无可用模板";
+    public const string HmiTemplateConfirm = "确认选择";
+
     // 轨迹
     public const string Conversation = "对话";
     public const string Trace = "轨迹";

@@ -72,6 +72,14 @@ public sealed class ScadaSkill : IDomainSkill
             Required = false,
             Options = ["是", "否"],
         },
+        new RequirementQuestion
+        {
+            Id = "template",
+            Text = "选择界面模板（可在弹窗中预览后确定）？",
+            Required = false,
+            // 选项为模板标识；为空表示由客户在模板弹窗中自由选择或采用默认。
+            Options = [],
+        },
     ];
 
     public AssemblySpec? BuildSpec(IReadOnlyDictionary<string, string> answers)
@@ -111,10 +119,17 @@ public sealed class ScadaSkill : IDomainSkill
             plugins.Add(new PluginSpec { PluginId = "hmi.ui.trend-chart" });
         }
 
+        // 界面模板（可选）：客户选定的模板标识写入 AssemblySpec.TemplateId；
+        // 未选则留空，由装配期回退默认模板（决策 D25）。
+        string templateId = answers.TryGetValue("template", out string? template) && !string.IsNullOrWhiteSpace(template)
+            ? template.Trim()
+            : string.Empty;
+
         return new AssemblySpec
         {
             AppName = "SCADA 监控",
             Plugins = plugins,
+            TemplateId = templateId,
         };
     }
 }

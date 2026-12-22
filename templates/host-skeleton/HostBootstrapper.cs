@@ -1,5 +1,5 @@
-using DshUiClone.Core.Hmi.Bus;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Bus;
+using Hmi.Abstractions.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DshUiClone.Host;

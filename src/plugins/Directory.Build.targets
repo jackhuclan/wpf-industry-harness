@@ -1,0 +1,51 @@
+<Project>
+
+  <!--
+    插件 manifest.json 版本联动（独立版本规则的一部分）：
+    每个插件在自身 .csproj 里声明独立 <Version>，本目标在编译前把该版本同步写入
+    manifest.json 的 "version" 字段，保证：
+      csproj.Version == manifest.json.version == 打包后的 .nupkg 版本 == 内嵌资源里的版本
+    一处改动、四处一致，消除「包版本与 manifest 版本脱节」的隐患。
+  -->
+
+  <!-- 仅对「存在 manifest.json」的插件工程生效（src/plugins/Hmi.Plugin.*）。 -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)\manifest.json')">
+    <_PluginManifestFile Include="$(MSBuildProjectDirectory)\manifest.json" />
+  </ItemGroup>
+
+  <UsingTask
+      TaskName="SyncManifestVersion"
+      TaskFactory="RoslynCodeTaskFactory"
+      AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ManifestPath ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+          string text = File.ReadAllText(ManifestPath);
+          // 将 "version": "..."（任意值）替换为当前工程版本；保留原有缩进/引号风格。
+          string updated = Regex.Replace(
+              text,
+              @"""version""\s*:\s*""[^""]*""",
+              "\"version\": \"" + Version + "\"");
+          if (!string.Equals(text, updated, StringComparison.Ordinal))
+          {
+              File.WriteAllText(ManifestPath, updated);
+          }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="SyncManifestVersion"
+          BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'@(_PluginManifestFile)' != ''">
+    <SyncManifestVersion ManifestPath="%(_PluginManifestFile.Identity)" Version="$(Version)" />
+  </Target>
+
+</Project>

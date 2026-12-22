@@ -1,0 +1,133 @@
+name: publish-plugins
+
+# 独立版本发布：仅对「版本号发生变化」的插件执行 pack + push，未变版本的插件不重复构建/发布。
+#
+# 判定依据（满足任一即视为「需发布」）：
+#   1. 该插件 csproj 的 <Version> 相对 git 基线（与目标分支的 merge-base）发生了变化；
+#   2. 该版本号尚未存在于私有源（私有源查询不到该 PackageId 的该版本）。
+# 两条同时满足才跳过，避免「本地改了版本号但私有源早已有该版本」导致误重复发布。
+#
+# 需要的 Secrets（仓库 Settings → Secrets and variables → Actions）：
+#   NUGET_SOURCE   私有 NuGet 源 V3 地址，如 http://localhost:5000/v3/index.json
+#   NUGET_API_KEY  私有源推送 API Key
+# 也可用 Variables（非敏感）配置 NUGET_SOURCE；API Key 必须走 Secrets，绝不写进仓库。
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/plugins/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '强制重发所有插件（忽略版本存在性判定）'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish-plugins:
+    name: Publish changed plugins
+    runs-on: ubuntu-latest
+    env:
+      NUGET_SOURCE: ${{ vars.NUGET_SOURCE || secrets.NUGET_SOURCE }}
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - name: Checkout (full history for version diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore DshUiClone.slnx
+
+      - name: Publish only changed-version plugins
+        shell: bash
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          source_url="${NUGET_SOURCE:-}"
+          api_key="${NUGET_API_KEY:-}"
+          if [ -z "$source_url" ]; then
+            echo "::error::未配置私有源地址（Secrets.NUGET_SOURCE 或 Variables.NUGET_SOURCE）"
+            exit 1
+          fi
+          if [ -z "$api_key" ]; then
+            echo "::error::未配置 API Key（Secrets.NUGET_API_KEY）"
+            exit 1
+          fi
+
+          # 版本基线：与目标分支的 merge-base（push 场景为 HEAD 的父提交历史）。
+          if [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
+            base="${GITHUB_BASE_REF:-main}"
+          else
+            base="${GITHUB_REF_NAME:-main}"
+          fi
+          # push 到 main：用 HEAD^ 作为对比基线（若为首次提交则用空树）。
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            baseline="HEAD^"
+          else
+            baseline="$(git hash-object -t tree /dev/null)"
+          fi
+
+          # 遍历所有插件工程。
+          shopt -s nullglob
+          changed=0
+          skipped=0
+          for csproj in src/plugins/*/*.csproj; do
+            pkg_id=$(grep -oP '(?<=<PackageId>)[^<]+' "$csproj" | head -1)
+            version=$(grep -oP '(?<=<Version>)[^<]+' "$csproj" | head -1)
+            name=$(basename "$csproj" .csproj)
+
+            if [ -z "$pkg_id" ] || [ -z "$version" ]; then
+              echo "::warning::无法解析 PackageId/Version：$csproj，跳过"
+              continue
+            fi
+
+            # 判定 1：csproj 是否相对基线发生变化（含版本字段改动）。
+            diff_changed=false
+            if git diff --quiet "$baseline" -- "$csproj" 2>/dev/null; then
+              diff_changed=false
+            else
+              diff_changed=true
+            fi
+
+            # 判定 2：该版本是否已存在于私有源（兼容 "version":"x" 与 "version": "x" 两种 JSON 写法）。
+            already_published=false
+            if curl -fsS "${source_url%/}/search?q=${pkg_id}&take=1000" 2>/dev/null \
+              | grep -Eq "\"version\"[[:space:]]*:[[:space:]]*\"${version}\""; then
+              already_published=true
+            fi
+
+            if [ "${FORCE:-false}" != "true" ] && { [ "$diff_changed" = false ] || [ "$already_published" = true ]; }; then
+              echo "⏭ 跳过 $pkg_id $version（未变更或已发布）"
+              skipped=$((skipped+1))
+              continue
+            fi
+
+            echo "🚀 构建并发布 $pkg_id $version"
+            dotnet pack "$csproj" -c Release -o artifacts/
+            nupkg="artifacts/${pkg_id}.${version}.nupkg"
+            dotnet nuget push "$nupkg" \
+              --api-key "$api_key" \
+              --source "$source_url" \
+              --skip-duplicate
+            echo "✅ 已发布 $pkg_id $version"
+            changed=$((changed+1))
+          done
+
+          echo "结果：发布 $changed 个，跳过 $skipped 个"
+          if [ "$changed" -eq 0 ] && [ "$skipped" -eq 0 ]; then
+            echo "::warning::未发现任何插件工程"
+          fi

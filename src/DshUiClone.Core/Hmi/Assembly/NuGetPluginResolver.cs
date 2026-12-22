@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Plugins;
 using NuGet.Common;
 using NuGet.Configuration;
 using NuGet.Protocol;

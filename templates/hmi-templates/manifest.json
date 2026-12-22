@@ -1,0 +1,196 @@
+{
+  "templates": [
+    {
+      "templateId": "hmi.template.scada-dashboard",
+      "category": "Scada",
+      "displayName": "智慧矿山数字孪生大屏",
+      "description": "工业组态·智慧矿山数字孪生应用平台，实时监控大屏风格",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/scada/001_智慧矿山数字孪生应用平台.jpg",
+      "suitableScenes": [
+        "scada",
+        "监控",
+        "大屏",
+        "矿山",
+        "数字孪生"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.scada-coal",
+      "category": "Scada",
+      "displayName": "智慧选煤厂监控",
+      "description": "工业组态·智慧选煤厂，选煤工艺实时监控界面",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/scada/008_智慧选煤厂.png",
+      "suitableScenes": [
+        "scada",
+        "监控",
+        "选煤",
+        "工艺",
+        "组态"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.scada-solar",
+      "category": "Scada",
+      "displayName": "光伏光热电站监控",
+      "description": "电力能源·光伏光热电站，新能源发电监控大屏",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/scada/014_光伏光热电站.jpg",
+      "suitableScenes": [
+        "scada",
+        "电力",
+        "光伏",
+        "能源",
+        "大屏"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.scada-storage",
+      "category": "Scada",
+      "displayName": "HT 储能后台",
+      "description": "电力能源·储能后台管理，能源调度监控界面",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/scada/044_HT_储能后台.jpg",
+      "suitableScenes": [
+        "scada",
+        "储能",
+        "能源",
+        "后台",
+        "监控"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.hmi-vehicle",
+      "category": "Hmi",
+      "displayName": "智慧车载云控平台",
+      "description": "轨道交通·智慧车载云控，车载设备控制面板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/hmi/039_智慧车载云控平台.jpg",
+      "suitableScenes": [
+        "hmi",
+        "车载",
+        "云控",
+        "设备控制",
+        "面板"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.hmi-bridge",
+      "category": "Hmi",
+      "displayName": "深中通道桥岛隧监测大屏",
+      "description": "轨道交通·桥岛隧可视化监测，基础设施监控面板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/hmi/041_深中通道-桥岛隧可视化监测大屏.jpg",
+      "suitableScenes": [
+        "hmi",
+        "监测",
+        "桥隧",
+        "基础设施",
+        "大屏"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.hmi-rail",
+      "category": "Hmi",
+      "displayName": "轨道交通线网驾驶舱",
+      "description": "轨道交通·线网驾驶舱，行车调度控制面板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/hmi/076_轨道交通线网驾驶舱.jpg",
+      "suitableScenes": [
+        "hmi",
+        "轨道交通",
+        "驾驶舱",
+        "调度",
+        "面板"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.hmi-water",
+      "category": "Hmi",
+      "displayName": "智慧水厂监控",
+      "description": "智慧水务·智慧水厂，水处理工艺控制界面",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/hmi/106_智慧水厂.jpg",
+      "suitableScenes": [
+        "hmi",
+        "水务",
+        "水厂",
+        "工艺",
+        "监控"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.ui-carbon",
+      "category": "Ui",
+      "displayName": "低碳零碳园区看板",
+      "description": "园区楼宇·低碳零碳园区，能耗数据看板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/ui/062_低碳零碳园区.jpg",
+      "suitableScenes": [
+        "ui",
+        "看板",
+        "园区",
+        "能耗",
+        "数据"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.ui-building",
+      "category": "Ui",
+      "displayName": "智慧楼宇多屏联动",
+      "description": "园区楼宇·智慧楼宇多屏联动，楼宇数据看板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/ui/123_智慧楼宇-多屏联动.jpg",
+      "suitableScenes": [
+        "ui",
+        "楼宇",
+        "看板",
+        "多屏",
+        "数据"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.ui-community",
+      "category": "Ui",
+      "displayName": "智慧社区可视化平台",
+      "description": "园区楼宇·智慧社区可视化，社区数据仪表盘",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/ui/159_智慧社区可视化平台.jpg",
+      "suitableScenes": [
+        "ui",
+        "社区",
+        "可视化",
+        "仪表盘",
+        "看板"
+      ],
+      "themeRef": "hmi"
+    },
+    {
+      "templateId": "hmi.template.ui-parking",
+      "category": "Ui",
+      "displayName": "智慧停车场看板",
+      "description": "园区楼宇·智慧停车场，停车数据看板",
+      "version": "1.0.0",
+      "screenshotPath": "assets/screenshots/ui/092_智慧停车场.jpg",
+      "suitableScenes": [
+        "ui",
+        "停车场",
+        "看板",
+        "数据",
+        "园区"
+      ],
+      "themeRef": "hmi"
+    }
+  ]
+}

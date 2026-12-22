@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Hmi.Abstractions\Hmi.Abstractions.csproj" />
     <ProjectReference Include="..\..\src\DshUiClone.Core\DshUiClone.Core.csproj" />
     <ProjectReference Include="..\..\src\DshUiClone\DshUiClone.csproj" />
     <ProjectReference Include="..\..\templates\host-skeleton\Host.csproj" />

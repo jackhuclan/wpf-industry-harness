@@ -1,6 +1,6 @@
-using DshUiClone.Core.Hmi.Bus;
-using DshUiClone.Core.Hmi.Contracts;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Bus;
+using Hmi.Abstractions.Contracts;
+using Hmi.Abstractions.Plugins;
 using DshUiClone.Host;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

@@ -3,6 +3,9 @@
     <RootNamespace>Hmi.Plugin.TrendChart</RootNamespace>
     <AssemblyName>Hmi.Plugin.TrendChart</AssemblyName>
     <PackageId>hmi.ui.trend-chart</PackageId>
+    <!-- 独立版本：本插件自有版本号，独立于其它插件与契约库。
+         规则：小改动第3位+1 / 大改动第2位+1 / 改动≥500行第1位+1。改版本号后才触发发布。 -->
+    <Version>0.1.0</Version>
     <Description>趋势图插件：订阅实时点位，缓存历史值供趋势展示。</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
@@ -10,7 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\DshUiClone.Core\DshUiClone.Core.csproj" />
+    <ProjectReference Include="..\..\Hmi.Abstractions\Hmi.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="manifest.json" />

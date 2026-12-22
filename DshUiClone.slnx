@@ -8,6 +8,10 @@
   </Configurations>
 
   <Folder Name="/src/" Id="{827E0CD3-B72D-47B6-A68D-7590B98EB39B}">
+    <Project Path="src/Hmi.Abstractions/Hmi.Abstractions.csproj" Id="{7C5F2E11-8A3B-4C1D-9E2A-5B7D6C4A3B21}">
+      <Platform Solution="*|x64" Project="Any CPU" />
+      <Platform Solution="*|x86" Project="Any CPU" />
+    </Project>
     <Project Path="src/DshUiClone.Core/DshUiClone.Core.csproj" Id="{6B4195E5-57DC-4555-AA1F-2532F742E393}">
       <!-- .sln: Debug|x64/x86 与 Release|x64/x86 的 ActiveCfg = *|Any CPU -->
       <Platform Solution="*|x64" Project="Any CPU" />

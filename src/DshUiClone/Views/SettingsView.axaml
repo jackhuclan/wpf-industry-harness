@@ -130,6 +130,27 @@
           </StackPanel>
         </Border>
 
+        <!-- 界面模板 -->
+        <Border Classes="settings-card">
+          <StackPanel>
+            <TextBlock Classes="section-title" Text="{x:Static services:Copy.HmiTemplate}" />
+            <Grid ColumnDefinitions="160,*" MinHeight="42">
+              <TextBlock Classes="row-label" Text="{x:Static services:Copy.HmiTemplate}" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Classes="hint"
+                           Text="为生成的上位机应用选择界面模板"
+                           FontSize="13"
+                           LineHeight="20"
+                           VerticalAlignment="Center" />
+                <Button Classes="primary"
+                        Command="{Binding OpenTemplatePickerCommand}">
+                  <TextBlock Text="{x:Static services:Copy.HmiTemplatePick}" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
         <!-- 通用 -->
         <Border Classes="settings-card">
           <StackPanel>

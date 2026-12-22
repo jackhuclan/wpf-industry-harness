@@ -16,7 +16,7 @@
     {
       "pattern": "device.modbus.*.*",
       "direction": "Producer",
-      "contractType": "DshUiClone.Core.Hmi.Contracts.IRealtimePoint"
+      "contractType": "Hmi.Abstractions.Contracts.IRealtimePoint"
     }
   ]
 }

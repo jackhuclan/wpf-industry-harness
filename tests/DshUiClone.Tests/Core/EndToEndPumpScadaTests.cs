@@ -1,7 +1,7 @@
 using DshUiClone.Core.Hmi.Assembly;
-using DshUiClone.Core.Hmi.Bus;
-using DshUiClone.Core.Hmi.Contracts;
-using DshUiClone.Core.Hmi.Plugins;
+using Hmi.Abstractions.Bus;
+using Hmi.Abstractions.Contracts;
+using Hmi.Abstractions.Plugins;
 using DshUiClone.Core.Hmi.Skills;
 using DshUiClone.Host;
 using Xunit;

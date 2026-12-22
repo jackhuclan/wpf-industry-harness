@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using DshUiClone.Core.Abstractions;
 using DshUiClone.Core.DeepSeek;
 using DshUiClone.Core.Hmi.Assembly;
+using DshUiClone.Core.Hmi.Templates;
 using DshUiClone.Core.Mock;
 using DshUiClone.Core.Providers;
 using DshUiClone.Services;
@@ -76,6 +77,11 @@ public static class Bootstrapper
             sp.GetRequiredService<ChatViewModel>(),
             sp.GetRequiredService<SettingsCoordinator>(),
             sp.GetRequiredService<IClipboardService>()));
+        services.AddSingleton<ITemplateAssetResolver>(sp => new TemplateAssetResolver());
+        services.AddSingleton(sp => BuildTemplateCatalog());
+        services.AddSingleton(sp => new HmiTemplatePickerViewModel(
+            sp.GetRequiredService<HmiTemplateCatalog>(),
+            TemplateBitmapLoader.Create(sp.GetRequiredService<ITemplateAssetResolver>())));
         services.AddSingleton(sp => new ShellViewModel(
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<SettingsCoordinator>(),
@@ -84,7 +90,26 @@ public static class Bootstrapper
             sp.GetRequiredService<SettingsViewModel>(),
             sp.GetRequiredService<ISettingsStore>(),
             sp.GetRequiredService<TraceViewModel>(),
-            sp.GetRequiredService<NuGetManagerViewModel>()));
+            sp.GetRequiredService<NuGetManagerViewModel>(),
+            sp.GetRequiredService<HmiTemplatePickerViewModel>()));
         return services.BuildServiceProvider();
+    }
+
+    /// <summary>
+    /// 加载模板库：从 templates/hmi-templates/manifest.json 反序列化。
+    /// 文件缺失或损坏时回退到空目录（应用仍可运行，模板分区显示「暂无可用模板」）。
+    /// </summary>
+    private static HmiTemplateCatalog BuildTemplateCatalog()
+    {
+        try
+        {
+            string manifestPath = Path.Combine(TemplateAssetResolver.ResolveDefaultAssetsRoot(), "manifest.json");
+            return TemplateManifestLoader.LoadCatalogFromFile(manifestPath);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"[templates] load failed: {ex.Message}");
+            return new HmiTemplateCatalog(Array.Empty<IHmiTemplate>());
+        }
     }
 }

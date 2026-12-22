@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Hmi.Abstractions</RootNamespace>
+    <AssemblyName>Hmi.Abstractions</AssemblyName>
+    <!-- NuGet 打包元数据：通用上位机 Agent 的运行时契约（数据契约 + 事件总线 + 插件五件套接口）。 -->
+    <PackageId>Hmi.Abstractions</PackageId>
+    <!-- 独立版本：契约库自身版本，独立于各插件。 -->
+    <Version>0.1.0</Version>
+    <Description>通用上位机 Agent 运行时契约库：数据契约 + 事件总线 + 插件五件套接口（零 UI / 零框架依赖）。</Description>
+  </PropertyGroup>
+</Project>
