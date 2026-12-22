@@ -2,6 +2,10 @@
   <PropertyGroup>
     <RootNamespace>Hmi.Plugin.ModbusTcp</RootNamespace>
     <AssemblyName>Hmi.Plugin.ModbusTcp</AssemblyName>
+    <!-- NuGet 打包元数据：PackageId = manifest.id = PluginBootstrapper.PluginId，三标识统一，保证「查包→下载→读manifest→装配」闭环无歧义。 -->
+    <PackageId>hmi.driver.modbus-tcp</PackageId>
+    <Description>Modbus TCP 协议驱动插件：采集设备实时点位，发布为 IRealtimePoint。</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
@@ -9,8 +13,10 @@
   <ItemGroup>
     <ProjectReference Include="..\DshUiClone.Core\DshUiClone.Core.csproj" />
   </ItemGroup>
-  <!-- manifest.json 作为内嵌资源，供宿主 PluginLoader 读取插件清单。 -->
+  <!-- manifest.json 双用途：内嵌资源（PluginLoader 从 dll 读）+ 包内容（PackageArchiveReader 从 nupkg 读）。 -->
   <ItemGroup>
     <EmbeddedResource Include="manifest.json" />
+    <None Include="manifest.json" Pack="true" PackagePath="manifest.json" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 </Project>
