@@ -30,7 +30,8 @@ public class ArchitectureGuardTests
         DirectoryInfo? dir = new(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "DshUiClone.sln")))
+            if (File.Exists(Path.Combine(dir.FullName, "DshUiClone.sln")) ||
+                File.Exists(Path.Combine(dir.FullName, "DshUiClone.slnx")))
             {
                 return dir.FullName;
             }
@@ -38,7 +39,7 @@ public class ArchitectureGuardTests
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("未找到仓库根（DshUiClone.sln）");
+        throw new InvalidOperationException("未找到仓库根（DshUiClone.sln / DshUiClone.slnx）");
     }
 
     private static IEnumerable<string> SourceFiles(string relativeDir, params string[] patterns)
@@ -173,7 +174,7 @@ public class ArchitectureGuardTests
     public void CsprojFiles_UseCentralPackageManagement_NoVersionAttributes()
     {
         string[] csprojs = [.. SourceFiles("src", "*.csproj"), .. SourceFiles("tests", "*.csproj")];
-        Assert.Equal(3, csprojs.Length);
+        Assert.Equal(5, csprojs.Length);
         foreach (string csproj in csprojs)
         {
             string text = File.ReadAllText(csproj);

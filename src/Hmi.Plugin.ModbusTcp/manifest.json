@@ -1,0 +1,22 @@
+{
+  "id": "hmi.driver.modbus-tcp",
+  "version": "0.1.0",
+  "displayName": "Modbus TCP 驱动",
+  "description": "采集 Modbus TCP 设备的实时点位（保持寄存器），发布为实时点位数据。",
+  "capabilities": [
+    "protocol:modbus",
+    "采集",
+    "scada"
+  ],
+  "dependencies": [
+    "hmi.core.contracts"
+  ],
+  "parameterSchema": "{\"type\":\"object\",\"properties\":{\"host\":{\"type\":\"string\"},\"port\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":65535},\"points\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"address\":{\"type\":\"integer\"}}}}}}",
+  "topicContracts": [
+    {
+      "pattern": "device.modbus.*.*",
+      "direction": "Producer",
+      "contractType": "DshUiClone.Core.Hmi.Contracts.IRealtimePoint"
+    }
+  ]
+}

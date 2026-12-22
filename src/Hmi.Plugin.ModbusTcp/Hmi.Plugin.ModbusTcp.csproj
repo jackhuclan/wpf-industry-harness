@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Hmi.Plugin.ModbusTcp</RootNamespace>
+    <AssemblyName>Hmi.Plugin.ModbusTcp</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DshUiClone.Core\DshUiClone.Core.csproj" />
+  </ItemGroup>
+  <!-- manifest.json 作为内嵌资源，供宿主 PluginLoader 读取插件清单。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="manifest.json" />
+  </ItemGroup>
+</Project>

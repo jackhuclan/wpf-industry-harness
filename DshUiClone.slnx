@@ -17,6 +17,14 @@
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>
+    <Project Path="src/DshUiClone.Host/DshUiClone.Host.csproj">
+      <Platform Solution="*|x64" Project="Any CPU" />
+      <Platform Solution="*|x86" Project="Any CPU" />
+    </Project>
+    <Project Path="src/Hmi.Plugin.ModbusTcp/Hmi.Plugin.ModbusTcp.csproj">
+      <Platform Solution="*|x64" Project="Any CPU" />
+      <Platform Solution="*|x86" Project="Any CPU" />
+    </Project>
   </Folder>
 
   <Folder Name="/tests/" Id="{0AB3BF05-4346-4AA6-1389-037BE0695223}">
@@ -36,9 +44,11 @@
 
   <Folder Name="/docs/" Id="{D150F2C6-6B2C-4F24-8722-609C43FBB1CE}">
     <File Path="docs/ARCHITECTURE.md" />
+    <File Path="docs/ARCHITECTURE-HMI-AGENT.md" />
     <File Path="docs/IMPLEMENTATION.md" />
     <File Path="docs/PRD.md" />
     <File Path="docs/QA-REPORT.md" />
+    <File Path="docs/ROADMAP-HMI-AGENT.md" />
     <File Path="docs/参考规范-ddd-wpf-hmi.md" />
     <File Path="docs/class-diagram.mermaid" />
     <File Path="docs/sequence-diagram.mermaid" />
