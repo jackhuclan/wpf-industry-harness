@@ -12,7 +12,7 @@
 
 ## 数据契约
 
-发布 `IRealtimePoint`（`DshUiClone.Core.Hmi.Contracts`）到 topic `device.modbus.<设备id>.<点位名>`。
+发布 `IRealtimePoint`（`HmiBuilder.Core.Hmi.Contracts`）到 topic `device.modbus.<设备id>.<点位名>`。
 
 ## 参数
 

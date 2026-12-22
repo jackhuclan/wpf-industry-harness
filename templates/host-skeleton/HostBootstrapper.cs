@@ -2,7 +2,7 @@ using Hmi.Abstractions.Bus;
 using Hmi.Abstractions.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DshUiClone.Host;
+namespace HmiBuilder.Host;
 
 /// <summary>
 /// 宿主骨架组合根：内置事件总线单例，加载插件，构建服务容器。

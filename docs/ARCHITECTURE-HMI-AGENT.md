@@ -1,9 +1,9 @@
 # 通用上位机 Agent —— 系统架构设计
 
-- 定位：在 `DshUiClone`（Avalonia AI 对话客户端）之上，演进为**通用上位机 Agent**：根据客户需求，通过对话选择插件、自动装配、生成可编译的 C# 上位机应用。
+- 定位：在 `HmiBuilder`（Avalonia AI 对话客户端）之上，演进为**通用上位机 Agent**：根据客户需求，通过对话选择插件、自动装配、生成可编译的 C# 上位机应用。
 - 本项目的既有实现（DeepSeek Harness UI 复刻）是 Agent 的**对话/编排前端**；本文件描述的是在其上扩展出的「上位机生成器」整体架构。
 - 前置决策来源：与主理人的逐轮设计拷问（grilling），形成决策 D1–D25（见 §3）。
-- 状态：**阶段 0 地基已落地**（`src/DshUiClone.Core/Hmi/`），其余为设计蓝图，按 `docs/ROADMAP-HMI-AGENT.md` 分期实施。
+- 状态：**阶段 0 地基已落地**（`src/HmiBuilder.Core/Hmi/`），其余为设计蓝图，按 `docs/ROADMAP-HMI-AGENT.md` 分期实施。
 
 ---
 
@@ -138,12 +138,12 @@
 
 ## 4. 已落地代码（阶段 0 地基）
 
-阶段 0 已落地于 `src/DshUiClone.Core/Hmi/`，命名空间 `DshUiClone.Core.Hmi.*`。这是全项目地基，先于任何业务插件。
+阶段 0 已落地于 `src/HmiBuilder.Core/Hmi/`，命名空间 `HmiBuilder.Core.Hmi.*`。这是全项目地基，先于任何业务插件。
 
 ### 4.1 目录结构
 
 ```
-src/DshUiClone.Core/Hmi/
+src/HmiBuilder.Core/Hmi/
 ├─ Contracts/HmiContracts.cs    # 核心数据契约（强类型 interface + 枚举）
 ├─ Bus/TopicNames.cs            # topic 命名规范 + 通配符匹配
 ├─ Bus/IEventBus.cs             # 事件总线接口
@@ -223,8 +223,8 @@ manifest.json 是灵魂：它是「Agent 能否检索到、能否自动装配」
 
 ## 6. 与现有工程的关系
 
-- 现有 `DshUiClone`（DeepSeek Harness UI 复刻）作为 **Agent 对话前端**复用，保留其 `IHarnessBackend` 契约与 MVVM 约束。
-- 新增 `Hmi/` 契约层位于 `DshUiClone.Core`（零 UI 依赖），符合「Core 不引用 Avalonia」的既有约束。
+- 现有 `HmiBuilder`（DeepSeek Harness UI 复刻）作为 **Agent 对话前端**复用，保留其 `IHarnessBackend` 契约与 MVVM 约束。
+- 新增 `Hmi/` 契约层位于 `HmiBuilder.Core`（零 UI 依赖），符合「Core 不引用 Avalonia」的既有约束。
 - 后续 L3 宿主骨架、L4 装配引擎、L2 插件将作为新工程/目录扩展，不破坏现有聊天客户端的测试。
 
 ---

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>DshUiClone.Host</RootNamespace>
-    <AssemblyName>DshUiClone.Host</AssemblyName>
+    <RootNamespace>HmiBuilder.Host</RootNamespace>
+    <AssemblyName>HmiBuilder.Host</AssemblyName>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>

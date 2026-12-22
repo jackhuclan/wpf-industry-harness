@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
-namespace DshUiClone.Host;
+namespace HmiBuilder.Host;
 
 /// <summary>
 /// 宿主应用：阶段 1 仅验证「宿主骨架 + 插件 + 编译」闭环，界面为最小占位窗口。

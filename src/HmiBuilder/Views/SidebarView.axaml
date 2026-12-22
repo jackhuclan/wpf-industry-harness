@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HmiBuilder.ViewModels"
+             xmlns:controls="using:HmiBuilder.Controls"
+             xmlns:services="using:HmiBuilder.Services"
+             x:Class="HmiBuilder.Views.SidebarView"
+             x:DataType="vm:SidebarViewModel">
+  <Grid>
+    <!-- 展开态：280 宽（品牌 60 / 新建 38 / 分组头 36 / 列表 * / 设置 42） -->
+    <Border IsVisible="{Binding !IsRail}" Padding="8,6">
+    <Grid RowDefinitions="60,38,36,*,42,42">
+      <!-- 品牌行 -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8,8,8,8">
+        <controls:BrandWordmark Grid.Column="0"
+                                Width="168"
+                                Height="22.2"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource dsw-alias-label-primary}"
+                                BadgeGlyphBrush="{DynamicResource dsw-alias-label-primary-inverted}" />
+        <Button Grid.Column="1"
+                Classes="round-icon sm"
+                Command="{Binding CollapseSidebarCommand}"
+                ToolTip.Tip="{x:Static services:Copy.CollapseSidebar}">
+          <Path Data="{StaticResource icon-panel-left}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                StrokeJoin="Round"
+                Width="14"
+                Height="14"
+                Stretch="None" />
+        </Button>
+      </Grid>
+
+      <!-- 新建会话 -->
+      <Button Grid.Row="1"
+              Classes="new-session"
+              Margin="4,0,4,6"
+              Command="{Binding NewSessionCommand}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Path Grid.Column="0"
+                Data="{StaticResource icon-plus}"
+                Stroke="{DynamicResource dsw-alias-label-primary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                Width="16"
+                Height="16"
+                Stretch="None"
+                VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="{x:Static services:Copy.NewSession}"
+                     FontSize="14"
+                     LineHeight="22"
+                     FontWeight="Medium"
+                     Margin="8,0,0,0"
+                     VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2"
+                     Classes="tabular"
+                     Text="{x:Static services:Copy.ShortcutHintNewSession}"
+                     FontSize="12"
+                     LineHeight="18"
+                     Foreground="{DynamicResource dsw-alias-label-caption}"
+                     VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+
+      <!-- 工作区分组头 -->
+      <Border Grid.Row="2" Height="36" Padding="12,0,0,0">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Path Data="{StaticResource icon-folder}"
+                Stroke="{DynamicResource dsw-alias-label-tertiary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                StrokeJoin="Round"
+                Width="14"
+                Height="14"
+                Stretch="None" />
+          <TextBlock Text="{x:Static services:Copy.Workspace}"
+                     FontSize="13"
+                     LineHeight="20"
+                     Foreground="{DynamicResource dsw-alias-label-tertiary}" />
+        </StackPanel>
+      </Border>
+
+      <!-- 会话列表 -->
+      <Grid Grid.Row="3">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Padding="0,2,0,2">
+          <StackPanel>
+            <ItemsControl ItemsSource="{Binding Sessions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SessionRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,2">
+                    <Button Grid.Column="0"
+                            Classes="row"
+                            Classes.selected="{Binding IsSelected}"
+                            Command="{Binding SelectCommand}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Grid.Column="0"
+                              Data="{StaticResource icon-chat}"
+                              Stroke="{DynamicResource dsw-alias-label-tertiary}"
+                              StrokeThickness="1.5"
+                              StrokeLineCap="Round"
+                              StrokeJoin="Round"
+                              Width="16"
+                              Height="16"
+                              Stretch="None"
+                              VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Title}"
+                                   FontSize="14"
+                                   LineHeight="20"
+                                   Margin="6,0,6,0"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2"
+                                   Classes="tabular"
+                                   Text="{Binding TimeText}"
+                                   FontSize="12"
+                                   LineHeight="18"
+                                   Foreground="{DynamicResource dsw-alias-label-caption}"
+                                   VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                    <Button Grid.Column="1"
+                            Classes="ghost"
+                            Padding="4"
+                            Command="{Binding DeleteCommand}"
+                            ToolTip.Tip="{x:Static services:Copy.Delete}">
+                      <Path Data="{StaticResource icon-close}"
+                            Stroke="{DynamicResource dsw-alias-label-tertiary}"
+                            StrokeThickness="1.5"
+                            StrokeLineCap="Round"
+                            Width="12"
+                            Height="12"
+                            Stretch="None" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Static services:Copy.NoSessions}"
+                       IsVisible="{Binding IsEmpty}"
+                       FontSize="13"
+                       LineHeight="20"
+                       Foreground="{DynamicResource dsw-alias-label-caption}"
+                       HorizontalAlignment="Center"
+                       Margin="0,16,0,0" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- NuGet 包入口 -->
+      <Button Grid.Row="4" Classes="settings-row" Command="{Binding OpenNuGetCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Path Data="{StaticResource icon-globe}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                Width="16"
+                Height="16"
+                Stretch="None" />
+          <TextBlock Text="{x:Static services:Copy.NuGetPackages}"
+                     FontSize="14"
+                     LineHeight="22"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+
+      <!-- 设置入口 -->
+      <Button Grid.Row="5" Classes="settings-row" Command="{Binding OpenSettingsCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Path Data="{StaticResource icon-settings}"
+                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                StrokeThickness="1.5"
+                StrokeLineCap="Round"
+                Width="16"
+                Height="16"
+                Stretch="None" />
+          <TextBlock Text="{x:Static services:Copy.Settings}"
+                     FontSize="14"
+                     LineHeight="22"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </Grid>
+    </Border>
+
+    <!-- 收起轨：56 宽图标轨（展开 / logo / 新建 / 会话图标 / 设置） -->
+    <Border IsVisible="{Binding IsRail}" Padding="6,8">
+    <StackPanel Spacing="6">
+      <!-- 展开入口：收起后点此回到 280 展开态（CollapseSidebar → CollapseRequested → ToggleSidebar 反转） -->
+      <Button Classes="round-icon"
+              HorizontalAlignment="Center"
+              Command="{Binding CollapseSidebarCommand}"
+              ToolTip.Tip="{x:Static services:Copy.OpenSidebar}">
+        <Path Data="{StaticResource icon-panel-left}"
+              Stroke="{DynamicResource dsw-alias-label-primary}"
+              StrokeThickness="1.5"
+              StrokeLineCap="Round"
+              StrokeJoin="Round"
+              Width="16"
+              Height="16"
+              Stretch="None" />
+      </Button>
+      <Border Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <controls:FishLogo Width="26"
+                           Height="19.1"
+                           Foreground="{DynamicResource dsw-alias-label-primary}"
+                           VerticalAlignment="Center" />
+      </Border>
+      <Button Classes="round-icon"
+              HorizontalAlignment="Center"
+              Command="{Binding NewSessionCommand}"
+              ToolTip.Tip="{x:Static services:Copy.NewSession}">
+        <Path Data="{StaticResource icon-plus}"
+              Stroke="{DynamicResource dsw-alias-label-primary}"
+              StrokeThickness="1.5"
+              StrokeLineCap="Round"
+              Width="16"
+              Height="16"
+              Stretch="None" />
+      </Button>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Sessions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SessionRowViewModel">
+              <Button Classes="round-icon"
+                      HorizontalAlignment="Center"
+                      Margin="0,0,0,6"
+                      Command="{Binding SelectCommand}"
+                      ToolTip.Tip="{Binding Title}">
+                <Path Data="{StaticResource icon-chat}"
+                      Stroke="{DynamicResource dsw-alias-label-secondary}"
+                      StrokeThickness="1.5"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      Width="16"
+                      Height="16"
+                      Stretch="None" />
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <Button Classes="round-icon"
+              HorizontalAlignment="Center"
+              Command="{Binding OpenSettingsCommand}"
+              ToolTip.Tip="{x:Static services:Copy.Settings}">
+        <Path Data="{StaticResource icon-settings}"
+              Stroke="{DynamicResource dsw-alias-label-primary}"
+              StrokeThickness="1.5"
+              StrokeLineCap="Round"
+              Width="16"
+              Height="16"
+              Stretch="None" />
+      </Button>
+    </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

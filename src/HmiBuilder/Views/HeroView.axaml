@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HmiBuilder.ViewModels"
+             xmlns:views="using:HmiBuilder.Views"
+             xmlns:controls="using:HmiBuilder.Controls"
+             xmlns:services="using:HmiBuilder.Services"
+             x:Class="HmiBuilder.Views.HeroView"
+             x:DataType="vm:ChatViewModel">
+  <Grid Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel Spacing="12" HorizontalAlignment="Center">
+      <!-- 标题行：鲸鱼 34×25.02（官方 HeroFish）+ 26/32 wt500 标题 + 预览版徽标 -->
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+        <controls:FishLogo Width="34"
+                           Height="25.02"
+                           Foreground="{DynamicResource dsw-alias-label-primary}"
+                           VerticalAlignment="Center" />
+        <TextBlock Text="{x:Static services:Copy.HeroTitle}"
+                   FontSize="26"
+                   LineHeight="32"
+                   FontWeight="Medium"
+                   VerticalAlignment="Center" />
+        <Border Classes="badge-preview" VerticalAlignment="Top" Margin="0,3,0,0">
+          <TextBlock Classes="badge-preview-text" Text="{x:Static services:Copy.PreviewBadge}" />
+        </Border>
+      </StackPanel>
+
+      <!-- chip 行：与输入卡等宽、内容左对齐（工作区 chip + 预设 chip；高 28 / 圆角 8 / 13-20 wt500） -->
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Width="{Binding ComposerWidth}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="8,0,0,0" Spacing="4">
+          <Button Classes="hero-workspace-chip">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource icon-folder}"
+                    Stroke="{DynamicResource dsw-alias-label-secondary}"
+                    StrokeThickness="1.5"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Width="16"
+                    Height="16"
+                    Stretch="None"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{Binding WorkspaceName}"
+                         FontSize="13"
+                         LineHeight="20"
+                         FontWeight="Medium"
+                         VerticalAlignment="Center" />
+              <Path Data="{StaticResource icon-chevron-down}"
+                    Stroke="{DynamicResource dsw-alias-label-secondary}"
+                    StrokeThickness="1.5"
+                    StrokeLineCap="Round"
+                    Width="12"
+                    Height="12"
+                    Stretch="None"
+                    VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="hero-preset-chip">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource icon-agent-preset}"
+                    Stroke="{DynamicResource dsw-alias-label-secondary}"
+                    StrokeThickness="1.5"
+                    StrokeLineCap="Round"
+                    StrokeJoin="Round"
+                    Width="16"
+                    Height="16"
+                    Stretch="None"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static services:Copy.AgentPresetLabel}"
+                         FontSize="13"
+                         LineHeight="20"
+                         FontWeight="Medium"
+                         VerticalAlignment="Center" />
+              <Path Data="{StaticResource icon-chevron-down}"
+                    Stroke="{DynamicResource dsw-alias-label-secondary}"
+                    StrokeThickness="1.5"
+                    StrokeLineCap="Round"
+                    Width="12"
+                    Height="12"
+                    Stretch="None"
+                    VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- 输入卡（Hero 态最小高 52） -->
+      <ContentControl Content="{Binding Composer}"
+                      Width="{Binding ComposerWidth}"
+                      HorizontalAlignment="Center" />
+      <TextBlock Classes="danger"
+                 Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding HasError}"
+                 Width="{Binding ComposerWidth}"
+                 Margin="8,0,0,0" />
+    </StackPanel>
+  </Grid>
+</UserControl>

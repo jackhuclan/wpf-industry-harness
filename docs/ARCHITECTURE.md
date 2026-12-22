@@ -21,9 +21,9 @@
 | 评审 | §1.2 · §8 | — |
 
 **硬约束**
-1. **无裸色值**：`src/DshUiClone` 除 `Styles/Tokens.axaml`（唯一颜色定义处）与 `Styles/Metrics.axaml`（阴影字符串）外，任何 `.axaml`/`.cs` 不得出现 `#RRGGBB` / `rgb()` / `new SolidColorBrush(...)`；一律 `{DynamicResource dsw-…}`。自检命令见 §7.8。
-2. **UI 只依赖 `DshUiClone.Core` 的 `IHarnessBackend` + DTO + 事件 record**；`ScriptedHarnessBackend` 只在 `Bootstrapper.cs` 出现一次（组合根）。View/VM 里出现具体实现类型即违规。
-3. `DshUiClone.Core` **零 UI 依赖**（不引用 Avalonia、不引用 App 工程）。
+1. **无裸色值**：`src/HmiBuilder` 除 `Styles/Tokens.axaml`（唯一颜色定义处）与 `Styles/Metrics.axaml`（阴影字符串）外，任何 `.axaml`/`.cs` 不得出现 `#RRGGBB` / `rgb()` / `new SolidColorBrush(...)`；一律 `{DynamicResource dsw-…}`。自检命令见 §7.8。
+2. **UI 只依赖 `HmiBuilder.Core` 的 `IHarnessBackend` + DTO + 事件 record**；`ScriptedHarnessBackend` 只在 `Bootstrapper.cs` 出现一次（组合根）。View/VM 里出现具体实现类型即违规。
+3. `HmiBuilder.Core` **零 UI 依赖**（不引用 Avalonia、不引用 App 工程）。
 4. 未在 `Directory.Packages.props` 声明的包不得使用；`PackageReference` 不写 `Version`（CPM）。
 5. 契约以 PRD §5.1–5.3 为真源；本文档 §3 是其"落地副本 + 补充语义"，**如有冲突以 PRD 为准**并回报主理人。
 
@@ -34,7 +34,7 @@
 ### 1.1 总体架构（单进程）
 
 ```
-┌──────────────────────────── 进程 DshUiClone (Avalonia 12) ─────────────────────────────┐
+┌──────────────────────────── 进程 HmiBuilder (Avalonia 12) ─────────────────────────────┐
 │ Program.cs → AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont()…            │
 │      │                                                                                  │
 │ App.axaml  (RequestedThemeVariant + Resources: Tokens / Metrics / Icons / DataTemplates) │
@@ -49,7 +49,7 @@
 └──────────────────────────────┬──────────────────────────────────────────────────────────┘
                                │ IHarnessBackend（进程内调用，无序列化、无端口）
 ┌──────────────────────────────▼──────────────────────────────────────────────────────────┐
-│ DshUiClone.Core（net10.0 类库，零 UI 依赖）                                                │
+│ HmiBuilder.Core（net10.0 类库，零 UI 依赖）                                                │
 │  Abstractions/IHarnessBackend · Models(DTO+枚举) · Events(11 record) · Errors(HarnessException)│
 │  Mock/ScriptedHarnessBackend（内存字典 + Channel<BackendEvent> + 4 脚本 + TimeProvider）      │
 └─────────────────────────────────────────────────────────────────────────────────────────┘
@@ -59,10 +59,10 @@
 
 | # | 决策 | 内容 | 理由 |
 |---|------|------|------|
-| D1 | 解决方案 | `DshUiClone.sln`（经典 sln，PRD §5.0/§6 命名）；工程三分区 `src/` `tests/` `docs/`；根级共享文件 `Directory.Build.props` + `Directory.Packages.props` + `nuget.config` + `.editorconfig` + `.gitignore` | 对齐参考规范（`docs/参考规范-ddd-wpf-hmi.md` D1–D4、P1–P5）；CPM 集中版本 |
+| D1 | 解决方案 | `HmiBuilder.sln`（经典 sln，PRD §5.0/§6 命名）；工程三分区 `src/` `tests/` `docs/`；根级共享文件 `Directory.Build.props` + `Directory.Packages.props` + `nuget.config` + `.editorconfig` + `.gitignore` | 对齐参考规范（`docs/参考规范-ddd-wpf-hmi.md` D1–D4、P1–P5）；CPM 集中版本 |
 | D2 | 目标框架 | 全部 `net10.0`（App 用 `<OutputType>WinExe</OutputType>`，跨平台仍可 `dotnet run`） | 单一 TFM；WinExe 在 Windows 下不弹控制台 |
 | D3 | 包版本 | **Avalonia 全家桶锁 12.0.4**（缓存里 `Avalonia.Themes.Fluent`/`Avalonia.Fonts.Inter` 只有 12.0.4，混用 12.1.1 会缺包） | 离线还原零风险（§6 逐包核对过缓存） |
-| D4 | 测试栈 | **xunit.v3 3.2.2** + `Avalonia.Headless.XUnit 12.0.4` + `Microsoft.NET.Test.Sdk 17.14.1` + `xunit.runner.visualstudio 3.1.5`（测试工程 `<OutputType>Exe</OutputType>`） | Headless.XUnit 12.0.4 硬依赖 xunit.v3（§0 说明）；回退：`dotnet run --project tests/DshUiClone.Tests` |
+| D4 | 测试栈 | **xunit.v3 3.2.2** + `Avalonia.Headless.XUnit 12.0.4` + `Microsoft.NET.Test.Sdk 17.14.1` + `xunit.runner.visualstudio 3.1.5`（测试工程 `<OutputType>Exe</OutputType>`） | Headless.XUnit 12.0.4 硬依赖 xunit.v3（§0 说明）；回退：`dotnet run --project tests/HmiBuilder.Tests` |
 | D5 | DI | `Microsoft.Extensions.DependencyInjection 10.0.0`，组合根 `Bootstrapper.Build(...)`（可注入 `TimeProvider`/`ISettingsStore`/`IClipboardService` 供测试） | 组合根单点、测试可替换；PRD §5.6 认可 |
 | D6 | 主题机制 | `ResourceDictionary.ThemeDictionaries`（`Light`/`Dark`）+ `DynamicResource` + `Application.Current.RequestedThemeVariant`；**资源键 = 源 token 名去掉 `--`**（`dsw-alias-label-primary`） | 与源 token 同名，可逐项比对；换肤零控件改动（P1-1） |
 | D7 | 字体度量 | 字号走 5 个运行时资源（`dsh-content-font-size` / `dsh-body-line-height` / `dsh-secondary-font-size` / `dsh-secondary-line-height` / `dsh-code-font-size`），由 `ThemeService` 用 C# 算术写入（替代 CSS `calc()`） | Avalonia 无 `calc`；10–22 联动规则在 C# 一处实现（P1-2） |
@@ -79,7 +79,7 @@
 | D18 | 滚动条皮肤（P1-8） | `Styles/ScrollBarTheme.axaml`：自定义 `ControlTheme`（`x:Key="{x:Type ScrollBar}"`）放进 `App.Resources` 覆盖 Fluent 隐式主题；`Width=5`、thumb 圆角 2.5、`ScrollViewer.AllowAutoHide=False` | 模板优先级高于 Style，必须换 ControlTheme（§8 R1） |
 | D19 | 输入框（P0-5） | `ComposerView` 用自定义 `ControlTheme` 的 `TextBox`（模板仅 `TextPresenter#PART_TextPresenter` + 水印 `TextBlock`），`AcceptsReturn=True`、`TextWrapping=Wrap`、`MaxHeight=336`、自增高 | Fluent TextBox 自带边框/下划线，样式覆盖不稳；换模板最确定（回退见 §8 R2） |
 | D20 | 菜单/浮层（P0-11） | `Popup`（`IsLightDismissEnabled=True`、`Placement=BottomEdgeAlignedRight`）+ `Border Classes="menu-surface"`：**半透明底 `#B3FCFDFE`（深色 `#B32C2C2E`）+ `dsw-elevation-prominent` 阴影 + 圆角 16** 为主方案；模糊列为**可选增强** | Avalonia 无 `backdrop-filter`；**Avalonia 12 已无 `BlurEffect` 类**（11.x API；12 的 `Visual.Effect` 取 `IEffect`，具体类型为 `Avalonia.Media.Immutable.ImmutableBlurEffect`，XAML 可用性需实现时确认 10 分钟）。不可用则不模糊并登记差异（PRD §4.4 允许近似）；**不采用** `WindowTransparencyLevel.AcrylicBlur`（PRD §7 假设 1：不复刻原生毛玻璃） |
-| D21 | 设置持久化 | `JsonSettingsStore`：macOS `~/Library/Application Support/DshUiClone/settings.json`、Windows `%APPDATA%\DshUiClone\`、Linux `~/.config/DshUiClone/`；启动先读本地 → `ThemeService.Apply` → 再拉 `GetBootstrapAsync` → 本地值回灌后端 | 重启恢复外观（PRD §6 主题持久化）；写盘失败只记 Trace，不阻塞 |
+| D21 | 设置持久化 | `JsonSettingsStore`：macOS `~/Library/Application Support/HmiBuilder/settings.json`、Windows `%APPDATA%\HmiBuilder\`、Linux `~/.config/HmiBuilder/`；启动先读本地 → `ThemeService.Apply` → 再拉 `GetBootstrapAsync` → 本地值回灌后端 | 重启恢复外观（PRD §6 主题持久化）；写盘失败只记 Trace，不阻塞 |
 | D22 | 快捷键 | `MainWindow.KeyBindings` 同时注册 `Ctrl+N` / `Meta+N`（新建会话）、`Ctrl+,` / `Meta+,`（设置） | Avalonia 不做 ⌘↔Ctrl 映射；双注册跨平台一致 |
 | D23 | Core 可测性补充 | `ScriptedBackendOptions(ChunkDelayMs=35, ChunkSizeMin=2, ChunkSizeMax=6, ApprovalTimeout=120s)` 可注入；测试传 `ChunkDelayMs=1` + `FakeTimeProvider` | 单测秒级跑完（否则 4 剧本 × 1.5–4s）；属**增量**，不改 PRD 方法签名 |
 
@@ -87,7 +87,7 @@
 
 ```
 avalonia-industry-harness/
-├─ DshUiClone.sln
+├─ HmiBuilder.sln
 ├─ Directory.Build.props          # TFM/Nullable/ImplicitUsings/LangVersion=latest/Version=0.1.0/作者/许可证
 ├─ Directory.Packages.props       # CPM：全部 PackageVersion（唯一版本单点）
 ├─ nuget.config                   # 仅 nuget.org（离线还原走全局缓存）
@@ -96,13 +96,13 @@ avalonia-industry-harness/
 ├─ README.md
 ├─ docs/  PRD.md · ARCHITECTURE.md · class-diagram.mermaid · sequence-diagram.mermaid · 参考规范-ddd-wpf-hmi.md
 ├─ src/
-│  ├─ DshUiClone.Core/            # 契约层（§2.2）
-│  └─ DshUiClone/                 # Avalonia 应用（§2.3–§2.8）
+│  ├─ HmiBuilder.Core/            # 契约层（§2.2）
+│  └─ HmiBuilder/                 # Avalonia 应用（§2.3–§2.8）
 └─ tests/
-   └─ DshUiClone.Tests/           # xunit.v3（§2.9）
+   └─ HmiBuilder.Tests/           # xunit.v3（§2.9）
 ```
 
-**依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL）`。
+**依赖方向（禁止反向）**：`HmiBuilder → HmiBuilder.Core`；`HmiBuilder.Tests → 两者`；`HmiBuilder.Core → 无（仅 BCL）`。
 
 **csproj 要点**
 - `Directory.Build.props`：`<TargetFramework>net10.0</TargetFramework>`、`Nullable=enable`、`ImplicitUsings=enable`、`LangVersion=latest`、`Version=0.1.0`、`Authors=jackhuclan`、`PackageLicenseExpression=MIT`、`Deterministic=true`。
@@ -145,7 +145,7 @@ avalonia-industry-harness/
 
 ```xml
 <Application xmlns="https://github.com/avaloniaui"
-             x:Class="DshUiClone.App"
+             x:Class="HmiBuilder.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
     <ResourceDictionary>
@@ -202,18 +202,18 @@ avalonia-industry-harness/
 | View（`Views/*.axaml`） | 布局、样式类、绑定、`DataTemplate`；code-behind 仅：滚动跟随、尺寸测量（`SizeChanged`）、掩码点击、焦点 | 业务分支、直接调 backend、出现 `ScriptedHarnessBackend` |
 | ViewModel（`ViewModels/*`） | `ObservableObject` + `[ObservableProperty]` + `[RelayCommand]`；事件泵；节点增删改；命令可用性 | 直接 new 具体 backend、写文件、弹窗 |
 | Service（`Services/*`） | 主题应用、设置协调与落盘、剪贴板、文案常量 | 触碰具体 View |
-| Core（`DshUiClone.Core`） | 契约/DTO/事件/错误 + mock 实现 | 引用 Avalonia |
+| Core（`HmiBuilder.Core`） | 契约/DTO/事件/错误 + mock 实现 | 引用 Avalonia |
 
 ### 1.9 构建、运行、发布
 
 ```bash
-dotnet restore DshUiClone.sln
-dotnet build DshUiClone.sln -c Release
-dotnet run --project src/DshUiClone          # 出原生窗口（1440×900，最小 960×640）
-dotnet test DshUiClone.sln                   # 失败时回退：dotnet run --project tests/DshUiClone.Tests
+dotnet restore HmiBuilder.sln
+dotnet build HmiBuilder.sln -c Release
+dotnet run --project src/HmiBuilder          # 出原生窗口（1440×900，最小 960×640）
+dotnet test HmiBuilder.sln                   # 失败时回退：dotnet run --project tests/HmiBuilder.Tests
 # 发布（本机）：
-dotnet publish src/DshUiClone -c Release -r osx-arm64 --self-contained false
-dotnet publish src/DshUiClone -c Release -r win-x64     --self-contained false
+dotnet publish src/HmiBuilder -c Release -r osx-arm64 --self-contained false
+dotnet publish src/HmiBuilder -c Release -r win-x64     --self-contained false
 ```
 - 无端口、无网络调用；会话数据仅内存（进程退出清空），仅外观设置落 `settings.json`。
 - 平台注意：macOS 走 `Avalonia.Native`，Linux 需系统有 CJK 字体（`Noto Sans CJK`），Windows 走 `Avalonia.Win32`；三者随 `Avalonia.Desktop 12.0.4` 自动引入（缓存齐备）。
@@ -228,7 +228,7 @@ dotnet publish src/DshUiClone -c Release -r win-x64     --self-contained false
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F01 | `DshUiClone.sln` | 解决方案（`/src/`、`/tests/` 分组，3 个工程） | T01 |
+| F01 | `HmiBuilder.sln` | 解决方案（`/src/`、`/tests/` 分组，3 个工程） | T01 |
 | F02 | `Directory.Build.props` | 共享元数据：TFM/Nullable/ImplicitUsings/LangVersion/Version=0.1.0/Authors/MIT/Deterministic | T01 |
 | F03 | `Directory.Packages.props` | CPM：全部 `PackageVersion`（§6 表逐条照抄） | T01 |
 | F04 | `nuget.config` | `<clear/>` + 仅 `nuget.org` | T01 |
@@ -243,122 +243,122 @@ dotnet publish src/DshUiClone -c Release -r win-x64     --self-contained false
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F11 | `src/DshUiClone.Core/DshUiClone.Core.csproj` | 类库（net10.0，无包引用） | T01 |
-| F12 | `src/DshUiClone.Core/Models/HarnessEnums.cs` | 8 个枚举：`SessionStatus`、`NodeRole`、`NodeKind`、`NodeStatus`、`ApprovalRisk`、`ApprovalDecision`、`TurnEndStatus`、`ThemeMode`（PRD §5.1） | T02 |
-| F13 | `src/DshUiClone.Core/Models/Dtos.cs` | 全部 DTO record：`WorkspaceDto`、`SessionDto`、`ModelDto`、`SettingsDto`、`SettingsPatch`、`ToolInfoDto`、`ApprovalDto`、`ErrorInfoDto`、`ChatNodeDto`、`BootstrapDto`、`SessionDetailDto`、`TurnHandleDto` | T02 |
-| F14 | `src/DshUiClone.Core/Events/BackendEvent.cs` | `abstract record BackendEvent(string Type)` + 11 个事件 record（PRD §5.3 逐字） | T02 |
-| F15 | `src/DshUiClone.Core/Errors/HarnessException.cs` | `HarnessErrorCode` 枚举（5 值）+ `HarnessException(code,message,inner)` | T02 |
-| F16 | `src/DshUiClone.Core/Abstractions/IHarnessBackend.cs` | 12 个方法（PRD §5.2 逐字）+ 中文 `///` 文档（含"ct 必须被尊重""同一会话只保留一个订阅"） | T02 |
-| F17 | `src/DshUiClone.Core/Mock/ScriptedBackendOptions.cs` | 可调参数：`ChunkDelayMs=35`、`ChunkSizeMin=2`、`ChunkSizeMax=6`、`ApprovalTimeout=120s` | T02 |
-| F18 | `src/DshUiClone.Core/Mock/MockSeed.cs` | 种子与常量：1 工作区(`ws_default`/`工作区`)、2 模型(`deepseek-v3`、`deepseek-r1`)、默认 `SettingsDto(Light,14,"deepseek-v3")`、4 剧本 Markdown 文本、审批 `headline/description/command/risk`、错误文案、标题常量（`新会话`/`未命名`） | T02 |
-| F19 | `src/DshUiClone.Core/Mock/SessionState.cs` | 内部状态：`SessionState`（Id/Title/WorkspaceId/Status/UpdatedAt/Nodes/TurnIndex/CurrentTurn）、`TurnState`（TurnId/AssistantNodeId/Cts/Channel/ApprovalTcs/PendingApproval） | T02 |
-| F20 | `src/DshUiClone.Core/Mock/TurnRunner.cs` | 单轮执行器：`RunAsync`（按剧本发事件 + 维护节点文本）、`RequestStop()`、`ResolveApproval(approvalId, decision)`（含 `ApprovalClosed`）、审批等待与超时（`TimeProvider`） | T02 |
-| F21 | `src/DshUiClone.Core/Mock/MockScripts.cs` | 4 个剧本（索引 `n % 4`）+ `StreamText` 分块器（2–6 字/块、`ChunkDelayMs`）+ 错误分支（`/error` 前缀 或 `modelId=="mock-error"`） | T02 |
-| F22 | `src/DshUiClone.Core/Mock/ScriptedHarnessBackend.cs` | `IHarnessBackend` 唯一实现：内存字典 + 校验/错误码 + `Channel<BackendEvent>` 管理 + 订阅单例语义 + 调用 `TurnRunner` | T02 |
+| F11 | `src/HmiBuilder.Core/HmiBuilder.Core.csproj` | 类库（net10.0，无包引用） | T01 |
+| F12 | `src/HmiBuilder.Core/Models/HarnessEnums.cs` | 8 个枚举：`SessionStatus`、`NodeRole`、`NodeKind`、`NodeStatus`、`ApprovalRisk`、`ApprovalDecision`、`TurnEndStatus`、`ThemeMode`（PRD §5.1） | T02 |
+| F13 | `src/HmiBuilder.Core/Models/Dtos.cs` | 全部 DTO record：`WorkspaceDto`、`SessionDto`、`ModelDto`、`SettingsDto`、`SettingsPatch`、`ToolInfoDto`、`ApprovalDto`、`ErrorInfoDto`、`ChatNodeDto`、`BootstrapDto`、`SessionDetailDto`、`TurnHandleDto` | T02 |
+| F14 | `src/HmiBuilder.Core/Events/BackendEvent.cs` | `abstract record BackendEvent(string Type)` + 11 个事件 record（PRD §5.3 逐字） | T02 |
+| F15 | `src/HmiBuilder.Core/Errors/HarnessException.cs` | `HarnessErrorCode` 枚举（5 值）+ `HarnessException(code,message,inner)` | T02 |
+| F16 | `src/HmiBuilder.Core/Abstractions/IHarnessBackend.cs` | 12 个方法（PRD §5.2 逐字）+ 中文 `///` 文档（含"ct 必须被尊重""同一会话只保留一个订阅"） | T02 |
+| F17 | `src/HmiBuilder.Core/Mock/ScriptedBackendOptions.cs` | 可调参数：`ChunkDelayMs=35`、`ChunkSizeMin=2`、`ChunkSizeMax=6`、`ApprovalTimeout=120s` | T02 |
+| F18 | `src/HmiBuilder.Core/Mock/MockSeed.cs` | 种子与常量：1 工作区(`ws_default`/`工作区`)、2 模型(`deepseek-v3`、`deepseek-r1`)、默认 `SettingsDto(Light,14,"deepseek-v3")`、4 剧本 Markdown 文本、审批 `headline/description/command/risk`、错误文案、标题常量（`新会话`/`未命名`） | T02 |
+| F19 | `src/HmiBuilder.Core/Mock/SessionState.cs` | 内部状态：`SessionState`（Id/Title/WorkspaceId/Status/UpdatedAt/Nodes/TurnIndex/CurrentTurn）、`TurnState`（TurnId/AssistantNodeId/Cts/Channel/ApprovalTcs/PendingApproval） | T02 |
+| F20 | `src/HmiBuilder.Core/Mock/TurnRunner.cs` | 单轮执行器：`RunAsync`（按剧本发事件 + 维护节点文本）、`RequestStop()`、`ResolveApproval(approvalId, decision)`（含 `ApprovalClosed`）、审批等待与超时（`TimeProvider`） | T02 |
+| F21 | `src/HmiBuilder.Core/Mock/MockScripts.cs` | 4 个剧本（索引 `n % 4`）+ `StreamText` 分块器（2–6 字/块、`ChunkDelayMs`）+ 错误分支（`/error` 前缀 或 `modelId=="mock-error"`） | T02 |
+| F22 | `src/HmiBuilder.Core/Mock/ScriptedHarnessBackend.cs` | `IHarnessBackend` 唯一实现：内存字典 + 校验/错误码 + `Channel<BackendEvent>` 管理 + 订阅单例语义 + 调用 `TurnRunner` | T02 |
 
 ### 2.3 App 入口与装配（7）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F23 | `src/DshUiClone/DshUiClone.csproj` | WinExe；引用 Avalonia / Avalonia.Desktop / Avalonia.Themes.Fluent / Avalonia.Fonts.Inter / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection + Core | T01 |
-| F24 | `src/DshUiClone/Program.cs` | `Main`（`StartWithClassicDesktopLifetime`）+ `public static AppBuilder BuildAvaloniaApp()`（`UsePlatformDetect().WithInterFont()` + `FontManagerOptions`） | T01 |
-| F25 | `src/DshUiClone/App.axaml` | Resources（Tokens/Metrics/Icons/ScrollBarTheme/ControlThemes）+ DataTemplates + Styles（Fluent + Base/Buttons/Controls） | T01 |
-| F26 | `src/DshUiClone/App.axaml.cs` | 组合根：`Bootstrapper.Build()` → 读本地设置 → `IThemeService.Apply` → `MainWindow{DataContext=ShellViewModel}` → `Show()` → `shell.InitializeAsync()`；`ApplicationLifetime` 守卫 | T01 骨架 → T03 定稿 |
-| F27 | `src/DshUiClone/Bootstrapper.cs` | `public static ServiceProvider Build(TimeProvider?, ScriptedBackendOptions?, ISettingsStore?, IClipboardService?)`，按 §1.5 注册 | T03 |
-| F28 | `src/DshUiClone/MainWindow.axaml` | 窗口 1440×900 / 最小 960×640、`Background=dsw-alias-bg-base`、`Title`、`KeyBindings`（Ctrl/Meta+N、Ctrl/Meta+,）、内容 `ShellView` | T01 骨架 → T03 |
-| F29 | `src/DshUiClone/MainWindow.axaml.cs` | `InitializeComponent` + `SizeChanged` → `ShellViewModel.OnWindowWidthChanged(Bounds.Width)` | T01 骨架 → T03 |
+| F23 | `src/HmiBuilder/HmiBuilder.csproj` | WinExe；引用 Avalonia / Avalonia.Desktop / Avalonia.Themes.Fluent / Avalonia.Fonts.Inter / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection + Core | T01 |
+| F24 | `src/HmiBuilder/Program.cs` | `Main`（`StartWithClassicDesktopLifetime`）+ `public static AppBuilder BuildAvaloniaApp()`（`UsePlatformDetect().WithInterFont()` + `FontManagerOptions`） | T01 |
+| F25 | `src/HmiBuilder/App.axaml` | Resources（Tokens/Metrics/Icons/ScrollBarTheme/ControlThemes）+ DataTemplates + Styles（Fluent + Base/Buttons/Controls） | T01 |
+| F26 | `src/HmiBuilder/App.axaml.cs` | 组合根：`Bootstrapper.Build()` → 读本地设置 → `IThemeService.Apply` → `MainWindow{DataContext=ShellViewModel}` → `Show()` → `shell.InitializeAsync()`；`ApplicationLifetime` 守卫 | T01 骨架 → T03 定稿 |
+| F27 | `src/HmiBuilder/Bootstrapper.cs` | `public static ServiceProvider Build(TimeProvider?, ScriptedBackendOptions?, ISettingsStore?, IClipboardService?)`，按 §1.5 注册 | T03 |
+| F28 | `src/HmiBuilder/MainWindow.axaml` | 窗口 1440×900 / 最小 960×640、`Background=dsw-alias-bg-base`、`Title`、`KeyBindings`（Ctrl/Meta+N、Ctrl/Meta+,）、内容 `ShellView` | T01 骨架 → T03 |
+| F29 | `src/HmiBuilder/MainWindow.axaml.cs` | `InitializeComponent` + `SizeChanged` → `ShellViewModel.OnWindowWidthChanged(Bounds.Width)` | T01 骨架 → T03 |
 
 ### 2.4 Services（8）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F30 | `src/DshUiClone/Services/Copy.cs` | 全部中文文案常量（PRD §4.6）+ 补充键（`⌘N`、`已中断`、`处理中`、设置页行标题、窗口标题后缀）；`static class Copy` | T03 |
-| F31 | `src/DshUiClone/Services/IThemeService.cs` | `void Apply(SettingsDto settings)` + `ThemeVariant Resolve(ThemeMode)` | T03 |
-| F32 | `src/DshUiClone/Services/ThemeService.cs` | `RequestedThemeVariant` 设置 + 5 个字号资源写入（§3.6 公式）+ `Dispatcher.CheckAccess` 守卫 | T03 |
-| F33 | `src/DshUiClone/Services/ISettingsStore.cs` | `SettingsDto? Load()` / `void Save(SettingsDto)` | T03 |
-| F34 | `src/DshUiClone/Services/JsonSettingsStore.cs` | 路径解析（macOS `~/Library/Application Support/DshUiClone`）+ `System.Text.Json` 读写；异常吞掉（`Trace.WriteLine`） | T03 |
-| F35 | `src/DshUiClone/Services/IClipboardService.cs` | `Task SetTextAsync(string text)` | T03 |
-| F36 | `src/DshUiClone/Services/ClipboardService.cs` | 通过 `Func<TopLevel?>` 取 `TopLevel.Clipboard`，调 `ClipboardExtensions.SetTextAsync`（Avalonia 12 里 `SetTextAsync` 是 `Avalonia.Input.Platform` 的扩展方法，需 `using Avalonia.Input.Platform;`）；失败静默 | T03 |
-| F37 | `src/DshUiClone/Services/SettingsCoordinator.cs` | `Current`（`SettingsDto`）、`DefaultSettings`、`event EventHandler? Changed`、`InitializeAsync(SettingsDto? local)`、`UpdateAsync(SettingsPatch)`（校验→后端→Theme→Save→事件） | T03 |
+| F30 | `src/HmiBuilder/Services/Copy.cs` | 全部中文文案常量（PRD §4.6）+ 补充键（`⌘N`、`已中断`、`处理中`、设置页行标题、窗口标题后缀）；`static class Copy` | T03 |
+| F31 | `src/HmiBuilder/Services/IThemeService.cs` | `void Apply(SettingsDto settings)` + `ThemeVariant Resolve(ThemeMode)` | T03 |
+| F32 | `src/HmiBuilder/Services/ThemeService.cs` | `RequestedThemeVariant` 设置 + 5 个字号资源写入（§3.6 公式）+ `Dispatcher.CheckAccess` 守卫 | T03 |
+| F33 | `src/HmiBuilder/Services/ISettingsStore.cs` | `SettingsDto? Load()` / `void Save(SettingsDto)` | T03 |
+| F34 | `src/HmiBuilder/Services/JsonSettingsStore.cs` | 路径解析（macOS `~/Library/Application Support/HmiBuilder`）+ `System.Text.Json` 读写；异常吞掉（`Trace.WriteLine`） | T03 |
+| F35 | `src/HmiBuilder/Services/IClipboardService.cs` | `Task SetTextAsync(string text)` | T03 |
+| F36 | `src/HmiBuilder/Services/ClipboardService.cs` | 通过 `Func<TopLevel?>` 取 `TopLevel.Clipboard`，调 `ClipboardExtensions.SetTextAsync`（Avalonia 12 里 `SetTextAsync` 是 `Avalonia.Input.Platform` 的扩展方法，需 `using Avalonia.Input.Platform;`）；失败静默 | T03 |
+| F37 | `src/HmiBuilder/Services/SettingsCoordinator.cs` | `Current`（`SettingsDto`）、`DefaultSettings`、`event EventHandler? Changed`、`InitializeAsync(SettingsDto? local)`、`UpdateAsync(SettingsPatch)`（校验→后端→Theme→Save→事件） | T03 |
 
 ### 2.5 ViewModels（15）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F38 | `src/DshUiClone/ViewModels/ViewModelBase.cs` | `abstract class ViewModelBase : ObservableObject` + `UiThread` 助手（`Post`/`InvokeAsync`） | T03 |
-| F39 | `src/DshUiClone/ViewModels/ShellViewModel.cs` | 壳：`IsReady/ErrorMessage`、`Tier/IsRail/IsMobile/IsSidebarInFlow/SidebarWidth/IsDrawerOpen`、`CurrentView`、`WindowTitle`、`Sidebar/Chat/Settings`、`ShowChatCommand/ShowSettingsCommand/ToggleSidebarCommand/NewSessionCommand/ToggleDrawerCommand`、`InitializeAsync()`、`OnWindowWidthChanged(double)` | T03（可选构造参数）→ T04/T05 仅装配 |
-| F40 | `src/DshUiClone/ViewModels/SidebarViewModel.cs` | `Sessions`、`IsEmpty`、`IsRail`、`RefreshAsync()`、`CreateSessionAsync()`、`SelectSessionAsync(SessionRowViewModel)`、`DeleteSessionAsync(SessionRowViewModel)`；事件 `SessionSelected`、`SessionDeleted`、`SettingsRequested`、`SessionsMutated` | T03 |
-| F41 | `src/DshUiClone/ViewModels/SessionRowViewModel.cs` | 行：`Id`、`Title`、`TimeText`、`IsSelected`、`SelectCommand`、`DeleteCommand`（构造注入回调） | T03 |
-| F42 | `src/DshUiClone/ViewModels/ChatViewModel.cs` | 聊天主逻辑：`Nodes`、`ActiveSessionId`、`ActiveSessionTitle`、`IsEmpty`、`IsRunning`、`IsSending`、`ContentWidth/ComposerWidth`、`Running`、`Composer`、`SelectSessionAsync`、`SendAsync`、`StopAsync`、`RetryAsync(nodeId)`、`StartEventPump`、`ApplyEvent(BackendEvent)`、`SetColumnWidth(double)`、事件 `SessionsChanged` | T04 |
-| F43 | `src/DshUiClone/ViewModels/ChatNodeViewModel.cs` | 抽象基类：`Id`、`Kind`、`Margin`、`ContainerWidth`、`CreatedAt` | T04 |
-| F44 | `src/DshUiClone/ViewModels/UserMessageViewModel.cs` | `Text`、`BubbleMaxWidth` | T04 |
-| F45 | `src/DshUiClone/ViewModels/AssistantMessageViewModel.cs` | `Text`（流式）、`IsStreaming`、`IsLatest`、`IsInterrupted`、`CopyCommand`、`RetryCommand` | T04 |
-| F46 | `src/DshUiClone/ViewModels/ReasoningViewModel.cs` | `Text`、`IsExpanded`、`IsRunning`、`ToggleCommand`、`Header`（`思考`） | T04 |
-| F47 | `src/DshUiClone/ViewModels/ToolCallViewModel.cs` | `ToolName/Title/ArgsPreview/Output`、`Status`、`IsExpanded`、`IsRunning`、`IsDone`、`IsError`、`ToggleCommand` | T04 |
-| F48 | `src/DshUiClone/ViewModels/ApprovalCardViewModel.cs` | `Headline/Description/Command/Risk`、`Decision`、`IsPending`、`IsResolved`、`AllowCommand/DenyCommand`、`DenyLabel`（倒计时）、`BannerText`、`StatusNote` | T04 |
-| F49 | `src/DshUiClone/ViewModels/ErrorRowViewModel.cs` | `Title`、`Message`、`Code` | T04 |
-| F50 | `src/DshUiClone/ViewModels/RunningStatusViewModel.cs` | `IsActive`、`Text`、`StartedAt`、`Start()/Stop()`、`DispatcherTimer` 250ms tick、`m:ss` 格式化 | T04 |
-| F51 | `src/DshUiClone/ViewModels/ComposerViewModel.cs` | `Text`、`Models`、`SelectedModelId`、`IsHero`、`IsRunning`、`IsSending`、`CanSend`、`PrimaryActionTip`、`Placeholder`、`SendCommand/StopCommand/PrimaryActionCommand`、`IsMenuOpen/ToggleMenuCommand`、`SelectModelCommand` | T04 |
-| F52 | `src/DshUiClone/ViewModels/SettingsViewModel.cs` | `Theme`（三选命令）、`FontSizeValue`（10–22）、`ModelId`、`ErrorMessage`、`PersistenceInfo`、`CloseRequested` 事件、`SetThemeCommand`、`SelectModelCommand` | T05 |
+| F38 | `src/HmiBuilder/ViewModels/ViewModelBase.cs` | `abstract class ViewModelBase : ObservableObject` + `UiThread` 助手（`Post`/`InvokeAsync`） | T03 |
+| F39 | `src/HmiBuilder/ViewModels/ShellViewModel.cs` | 壳：`IsReady/ErrorMessage`、`Tier/IsRail/IsMobile/IsSidebarInFlow/SidebarWidth/IsDrawerOpen`、`CurrentView`、`WindowTitle`、`Sidebar/Chat/Settings`、`ShowChatCommand/ShowSettingsCommand/ToggleSidebarCommand/NewSessionCommand/ToggleDrawerCommand`、`InitializeAsync()`、`OnWindowWidthChanged(double)` | T03（可选构造参数）→ T04/T05 仅装配 |
+| F40 | `src/HmiBuilder/ViewModels/SidebarViewModel.cs` | `Sessions`、`IsEmpty`、`IsRail`、`RefreshAsync()`、`CreateSessionAsync()`、`SelectSessionAsync(SessionRowViewModel)`、`DeleteSessionAsync(SessionRowViewModel)`；事件 `SessionSelected`、`SessionDeleted`、`SettingsRequested`、`SessionsMutated` | T03 |
+| F41 | `src/HmiBuilder/ViewModels/SessionRowViewModel.cs` | 行：`Id`、`Title`、`TimeText`、`IsSelected`、`SelectCommand`、`DeleteCommand`（构造注入回调） | T03 |
+| F42 | `src/HmiBuilder/ViewModels/ChatViewModel.cs` | 聊天主逻辑：`Nodes`、`ActiveSessionId`、`ActiveSessionTitle`、`IsEmpty`、`IsRunning`、`IsSending`、`ContentWidth/ComposerWidth`、`Running`、`Composer`、`SelectSessionAsync`、`SendAsync`、`StopAsync`、`RetryAsync(nodeId)`、`StartEventPump`、`ApplyEvent(BackendEvent)`、`SetColumnWidth(double)`、事件 `SessionsChanged` | T04 |
+| F43 | `src/HmiBuilder/ViewModels/ChatNodeViewModel.cs` | 抽象基类：`Id`、`Kind`、`Margin`、`ContainerWidth`、`CreatedAt` | T04 |
+| F44 | `src/HmiBuilder/ViewModels/UserMessageViewModel.cs` | `Text`、`BubbleMaxWidth` | T04 |
+| F45 | `src/HmiBuilder/ViewModels/AssistantMessageViewModel.cs` | `Text`（流式）、`IsStreaming`、`IsLatest`、`IsInterrupted`、`CopyCommand`、`RetryCommand` | T04 |
+| F46 | `src/HmiBuilder/ViewModels/ReasoningViewModel.cs` | `Text`、`IsExpanded`、`IsRunning`、`ToggleCommand`、`Header`（`思考`） | T04 |
+| F47 | `src/HmiBuilder/ViewModels/ToolCallViewModel.cs` | `ToolName/Title/ArgsPreview/Output`、`Status`、`IsExpanded`、`IsRunning`、`IsDone`、`IsError`、`ToggleCommand` | T04 |
+| F48 | `src/HmiBuilder/ViewModels/ApprovalCardViewModel.cs` | `Headline/Description/Command/Risk`、`Decision`、`IsPending`、`IsResolved`、`AllowCommand/DenyCommand`、`DenyLabel`（倒计时）、`BannerText`、`StatusNote` | T04 |
+| F49 | `src/HmiBuilder/ViewModels/ErrorRowViewModel.cs` | `Title`、`Message`、`Code` | T04 |
+| F50 | `src/HmiBuilder/ViewModels/RunningStatusViewModel.cs` | `IsActive`、`Text`、`StartedAt`、`Start()/Stop()`、`DispatcherTimer` 250ms tick、`m:ss` 格式化 | T04 |
+| F51 | `src/HmiBuilder/ViewModels/ComposerViewModel.cs` | `Text`、`Models`、`SelectedModelId`、`IsHero`、`IsRunning`、`IsSending`、`CanSend`、`PrimaryActionTip`、`Placeholder`、`SendCommand/StopCommand/PrimaryActionCommand`、`IsMenuOpen/ToggleMenuCommand`、`SelectModelCommand` | T04 |
+| F52 | `src/HmiBuilder/ViewModels/SettingsViewModel.cs` | `Theme`（三选命令）、`FontSizeValue`（10–22）、`ModelId`、`ErrorMessage`、`PersistenceInfo`、`CloseRequested` 事件、`SetThemeCommand`、`SelectModelCommand` | T05 |
 
 ### 2.6 Views（14）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F53 | `src/DshUiClone/Views/ShellView.axaml` | 根：主网格（侧栏 `Width=SidebarWidth` + `ContentControl Content=CurrentView`）+ 抽屉层（遮罩 + 侧栏 280）+ 加载/错误条 | T03 |
-| F54 | `src/DshUiClone/Views/ShellView.axaml.cs` | 仅掩码 `PointerPressed` → `CloseDrawer`；无业务 | T03 |
-| F55 | `src/DshUiClone/Views/SidebarView.axaml` | 侧栏：`IsRail=false` 分支（品牌行 60 + 新建会话 38 + `工作区` 分组 + 会话行列表 + `设置` 行 42）与 `IsRail=true` 分支（56 轨：logo + 新建 + 会话图标 + 设置） | T03 |
-| F56 | `src/DshUiClone/Views/SidebarView.axaml.cs` | 仅 `InitializeComponent` | T03 |
-| F57 | `src/DshUiClone/Views/ChatView.axaml` | 主区：标题栏 40 + 滚动流（`ScrollViewer Name=StreamScroll`）内 `ItemsControl`（5 个内联 `DataTemplate`）+ 运行态 + `ComposerView`；空态切 `HeroView` | T04 |
-| F58 | `src/DshUiClone/Views/ChatView.axaml.cs` | `SizeChanged` → `SetColumnWidth`；`ScrollChanged` 跟随尾部（阈值 48px，`ScrollToEnd` 走 `DispatcherPriority.Background`） | T04 |
-| F59 | `src/DshUiClone/Views/HeroView.axaml` | 空态栈（gap 12）：标题行（`FishLogo` 24 + `探索未至之境` 26/32 wt500 + `预览版` 徽标）→ 工作区行 28 → `ComposerView`（`IsHero=true`） | T04 |
-| F60 | `src/DshUiClone/Views/HeroView.axaml.cs` | 仅 `InitializeComponent` | T04 |
-| F61 | `src/DshUiClone/Views/ComposerView.axaml` | 输入卡（圆角 28 + `dsw-elevation-soft` + `Padding=8,0,0,4`）：`TextBox`（自定义 ControlTheme）+ 工具行（`+` / 模式 chip / 模型 chip + 发送按钮）+ 模型 `Popup` 菜单 | T04 |
-| F62 | `src/DshUiClone/Views/ComposerView.axaml.cs` | 仅 `InitializeComponent`（Enter 发送走 `KeyBindings`，见 §7.4） | T04 |
-| F63 | `src/DshUiClone/Views/ApprovalCardView.axaml` | 审批卡：外 `Margin=8,32,12,32` + 卡 1px `dsw-alias-state-warn-secondary`、圆角 20、底 `dsw-specific-input-major`、`dsw-shadow-lv2`；提示条 + 正文 + 按钮组 | T04 |
-| F64 | `src/DshUiClone/Views/ApprovalCardView.axaml.cs` | 仅 `InitializeComponent` | T04 |
-| F65 | `src/DshUiClone/Views/SettingsView.axaml` | 设置页：40 头部（`← 返回`）+ `外观` 卡（主题三选/字号滑杆/模型单选）+ `通用` 卡（数据源、版本、设置文件路径） | T05 |
-| F66 | `src/DshUiClone/Views/SettingsView.axaml.cs` | 仅 `InitializeComponent` | T05 |
+| F53 | `src/HmiBuilder/Views/ShellView.axaml` | 根：主网格（侧栏 `Width=SidebarWidth` + `ContentControl Content=CurrentView`）+ 抽屉层（遮罩 + 侧栏 280）+ 加载/错误条 | T03 |
+| F54 | `src/HmiBuilder/Views/ShellView.axaml.cs` | 仅掩码 `PointerPressed` → `CloseDrawer`；无业务 | T03 |
+| F55 | `src/HmiBuilder/Views/SidebarView.axaml` | 侧栏：`IsRail=false` 分支（品牌行 60 + 新建会话 38 + `工作区` 分组 + 会话行列表 + `设置` 行 42）与 `IsRail=true` 分支（56 轨：logo + 新建 + 会话图标 + 设置） | T03 |
+| F56 | `src/HmiBuilder/Views/SidebarView.axaml.cs` | 仅 `InitializeComponent` | T03 |
+| F57 | `src/HmiBuilder/Views/ChatView.axaml` | 主区：标题栏 40 + 滚动流（`ScrollViewer Name=StreamScroll`）内 `ItemsControl`（5 个内联 `DataTemplate`）+ 运行态 + `ComposerView`；空态切 `HeroView` | T04 |
+| F58 | `src/HmiBuilder/Views/ChatView.axaml.cs` | `SizeChanged` → `SetColumnWidth`；`ScrollChanged` 跟随尾部（阈值 48px，`ScrollToEnd` 走 `DispatcherPriority.Background`） | T04 |
+| F59 | `src/HmiBuilder/Views/HeroView.axaml` | 空态栈（gap 12）：标题行（`FishLogo` 24 + `探索未至之境` 26/32 wt500 + `预览版` 徽标）→ 工作区行 28 → `ComposerView`（`IsHero=true`） | T04 |
+| F60 | `src/HmiBuilder/Views/HeroView.axaml.cs` | 仅 `InitializeComponent` | T04 |
+| F61 | `src/HmiBuilder/Views/ComposerView.axaml` | 输入卡（圆角 28 + `dsw-elevation-soft` + `Padding=8,0,0,4`）：`TextBox`（自定义 ControlTheme）+ 工具行（`+` / 模式 chip / 模型 chip + 发送按钮）+ 模型 `Popup` 菜单 | T04 |
+| F62 | `src/HmiBuilder/Views/ComposerView.axaml.cs` | 仅 `InitializeComponent`（Enter 发送走 `KeyBindings`，见 §7.4） | T04 |
+| F63 | `src/HmiBuilder/Views/ApprovalCardView.axaml` | 审批卡：外 `Margin=8,32,12,32` + 卡 1px `dsw-alias-state-warn-secondary`、圆角 20、底 `dsw-specific-input-major`、`dsw-shadow-lv2`；提示条 + 正文 + 按钮组 | T04 |
+| F64 | `src/HmiBuilder/Views/ApprovalCardView.axaml.cs` | 仅 `InitializeComponent` | T04 |
+| F65 | `src/HmiBuilder/Views/SettingsView.axaml` | 设置页：40 头部（`← 返回`）+ `外观` 卡（主题三选/字号滑杆/模型单选）+ `通用` 卡（数据源、版本、设置文件路径） | T05 |
+| F66 | `src/HmiBuilder/Views/SettingsView.axaml.cs` | 仅 `InitializeComponent` | T05 |
 
 ### 2.7 Controls / Markdown（6）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F67 | `src/DshUiClone/Controls/FishLogo.cs` | `Control`；`Foreground`/`Size`；`Render` 画 `FISH_LOGO_PATH`（viewBox 23.16×17.04，等比）；MIT 署名注释 | T04 |
-| F68 | `src/DshUiClone/Controls/BrandWordmark.cs` | `Control`；viewBox 182×24（鲸鱼 + deepseek 字形 + HARNESS 徽标）；path 数组从源 `BrandWordmark.tsx` 复制 | T04 |
-| F69 | `src/DshUiClone/Controls/SpinIcon.cs` | `Control`；`Data`(Geometry)、`IsSpinning`；`DispatcherTimer` 40ms 步进 `RotateTransform.Angle` | T04 |
-| F70 | `src/DshUiClone/Controls/MarkdownPresenter.cs` | `StackPanel` 派生；`Text` 变更 → 50ms 合并重建子控件（标题/段落/列表/代码块/引用/分隔线 + 行内粗斜/行内码） | T04 |
-| F71 | `src/DshUiClone/Markdown/MarkdownBlock.cs` | 块记录：`HeadingBlock(Level,Text)`、`ParagraphBlock(Text)`、`ListBlock(Ordered,Items)`、`CodeBlock(Language,Code)`、`QuoteBlock(Text)`、`RuleBlock` | T04 |
-| F72 | `src/DshUiClone/Markdown/MarkdownParser.cs` | 纯函数 `Parse(string) → IReadOnlyList<MarkdownBlock>`（围栏代码块/标题/列表/引用/分隔线/段落） | T04 |
+| F67 | `src/HmiBuilder/Controls/FishLogo.cs` | `Control`；`Foreground`/`Size`；`Render` 画 `FISH_LOGO_PATH`（viewBox 23.16×17.04，等比）；MIT 署名注释 | T04 |
+| F68 | `src/HmiBuilder/Controls/BrandWordmark.cs` | `Control`；viewBox 182×24（鲸鱼 + deepseek 字形 + HARNESS 徽标）；path 数组从源 `BrandWordmark.tsx` 复制 | T04 |
+| F69 | `src/HmiBuilder/Controls/SpinIcon.cs` | `Control`；`Data`(Geometry)、`IsSpinning`；`DispatcherTimer` 40ms 步进 `RotateTransform.Angle` | T04 |
+| F70 | `src/HmiBuilder/Controls/MarkdownPresenter.cs` | `StackPanel` 派生；`Text` 变更 → 50ms 合并重建子控件（标题/段落/列表/代码块/引用/分隔线 + 行内粗斜/行内码） | T04 |
+| F71 | `src/HmiBuilder/Markdown/MarkdownBlock.cs` | 块记录：`HeadingBlock(Level,Text)`、`ParagraphBlock(Text)`、`ListBlock(Ordered,Items)`、`CodeBlock(Language,Code)`、`QuoteBlock(Text)`、`RuleBlock` | T04 |
+| F72 | `src/HmiBuilder/Markdown/MarkdownParser.cs` | 纯函数 `Parse(string) → IReadOnlyList<MarkdownBlock>`（围栏代码块/标题/列表/引用/分隔线/段落） | T04 |
 
 ### 2.8 样式与资源（7）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F73 | `src/DshUiClone/Styles/Tokens.axaml` | **唯一颜色定义处**：`ThemeDictionaries` Light/Dark 全部 `dsw-*` 画刷（§3.6 键表 + PRD §4.2 值） | T01 |
-| F74 | `src/DshUiClone/Styles/Metrics.axaml` | `CornerRadius`（`dsw-radius-*`）、`BoxShadows`（`dsw-shadow-lv1/2/3`）、字号 5 个 `x:Double` | T01 |
-| F75 | `src/DshUiClone/Styles/Icons.axaml` | `StreamGeometry` 图标：plus、folder、chat、settings、panel-left、chevron-down、send、stop、terminal、file、check、copy、retry、brain、alert、close、search、globe、eye、arrow-left | T01 |
-| F76 | `src/DshUiClone/Styles/Base.axaml` | 全局：`Window`/`UserControl` 默认字体与前景；`TextBlock` 默认 14/24；`:focus-visible` 2px 环（`dsw-alias-state-business-primary`）；`Classes="shimmer"` 动画；`Classes="tabular"` | T01 |
-| F77 | `src/DshUiClone/Styles/Buttons.axaml` | `Button.primary`（36/12/`0,14`）/`.outline`/`.ghost`/`.row`（会话行 32、设置行 42）/`.proc-row`（24）/`.round-icon`（32 正圆 `dsw-specific-selector`）/`.round-icon.sm`(28)/`.send`（`dsw-alias-button-info-fill`） | T01 |
-| F78 | `src/DshUiClone/Styles/Controls.axaml` | `Border.bubble`、`.input-card`、`.approval-card`、`.menu-surface`、`.chip`、`.badge-preview`、`.msg-actions`、`.sidebar-row`、`.workspace-row`、`.error-dot` + ControlThemes（输入框、chip、菜单项） | T01 |
-| F79 | `src/DshUiClone/Styles/ScrollBarTheme.axaml` | `ControlTheme x:Key="{x:Type ScrollBar}"`：`Width=5`、thumb 圆角 2.5、`dsw-alias-scrollbar-bg-l1`、`:pointerover` → `-hover-l1`（侧栏组用 l2） | T01 |
+| F73 | `src/HmiBuilder/Styles/Tokens.axaml` | **唯一颜色定义处**：`ThemeDictionaries` Light/Dark 全部 `dsw-*` 画刷（§3.6 键表 + PRD §4.2 值） | T01 |
+| F74 | `src/HmiBuilder/Styles/Metrics.axaml` | `CornerRadius`（`dsw-radius-*`）、`BoxShadows`（`dsw-shadow-lv1/2/3`）、字号 5 个 `x:Double` | T01 |
+| F75 | `src/HmiBuilder/Styles/Icons.axaml` | `StreamGeometry` 图标：plus、folder、chat、settings、panel-left、chevron-down、send、stop、terminal、file、check、copy、retry、brain、alert、close、search、globe、eye、arrow-left | T01 |
+| F76 | `src/HmiBuilder/Styles/Base.axaml` | 全局：`Window`/`UserControl` 默认字体与前景；`TextBlock` 默认 14/24；`:focus-visible` 2px 环（`dsw-alias-state-business-primary`）；`Classes="shimmer"` 动画；`Classes="tabular"` | T01 |
+| F77 | `src/HmiBuilder/Styles/Buttons.axaml` | `Button.primary`（36/12/`0,14`）/`.outline`/`.ghost`/`.row`（会话行 32、设置行 42）/`.proc-row`（24）/`.round-icon`（32 正圆 `dsw-specific-selector`）/`.round-icon.sm`(28)/`.send`（`dsw-alias-button-info-fill`） | T01 |
+| F78 | `src/HmiBuilder/Styles/Controls.axaml` | `Border.bubble`、`.input-card`、`.approval-card`、`.menu-surface`、`.chip`、`.badge-preview`、`.msg-actions`、`.sidebar-row`、`.workspace-row`、`.error-dot` + ControlThemes（输入框、chip、菜单项） | T01 |
+| F79 | `src/HmiBuilder/Styles/ScrollBarTheme.axaml` | `ControlTheme x:Key="{x:Type ScrollBar}"`：`Width=5`、thumb 圆角 2.5、`dsw-alias-scrollbar-bg-l1`、`:pointerover` → `-hover-l1`（侧栏组用 l2） | T01 |
 
 ### 2.9 测试（10）
 
 | ID | 路径 | 职责 | 任务 |
 |----|------|------|------|
-| F80 | `tests/DshUiClone.Tests/DshUiClone.Tests.csproj` | xunit.v3 Exe 测试工程；引用 Core + App + Avalonia.Headless + Avalonia.Headless.XUnit + `Microsoft.Extensions.TimeProvider.Testing` | T02 |
-| F81 | `tests/DshUiClone.Tests/TestAppBuilder.cs` | `[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]` + `BuildAvaloniaApp()` = `AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{ UseHeadlessDrawing = true })` | T02 |
-| F82 | `tests/DshUiClone.Tests/Support/EventCollector.cs` | `CollectAsync(IAsyncEnumerable<BackendEvent>, timeout)` → `List<BackendEvent>`；`WaitForAsync<TEvent>(predicate)` | T02 |
-| F83 | `tests/DshUiClone.Tests/Core/BackendContractTests.cs` | bootstrap 形状（1 工作区/2 模型/0 会话/默认设置）、会话 CRUD 与 `UpdatedAt` 倒序、`NotFound`/`BadRequest`、`TurnRunning`、标题默认值与 24 字截断 | T02 |
-| F84 | `tests/DshUiClone.Tests/Core/ScriptedTurnTests.cs` | 4 剧本事件序列断言（`turn.start`→…→`turn.end(Done)`）、节点 id 一致、文本累计等于剧本、`n%4` 轮转 | T02 |
-| F85 | `tests/DshUiClone.Tests/Core/ApprovalFlowTests.cs` | 第 4 剧本 `approval.request`；`Allow`/`AllowOnce`；`Deny`（`tool.end(Error)` + `已跳过该命令`）；重复提交 → `ApprovalClosed`；未知 approvalId → `NotFound` | T02 |
-| F86 | `tests/DshUiClone.Tests/Core/ApprovalTimeoutTests.cs` | `FakeTimeProvider` 推进 120s → 自动 deny 路径 | T02 |
-| F87 | `tests/DshUiClone.Tests/Core/StopAndErrorTests.cs` | `StopTurnAsync` 中途 → `turn.end(Stopped)` 且文本保留；`/error` 与 `mock-error` → `error` + `turn.end(Error)` | T02 |
-| F88 | `tests/DshUiClone.Tests/Core/SettingsCoordinatorTests.cs` | `UpdateSettingsAsync` 校验（fontSize 越界/未知 modelId/非法枚举 → `BadRequest`）、成功返回、`SettingsCoordinator` 落盘与 `Changed`、`JsonSettingsStore` 往返（临时目录） | T05 |
-| F89 | `tests/DshUiClone.Tests/Headless/ShellSmokeTests.cs` | `[AvaloniaFact]`：主窗口（`MainWindow` + `ShellViewModel`）可构建并 `Show()`；`WindowTitle`；主题切换后 `TryFindResource(key, ThemeVariant.Dark, out _)` 命中深色；`OnWindowWidthChanged` → Wide/Rail/Mobile 与 `SidebarWidth`（1440/1100/700） | T05 |
-| F90 | `tests/DshUiClone.Tests/Headless/ChatFlowSmokeTests.cs` | `[AvaloniaFact]`：新建会话 → 发送 → `Dispatcher.UIThread.RunJobs()` → `Nodes` 出现 user + assistant；`turn.end` 后 `IsRunning=false`；审批卡出现并可执行 `AllowCommand`（`ChunkDelayMs=1`） | T05 |
-| F91 | `tests/DshUiClone.Tests/Support/TestDoubles.cs` | `InMemorySettingsStore`、`NoopClipboardService`、`StubThemeService`（记录 Apply 调用） | T02 |
+| F80 | `tests/HmiBuilder.Tests/HmiBuilder.Tests.csproj` | xunit.v3 Exe 测试工程；引用 Core + App + Avalonia.Headless + Avalonia.Headless.XUnit + `Microsoft.Extensions.TimeProvider.Testing` | T02 |
+| F81 | `tests/HmiBuilder.Tests/TestAppBuilder.cs` | `[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]` + `BuildAvaloniaApp()` = `AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{ UseHeadlessDrawing = true })` | T02 |
+| F82 | `tests/HmiBuilder.Tests/Support/EventCollector.cs` | `CollectAsync(IAsyncEnumerable<BackendEvent>, timeout)` → `List<BackendEvent>`；`WaitForAsync<TEvent>(predicate)` | T02 |
+| F83 | `tests/HmiBuilder.Tests/Core/BackendContractTests.cs` | bootstrap 形状（1 工作区/2 模型/0 会话/默认设置）、会话 CRUD 与 `UpdatedAt` 倒序、`NotFound`/`BadRequest`、`TurnRunning`、标题默认值与 24 字截断 | T02 |
+| F84 | `tests/HmiBuilder.Tests/Core/ScriptedTurnTests.cs` | 4 剧本事件序列断言（`turn.start`→…→`turn.end(Done)`）、节点 id 一致、文本累计等于剧本、`n%4` 轮转 | T02 |
+| F85 | `tests/HmiBuilder.Tests/Core/ApprovalFlowTests.cs` | 第 4 剧本 `approval.request`；`Allow`/`AllowOnce`；`Deny`（`tool.end(Error)` + `已跳过该命令`）；重复提交 → `ApprovalClosed`；未知 approvalId → `NotFound` | T02 |
+| F86 | `tests/HmiBuilder.Tests/Core/ApprovalTimeoutTests.cs` | `FakeTimeProvider` 推进 120s → 自动 deny 路径 | T02 |
+| F87 | `tests/HmiBuilder.Tests/Core/StopAndErrorTests.cs` | `StopTurnAsync` 中途 → `turn.end(Stopped)` 且文本保留；`/error` 与 `mock-error` → `error` + `turn.end(Error)` | T02 |
+| F88 | `tests/HmiBuilder.Tests/Core/SettingsCoordinatorTests.cs` | `UpdateSettingsAsync` 校验（fontSize 越界/未知 modelId/非法枚举 → `BadRequest`）、成功返回、`SettingsCoordinator` 落盘与 `Changed`、`JsonSettingsStore` 往返（临时目录） | T05 |
+| F89 | `tests/HmiBuilder.Tests/Headless/ShellSmokeTests.cs` | `[AvaloniaFact]`：主窗口（`MainWindow` + `ShellViewModel`）可构建并 `Show()`；`WindowTitle`；主题切换后 `TryFindResource(key, ThemeVariant.Dark, out _)` 命中深色；`OnWindowWidthChanged` → Wide/Rail/Mobile 与 `SidebarWidth`（1440/1100/700） | T05 |
+| F90 | `tests/HmiBuilder.Tests/Headless/ChatFlowSmokeTests.cs` | `[AvaloniaFact]`：新建会话 → 发送 → `Dispatcher.UIThread.RunJobs()` → `Nodes` 出现 user + assistant；`turn.end` 后 `IsRunning=false`；审批卡出现并可执行 `AllowCommand`（`ChunkDelayMs=1`） | T05 |
+| F91 | `tests/HmiBuilder.Tests/Support/TestDoubles.cs` | `InMemorySettingsStore`、`NoopClipboardService`、`StubThemeService`（记录 Apply 调用） | T02 |
 
 ---
 
@@ -367,7 +367,7 @@ dotnet publish src/DshUiClone -c Release -r win-x64     --self-contained false
 ### 3.1 Core 契约（**与 PRD §5.1–5.4 逐条一致**，可直接照抄）
 
 ```csharp
-namespace DshUiClone.Core.Models;
+namespace HmiBuilder.Core.Models;
 
 public enum SessionStatus { Idle, Running }
 public enum NodeRole { User, Assistant }
@@ -406,7 +406,7 @@ public sealed record TurnHandleDto(string TurnId, ChatNodeDto UserNode);
 ```
 
 ```csharp
-namespace DshUiClone.Core.Events;
+namespace HmiBuilder.Core.Events;
 public abstract record BackendEvent(string Type);
 public sealed record TurnStartEvent(string TurnId, string AssistantNodeId)          : BackendEvent("turn.start");
 public sealed record ReasoningStartEvent(string NodeId)                            : BackendEvent("reasoning.start");
@@ -423,7 +423,7 @@ public sealed record ErrorEvent(string? NodeId, string Code, string Message)    
 ```
 
 ```csharp
-namespace DshUiClone.Core.Errors;
+namespace HmiBuilder.Core.Errors;
 public enum HarnessErrorCode { BadRequest, NotFound, TurnRunning, ApprovalClosed, Internal }
 public sealed class HarnessException : Exception
 {
@@ -433,7 +433,7 @@ public sealed class HarnessException : Exception
 ```
 
 ```csharp
-namespace DshUiClone.Core.Abstractions;
+namespace HmiBuilder.Core.Abstractions;
 public interface IHarnessBackend
 {
     Task<BootstrapDto> GetBootstrapAsync(CancellationToken ct = default);
@@ -850,7 +850,7 @@ sequenceDiagram
 | 依赖 | 无 |
 | 文件 | F01–F07（根配置）· F11（Core csproj，空类库）· F23、F25、F26 骨架、F28 骨架、F29 骨架 · F73–F79（7 个样式/资源文件） |
 | 实现要点 | ① 按 §6 逐条写 `Directory.Packages.props`；② `Tokens.axaml` 按 §3.6 键表 + PRD §4.2 值填两个 `ThemeDictionaries`（含 3 个预计算色、scrollbar、`dsw-elevation-*`）；③ `Metrics.axaml` 圆角/阴影/字号默认值；④ `Icons.axaml` 20 个 `StreamGeometry`（16×16 viewBox 自绘线性图标，线宽 1.5）；⑤ `Base.axaml`/`Buttons.axaml`/`Controls.axaml`/`ScrollBarTheme.axaml` 只引用 `{DynamicResource}`；⑥ `Program.BuildAvaloniaApp()` 设 `FontManagerOptions`（D8）；⑦ `MainWindow.axaml` 临时内容：居中 `TextBlock`（`DeepSeek Harness · UI clone`）+ 一个临时 `ScrollViewer`（便于看滚动条皮肤）；⑧ `App.axaml.cs` 暂 `new MainWindow().Show()`（T03 换组合根） |
-| 验收点 | `dotnet restore` 离线成功（全部命中缓存）→ `dotnet build -c Release` 0 警告 0 错误；`dotnet run --project src/DshUiClone` 出 1440×900 窗口、背景 = `dsw-alias-bg-base`；临时把 `RequestedThemeVariant` 改 `Dark` 后整窗变色且滚动条 5px 换色；§7.8 自检 1/4 条通过 |
+| 验收点 | `dotnet restore` 离线成功（全部命中缓存）→ `dotnet build -c Release` 0 警告 0 错误；`dotnet run --project src/HmiBuilder` 出 1440×900 窗口、背景 = `dsw-alias-bg-base`；临时把 `RequestedThemeVariant` 改 `Dark` 后整窗变色且滚动条 5px 换色；§7.8 自检 1/4 条通过 |
 
 ### T02 · Core 契约与 `ScriptedHarnessBackend` + Core 单测（P0）
 
@@ -859,7 +859,7 @@ sequenceDiagram
 | 依赖 | T01 |
 | 文件 | F12–F22（Core 11 个文件）· F80、F81、F82、F83–F87、F91（测试工程 + Core 测试 + 测试替身） |
 | 实现要点 | ① DTO/事件/错误/接口 **逐字**按 §3.1；② `ScriptedHarnessBackend` 按 §3.2 语义表（校验顺序、channel 先登记、订阅单例、幂等 stop、`ApprovalClosed`）；③ `TurnRunner` 每 delta 同步更新 `SessionState.Nodes`（快照与事件同源）；④ 4 剧本与分块器（`Random(1234)`）；⑤ 错误分支与停止分支；⑥ 审批等待 `approvalTcs.Task.WaitAsync(options.ApprovalTimeout, timeProvider, stopCt)`（语义见 §7.5）；⑦ 文案与 PRD §5.5 一致；⑧ Core 测试全部 `ChunkDelayMs=1`，超时用 `FakeTimeProvider` |
-| 验收点 | `dotnet test` 中 Core 用例全绿（bootstrap 形状、CRUD 与排序、4 剧本事件序列、allow/allowOnce/deny、`ApprovalClosed`、`NotFound`、`TurnRunning`、`BadRequest`、120s 超时、stop→Stopped、`/error`→Error）；`DshUiClone.Core.csproj` 无任何 `PackageReference`；App 可引用 Core 且编译通过 |
+| 验收点 | `dotnet test` 中 Core 用例全绿（bootstrap 形状、CRUD 与排序、4 剧本事件序列、allow/allowOnce/deny、`ApprovalClosed`、`NotFound`、`TurnRunning`、`BadRequest`、120s 超时、stop→Stopped、`/error`→Error）；`HmiBuilder.Core.csproj` 无任何 `PackageReference`；App 可引用 Core 且编译通过 |
 
 ### T03 · 服务层 + 壳层（Shell / Sidebar）+ 组合根装配（P0/P1）
 
@@ -925,9 +925,9 @@ graph LR
 
 **csproj 引用清单**（不写 `Version`）
 
-- `DshUiClone.Core`：无 `PackageReference`。
-- `DshUiClone`：`Avalonia`、`Avalonia.Desktop`、`Avalonia.Themes.Fluent`、`Avalonia.Fonts.Inter`、`CommunityToolkit.Mvvm`、`Microsoft.Extensions.DependencyInjection`；`ProjectReference` → Core。
-- `DshUiClone.Tests`：`xunit.v3`、`xunit.runner.visualstudio`、`Microsoft.NET.Test.Sdk`、`Avalonia.Headless`、`Avalonia.Headless.XUnit`、`Microsoft.Extensions.TimeProvider.Testing`；`ProjectReference` → Core、App；`<OutputType>Exe</OutputType>`（xunit v3 必需）。
+- `HmiBuilder.Core`：无 `PackageReference`。
+- `HmiBuilder`：`Avalonia`、`Avalonia.Desktop`、`Avalonia.Themes.Fluent`、`Avalonia.Fonts.Inter`、`CommunityToolkit.Mvvm`、`Microsoft.Extensions.DependencyInjection`；`ProjectReference` → Core。
+- `HmiBuilder.Tests`：`xunit.v3`、`xunit.runner.visualstudio`、`Microsoft.NET.Test.Sdk`、`Avalonia.Headless`、`Avalonia.Headless.XUnit`、`Microsoft.Extensions.TimeProvider.Testing`；`ProjectReference` → Core、App；`<OutputType>Exe</OutputType>`（xunit v3 必需）。
 
 ---
 
@@ -937,7 +937,7 @@ graph LR
 
 | 项 | 约定 |
 |----|------|
-| 命名空间 | 与目录一致；文件作用域（`namespace DshUiClone.ViewModels;`）；Core 为 `DshUiClone.Core.*` |
+| 命名空间 | 与目录一致；文件作用域（`namespace HmiBuilder.ViewModels;`）；Core 为 `HmiBuilder.Core.*` |
 | 文件/类型 | 一文件一主类型；文件名 = 类型名 |
 | 字段 | 私有字段 `_camelCase`；常量 PascalCase；静态只读 PascalCase |
 | 大括号 | Allman；`if/foreach/for` **一律**带大括号 |
@@ -945,7 +945,7 @@ graph LR
 | 文档注释 | 公开类型/成员中文 `/// <summary>`，说明"为什么" |
 | 可观察对象 | `public partial class XxxViewModel : ObservableObject` + `[ObservableProperty] private string _text = "";` + `[RelayCommand] private async Task SendAsync()` |
 | 命令命名 | 方法 `FooAsync` → 生成 `FooCommand` |
-| View 命名 | `Views/XxxView.axaml`（`x:Class="DshUiClone.Views.XxxView"`）；内联 `DataTemplate` 必写 `x:DataType` |
+| View 命名 | `Views/XxxView.axaml`（`x:Class="HmiBuilder.Views.XxxView"`）；内联 `DataTemplate` 必写 `x:DataType` |
 | 测试命名 | `Subject_condition_expectation`（如 `SendMessage_whitespace_throws_BadRequest`） |
 | 提交信息 | 中文 Conventional Commits + 版本尾注，如 `feat(chat): 消息流与运行态 (0.1.0)`；版本只改 `Directory.Build.props` |
 
@@ -1009,22 +1009,22 @@ graph LR
 
 ```bash
 # 1) 颜色字面量只允许出现在 Tokens.axaml / Metrics.axaml（字标文件只有 path 数据，无颜色）
-grep -rnE "#[0-9A-Fa-f]{3,8}\b|rgba?\(" src/DshUiClone --include=*.axaml --include=*.cs \
+grep -rnE "#[0-9A-Fa-f]{3,8}\b|rgba?\(" src/HmiBuilder --include=*.axaml --include=*.cs \
   | grep -v "Styles/Tokens.axaml" | grep -v "Styles/Metrics.axaml" \
   | grep -v "Controls/BrandWordmark.cs" | grep -v "Controls/FishLogo.cs"
 # 期望：无输出
 
 # 2) 具体实现类型只允许出现在 Bootstrapper.cs
-grep -rn "ScriptedHarnessBackend" src/DshUiClone --include=*.cs --include=*.axaml
+grep -rn "ScriptedHarnessBackend" src/HmiBuilder --include=*.cs --include=*.axaml
 
 # 3) Core 不得引用 Avalonia
-grep -rn "Avalonia" src/DshUiClone.Core || echo OK
+grep -rn "Avalonia" src/HmiBuilder.Core || echo OK
 
 # 4) csproj 不得写 Version
 grep -rn "Version=" src tests --include=*.csproj || echo OK
 
 # 5) 每个 axaml 都有 x:DataType 或 x:CompileBindings
-grep -rL "x:DataType\|x:CompileBindings" --include=*.axaml src/DshUiClone
+grep -rL "x:DataType\|x:CompileBindings" --include=*.axaml src/HmiBuilder
 ```
 
 ### 7.9 UI / VM 硬边界（评审会查）
@@ -1032,7 +1032,7 @@ grep -rL "x:DataType\|x:CompileBindings" --include=*.axaml src/DshUiClone
 - `Views/*.axaml` 不含 `IHarnessBackend`、`ScriptedHarnessBackend`、`HarnessException`。
 - `ViewModels/*` 不含 `Avalonia.Controls` 类型，除 `Dispatcher`、`DispatcherTimer`、`DispatcherPriority`（允许）。
 - `Services/Copy.cs` 无逻辑；`Services/*` 不引用 `Views`。
-- ViewModel 只 `using DshUiClone.Core.Abstractions / Models / Events / Errors`，不 `using ...Mock`。
+- ViewModel 只 `using HmiBuilder.Core.Abstractions / Models / Events / Errors`，不 `using ...Mock`。
 
 ---
 
@@ -1047,7 +1047,7 @@ grep -rL "x:DataType\|x:CompileBindings" --include=*.axaml src/DshUiClone
 | R5 | **无 `backdrop-filter`**，且 **Avalonia 12 无 `BlurEffect` 类**（11.x API 已改：`Visual.Effect` 为 `IEffect`，可见类型 `Avalonia.Media.Immutable.ImmutableBlurEffect`） | 菜单观感偏差 | 主方案＝半透明底 `#B3FCFDFE`（深 `#B32C2C2E`）+ `dsw-elevation-prominent` + 圆角 16，**不依赖模糊**即可交付；可选增强：确认 `ImmutableBlurEffect { Radius = 24 }` 可在 XAML 赋值后**只对 Popup 的 1 个 `Border`** 使用（GPU 离屏，禁止大面积）；同一时刻只允许 1 个 Popup 打开；差异登记到 README |
 | R6 | **字体**：无 SF/PingFang 等价 webfont；Linux 缺 CJK | 字形/度量偏差 | Inter（拉丁）+ `FontManagerOptions.FontFallbacks`（PingFang SC / Microsoft YaHei / Noto Sans CJK SC）；关键高度全部写死 px；若 `DefaultFamilyName` 未生效（用 `FontManager.Current.DefaultFontFamily` 自检），退化为平台系统族 |
 | R7 | **`tabular-nums`**：`FontFeatures` 依赖字体支持 | 计时/时间数字跳动 | `TextBlock FontFeatures="tnum"`（解析失败则退化为等宽字体族）；只对 12/18、13/20 的数字文本用 |
-| R8 | **xunit 版本冲突**：任务书写 `xunit 2.9.x`，`Avalonia.Headless.XUnit 12.0.4` 依赖 `xunit.v3` | 还原/编译失败 | 采用 **xunit.v3 3.2.2**（§0/§6）；测试工程 `OutputType=Exe`；`dotnet test` 若因 VSTest 适配器异常失败 → 回退 `dotnet run --project tests/DshUiClone.Tests`（v3 自带 console runner），验收以"其一全绿"为准。已报备主理人 |
+| R8 | **xunit 版本冲突**：任务书写 `xunit 2.9.x`，`Avalonia.Headless.XUnit 12.0.4` 依赖 `xunit.v3` | 还原/编译失败 | 采用 **xunit.v3 3.2.2**（§0/§6）；测试工程 `OutputType=Exe`；`dotnet test` 若因 VSTest 适配器异常失败 → 回退 `dotnet run --project tests/HmiBuilder.Tests`（v3 自带 console runner），验收以"其一全绿"为准。已报备主理人 |
 | R9 | **编译绑定默认开启**：漏写 `x:DataType` 编译期报错 | 编译失败 | §7.3 + §7.8 自检第 5 条；`DataTemplate` 必须 `x:DataType` |
 | R10 | **Headless 限制**：`UseHeadlessDrawing=true` 时 `CaptureRenderedFrame()` 返回 null，无真实输入 | 无法截屏/像素断言 | 冒烟只断言逻辑与资源（`TryFindResource`、VM 状态、`Window.Title`、`SidebarWidth`）；需截图时改 `.UseSkia()` + `UseHeadlessDrawing=false`；输入模拟用 `HeadlessWindowExtensions`（`MouseDown`/`KeyTextInput`），非本阶段必需 |
 | R11 | **Headless Dispatcher**：`Post` 回调不会自动执行 | 用例"什么都没发生" | 用例内 `Dispatcher.UIThread.RunJobs()` 或 `await Task.Delay(1)` + `RunJobs()`；`[AvaloniaFact]` 本身跑在 UI 线程 |
@@ -1075,7 +1075,7 @@ grep -rL "x:DataType\|x:CompileBindings" --include=*.axaml src/DshUiClone
 | Δ5 | `SettingsCoordinator` / `ClipboardService` / `ISettingsStore` | PRD §5.6 只提"等"；为把"设置读写 + 应用 + 落盘"收在一处而新增，属 UI 侧服务，不动 Core 契约 |
 | Δ6 | P2 全项不做（右侧栏/计划卡/Todo/ContextMeter/Toast/会话搜索/附件面板） | `AppFrame` 只两列（侧栏 + 主列）；`+` 按钮保留视觉与点击态但无行为（PRD §7.8 允许） |
 | Δ7 | 不建 `Assets/` 目录 | 图标 = `StreamGeometry` 资源，字标 = 代码 `Render()`（PRD §7.4 允许） |
-| Δ8 | macOS 设置文件显式用 `~/Library/Application Support/DshUiClone/` | 与 PRD §5.6 一致（`.NET` 的 `SpecialFolder.ApplicationData` 在 macOS 会落到 `~/.config`） |
+| Δ8 | macOS 设置文件显式用 `~/Library/Application Support/HmiBuilder/` | 与 PRD §5.6 一致（`.NET` 的 `SpecialFolder.ApplicationData` 在 macOS 会落到 `~/.config`） |
 | Δ9 | 菜单"背景模糊"降级为可选 | Avalonia 12 已移除 `BlurEffect` 类（PRD §5.7 写的近似方案基于 11.x 认知）。主方案改为半透明底 + `dsw-elevation-prominent`（**必然可交付**）；`ImmutableBlurEffect` 若 XAML 可用再叠加。视觉差异已登记（PRD §4.4 对菜单允许近似） |
 | Δ10 | `Avalonia.Themes.Fluent` 的滚动条/输入框**换 ControlTheme**（而非改样式） | Fluent 的模板内写死画刷与边框（Template 优先级 > Style）；见 R1/R2，带显式回退 |
 

@@ -3,7 +3,7 @@ using Hmi.Abstractions.Bus;
 using Hmi.Abstractions.Plugins;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DshUiClone.Host;
+namespace HmiBuilder.Host;
 
 /// <summary>
 /// 插件加载器：扫描 plugins 目录，反射加载所有实现 <see cref="IPluginBootstrapper"/> 的类型，

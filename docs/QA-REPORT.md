@@ -1,7 +1,7 @@
 # QA 验证报告：DeepSeek Harness UI 复刻版（Avalonia 本地桌面客户端）
 
 - 验证者：QA 工程师 严过关（software-qa-engineer）
-- 验证对象：`src/DshUiClone.Core`（契约 + 进程内脚本后端）、`src/DshUiClone`（Avalonia 12 应用）、`tests/DshUiClone.Tests`
+- 验证对象：`src/HmiBuilder.Core`（契约 + 进程内脚本后端）、`src/HmiBuilder`（Avalonia 12 应用）、`tests/HmiBuilder.Tests`
 - 依据：`docs/PRD.md`（533 行，§4/§5/§6）、`docs/ARCHITECTURE.md`（1096 行，F01–F91 / §3 / §7.8 / §8）、`docs/IMPLEMENTATION.md`
 - 原则：**不采信工程师自验结论**，全部基础验证与功能断言由 QA 独立重跑 / 独立编写测试复现
 
@@ -14,7 +14,7 @@
 | 平台 | macOS（darwin arm64） |
 | .NET SDK | 10.0.401 |
 | 依赖（离线缓存命中） | Avalonia 12.0.4（Desktop/Themes.Fluent/Fonts.Inter/Headless/Headless.XUnit）、CommunityToolkit.Mvvm 8.4.2、Microsoft.Extensions.DependencyInjection 10.0.0、xunit.v3 3.2.2、Microsoft.Extensions.TimeProvider.Testing 10.4.0 |
-| 测试执行方式 | `dotnet test DshUiClone.sln -c Release`（xunit.v3 + VSTest 适配器可用，**无需**回退 `dotnet run --project tests/DshUiClone.Tests`） |
+| 测试执行方式 | `dotnet test HmiBuilder.sln -c Release`（xunit.v3 + VSTest 适配器可用，**无需**回退 `dotnet run --project tests/HmiBuilder.Tests`） |
 
 ---
 
@@ -22,18 +22,18 @@
 
 | 项 | 命令 | 结果 |
 |----|------|------|
-| 还原 | `dotnet restore DshUiClone.sln` | 成功（全部命中本地缓存，无联网） |
-| 构建 | `dotnet build DshUiClone.sln -c Release` | **0 警告 0 错误**（含 QA 新增测试后重跑仍为 0/0） |
-| 测试 | `dotnet test DshUiClone.sln -c Release` | 见 §4.8 与 §6（第 1 轮：129 例，128 通过；第 2 轮回归结果见 §6.2） |
-| 桌面进程冒烟 | `dotnet run --project src/DshUiClone -c Release` | 进程持续存活约 13 分钟，**stderr 0 字节**；`lsof -nP -iTCP -sTCP:LISTEN` 无 `DshUiClone` 监听端口；结束时无异常输出 |
+| 还原 | `dotnet restore HmiBuilder.sln` | 成功（全部命中本地缓存，无联网） |
+| 构建 | `dotnet build HmiBuilder.sln -c Release` | **0 警告 0 错误**（含 QA 新增测试后重跑仍为 0/0） |
+| 测试 | `dotnet test HmiBuilder.sln -c Release` | 见 §4.8 与 §6（第 1 轮：129 例，128 通过；第 2 轮回归结果见 §6.2） |
+| 桌面进程冒烟 | `dotnet run --project src/HmiBuilder -c Release` | 进程持续存活约 13 分钟，**stderr 0 字节**；`lsof -nP -iTCP -sTCP:LISTEN` 无 `HmiBuilder` 监听端口；结束时无异常输出 |
 | 无网络/无进程启动 | 静态扫描 `src/**/*.cs`：`System.Net`/`HttpClient`/`Socket`/`TcpListener`/`WebSocket`/`Dns.`/`Process.Start` | 无命中；`src` 内 csproj 不含 `Avalonia.Diagnostics`/`ReactiveUI` |
 | §7.8 自检 5 条 | 见下 | 全部通过（QA 已把 5 条改写为自动化用例 `ArchitectureGuardTests`） |
 
 §7.8 自检结果（我独立执行）：
 
 1. 裸色值（除 `Styles/Tokens.axaml`、`Styles/Metrics.axaml`、`Controls/BrandWordmark.cs`、`Controls/FishLogo.cs`）：**无输出**。
-2. `ScriptedHarnessBackend`：仅 `src/DshUiClone/Bootstrapper.cs:12`（注释）与 `:33`（唯一注册行）。
-3. `DshUiClone.Core` 引用 Avalonia：**无**（`src/DshUiClone.Core` 无 `PackageReference`、无 `ProjectReference`）。
+2. `ScriptedHarnessBackend`：仅 `src/HmiBuilder/Bootstrapper.cs:12`（注释）与 `:33`（唯一注册行）。
+3. `HmiBuilder.Core` 引用 Avalonia：**无**（`src/HmiBuilder.Core` 无 `PackageReference`、无 `ProjectReference`）。
 4. csproj `Version=`：**无**（3 个 csproj 均为 CPM，版本集中 `Directory.Packages.props`）。
 5. `x:DataType`：`Views/*.axaml`、`App.axaml`、`MainWindow.axaml` **全部**有 `x:DataType`；16 个 `DataTemplate` 全部带 `x:DataType`；`Styles/*.axaml` 无 `{Binding}`（豁免成立）。
 
@@ -41,7 +41,7 @@
 
 ## 3. 独立测试设计与新增用例
 
-QA 新增 6 个测试文件 + 1 个串行化配置（共 **97** 例），全部位于 `tests/DshUiClone.Tests/`：
+QA 新增 6 个测试文件 + 1 个串行化配置（共 **97** 例），全部位于 `tests/HmiBuilder.Tests/`：
 
 | 文件 | 例数 | 覆盖点（工程师原有用例未覆盖或覆盖较浅处） |
 |------|------|-------------------------------------------|
@@ -136,13 +136,13 @@ QA 用 `TypeSequence` 折叠连续同型事件后逐条断言（`EventSequences_
 
 | 维度 | 通过条件 | 结论 | 证据 / 说明 |
 |---|---|---|---|
-| 启动 | `dotnet run --project src/DshUiClone` 出窗口（1440×900，最小 960×640）；不监听端口、不联网 | **通过**（视觉外观为逻辑与资源级验证） | 进程实跑 13 分钟无 stderr；`lsof` 无监听；无网络 API；1600 行窗口属性 + 视觉树几何由 Headless 断言 |
+| 启动 | `dotnet run --project src/HmiBuilder` 出窗口（1440×900，最小 960×640）；不监听端口、不联网 | **通过**（视觉外观为逻辑与资源级验证） | 进程实跑 13 分钟无 stderr；`lsof` 无监听；无网络 API；1600 行窗口属性 + 视觉树几何由 Headless 断言 |
 | 布局 | 侧栏 280±1、聊天列 `clamp(680, 64%, 880)`、输入卡圆角 28、标题栏 40；<1024 收 56；<768 抽屉 + 遮罩 | **通过** | `ShellSmokeTests`（三档 + 抽屉）、`ComposerWidth_MatchesClampFormula_At1440`（742.4 / 774.4）、`MainWindow_Geometry_AndCoreComponentRadii`（侧栏 280 / 圆角 28 / 标题栏 40+0.5） |
 | 配色 | 浅/深 §4.2 关键表面取色一致；切换即时全量换肤 | **通过** | 41 Token 逐项对照 + `ThemeSwitch_LiveReskinsRealizedWindow`（实时换肤）；视觉树审批卡边框色可达 |
 | 排版 | 正文 14/24、次级 13、标题阶梯 21/19/18/14、品牌 18/24 wt600、等宽代码栈；字号 10–22 联动 | **通过** | `Base.axaml`（md-h1..h4、md-p）、`ThemeService` 公式 14/22/10/越界用例、`Metrics.axaml` 字体栈 |
 | 组件几何 | §4.4 抽检 ≥15 项 | **通过（≥18 项）** | 见 §5.1 抽检表 |
 | 视觉状态 | §4.5 全部状态可触发并截图留存 | **部分通过 / 截图项无法验证** | Hero / 空闲 / 发送中 / 流式 + 运行态 / 思考折叠 / 工具行 / 审批未决→已决 / 拒绝分支 / 错误行 / 停止生成（已中断）/ 抽屉 全部由 Headless 逻辑 + 视觉树断言覆盖；**真实显示器截图比对无法在本环境完成**（`UseHeadlessDrawing=true` 时 `CaptureRenderedFrame()` 返回 null，ARCH R10） |
-| 交互 | 新建/切换/**重命名**/删除会话、发送、流式、停止、审批两分支、模型切换、主题/字号切换、设置页进出、快捷键 | **部分通过** | 除「重命名会话」外全部通过（含快捷键 4 条注册 + Enter 发送隧道处理 + 新建会话命令）；**重命名无 UI 入口** —— 契约 `RenameSessionAsync` 已实现且被测试覆盖，但 `src/DshUiClone` 无任何调用点（见 §6 遗留项 R-1） |
+| 交互 | 新建/切换/**重命名**/删除会话、发送、流式、停止、审批两分支、模型切换、主题/字号切换、设置页进出、快捷键 | **部分通过** | 除「重命名会话」外全部通过（含快捷键 4 条注册 + Enter 发送隧道处理 + 新建会话命令）；**重命名无 UI 入口** —— 契约 `RenameSessionAsync` 已实现且被测试覆盖，但 `src/HmiBuilder` 无任何调用点（见 §6 遗留项 R-1） |
 | 契约 | 12 方法 + 11 事件按 §5.2–5.3 命名与语义；失败经 `HarnessException(Code)`；UI/View 不出现具体实现 | **通过（缺陷修复后）** | 反射契约形状 + 行为矩阵 + 静态守卫；第 1 轮发现的 3 个缺陷已按 §6 修复并回归 |
 | 测试 | `dotnet test` 全绿；Headless 覆盖主窗口构建、主题切换、Hero→会话 | **通过** | 129 例（§6.2） |
 | 跨平台 | `dotnet build -c Release` 零错误；macOS 运行通过；Win/Linux 保证可构建 | **部分验证** | macOS：构建 0/0 + 运行 + 全套测试；**Windows/Linux 未在本机验证**（仅代码/依赖层面确认无平台专有 API 与包） |
@@ -184,15 +184,15 @@ QA 用 `TypeSequence` 折叠连续同型事件后逐条断言（`EventSequences_
 
 | ID | 级别 | 现象 / 期望 / 实际 | 位置 | 复现用例 | 状态 |
 |----|------|-------------------|------|----------|------|
-| BUG-1 | 中 | **流结束与「会话空闲」非原子**：`RunAsync` 的 `finally` 先 `_writer.TryComplete()` 再 `_onFinished()`。消费者看到流结束（`turn.end` 后 channel 完成）时 `Status` 仍为 `Running`、`CurrentTurn` 未清、`UpdatedAt` 未刷新 → 紧接着 `SendMessageAsync` 偶发 `HarnessException(TurnRunning)`、`ListSessionsAsync` 排序滞后。期望：流结束时 `Status=Idle` 且 `UpdatedAt` 已刷新 | `src/DshUiClone.Core/Mock/TurnRunner.cs:148-151`（+ `ScriptedHarnessBackend.cs:362`） | `ContractEdgeCaseTests` 中 5 个以 `ChunkDelayMs=0` 连续回合的用例（8 次跑 5 次在 `CreateWarmedSessionAsync` 抛「该会话已有进行中的轮次」） | 待修 → 见 §6.2 |
-| BUG-2 | 中 | **思考行图标永久旋转**：`reasoning.start` 置 `ReasoningViewModel.IsRunning=true`，契约无 `reasoning.end`，`FinishTurn` 未复位 → 剧本 1 结束后「思考」行仍显示 `SpinIcon` 旋转（`ChatView.axaml` 绑 `IsRunning` / `!IsRunning`），直到切换会话重载快照。期望：思考结束（正文开始流式或 `turn.end`）即 `IsRunning=false` | `src/DshUiClone/ViewModels/ChatViewModel.cs:309-329`、`440-456` | `UiFlowExtraTests.AllFourScripts_RenderInOrder_InWindow_AndDenyClosesApprovalCard:87`（第 1 轮唯一失败用例） | 待修 → 见 §6.2 |
-| BUG-3 | 低 | **审批等待中停止生成 → 审批卡状态机死胡同**：停止后卡片仍 `CanDecide=true` / `IsResolved=false`、提示条仍「需要你的确认」、工具行仍 `Running`；随后点「允许」因 `ChatViewModel.ResolveApprovalAsync` 在 `_activeTurnId==null` 时早退，而 `ApprovalCardViewModel.SubmitAsync` 已置 `IsPending=true` 且只在异常时复位 → 按钮永久禁用且无任何反馈。期望：`turn.end(Stopped/Error)` 时未决审批卡进入已处理态（禁按钮 + 中性/错误提示 + 说明文案）；早退路径复位 `IsPending` | `src/DshUiClone/ViewModels/ChatViewModel.cs:416-431`、`src/DshUiClone/ViewModels/ApprovalCardViewModel.cs:156-172` | QA 临时探针（已删除）：4 回合 → 审批卡出现 → `StopAsync` → `CanDecide=True, IsResolved=False, IsPending=False, ToolStatus=Running`；再 `AllowCommand.Execute` → `IsPending=True` 永久 | 待修 → 见 §6.2 |
+| BUG-1 | 中 | **流结束与「会话空闲」非原子**：`RunAsync` 的 `finally` 先 `_writer.TryComplete()` 再 `_onFinished()`。消费者看到流结束（`turn.end` 后 channel 完成）时 `Status` 仍为 `Running`、`CurrentTurn` 未清、`UpdatedAt` 未刷新 → 紧接着 `SendMessageAsync` 偶发 `HarnessException(TurnRunning)`、`ListSessionsAsync` 排序滞后。期望：流结束时 `Status=Idle` 且 `UpdatedAt` 已刷新 | `src/HmiBuilder.Core/Mock/TurnRunner.cs:148-151`（+ `ScriptedHarnessBackend.cs:362`） | `ContractEdgeCaseTests` 中 5 个以 `ChunkDelayMs=0` 连续回合的用例（8 次跑 5 次在 `CreateWarmedSessionAsync` 抛「该会话已有进行中的轮次」） | 待修 → 见 §6.2 |
+| BUG-2 | 中 | **思考行图标永久旋转**：`reasoning.start` 置 `ReasoningViewModel.IsRunning=true`，契约无 `reasoning.end`，`FinishTurn` 未复位 → 剧本 1 结束后「思考」行仍显示 `SpinIcon` 旋转（`ChatView.axaml` 绑 `IsRunning` / `!IsRunning`），直到切换会话重载快照。期望：思考结束（正文开始流式或 `turn.end`）即 `IsRunning=false` | `src/HmiBuilder/ViewModels/ChatViewModel.cs:309-329`、`440-456` | `UiFlowExtraTests.AllFourScripts_RenderInOrder_InWindow_AndDenyClosesApprovalCard:87`（第 1 轮唯一失败用例） | 待修 → 见 §6.2 |
+| BUG-3 | 低 | **审批等待中停止生成 → 审批卡状态机死胡同**：停止后卡片仍 `CanDecide=true` / `IsResolved=false`、提示条仍「需要你的确认」、工具行仍 `Running`；随后点「允许」因 `ChatViewModel.ResolveApprovalAsync` 在 `_activeTurnId==null` 时早退，而 `ApprovalCardViewModel.SubmitAsync` 已置 `IsPending=true` 且只在异常时复位 → 按钮永久禁用且无任何反馈。期望：`turn.end(Stopped/Error)` 时未决审批卡进入已处理态（禁按钮 + 中性/错误提示 + 说明文案）；早退路径复位 `IsPending` | `src/HmiBuilder/ViewModels/ChatViewModel.cs:416-431`、`src/HmiBuilder/ViewModels/ApprovalCardViewModel.cs:156-172` | QA 临时探针（已删除）：4 回合 → 审批卡出现 → `StopAsync` → `CanDecide=True, IsResolved=False, IsPending=False, ToolStatus=Running`；再 `AllowCommand.Execute` → `IsPending=True` 永久 | 待修 → 见 §6.2 |
 
 非阻塞项（不属源码缺陷，供主理人/产品裁定）：
 
-- **R-1（验收缺口）**：PRD §6「交互」列为「重命名会话」，契约 `IHarnessBackend.RenameSessionAsync` 已实现且有单测（`BackendContractTests`/`ContractEdgeCaseTests` 均覆盖空/超长/正常），但 `src/DshUiClone` **无任何调用点**（`grep -rn RenameSessionAsync src` 仅命中 Core），界面无重命名入口。需产品/架构确定入口（双击 / F2 / 行内菜单）或修订 PRD §6。
-- **R-2（文案）**：`src/DshUiClone/Views/ComposerView.axaml:36` 「+」按钮 tooltip 复用 `Copy.NewSession`（「新建会话」），与 PRD §4.4 / §7.8（附件占位）语义不符。
-- **R-3（极低）**：`src/DshUiClone/ViewModels/ApprovalCardViewModel.cs:88-108` 的「已超时」文案依赖本地 120s 倒计时，而服务端 `WaitAsync(120s)` 注册早于 UI 卡片创建 → 超时分支 `approval.resolved` 先到，`_timedOut` 尚为 false，实际显示「已拒绝」；「已超时」几乎不可达。
+- **R-1（验收缺口）**：PRD §6「交互」列为「重命名会话」，契约 `IHarnessBackend.RenameSessionAsync` 已实现且有单测（`BackendContractTests`/`ContractEdgeCaseTests` 均覆盖空/超长/正常），但 `src/HmiBuilder` **无任何调用点**（`grep -rn RenameSessionAsync src` 仅命中 Core），界面无重命名入口。需产品/架构确定入口（双击 / F2 / 行内菜单）或修订 PRD §6。
+- **R-2（文案）**：`src/HmiBuilder/Views/ComposerView.axaml:36` 「+」按钮 tooltip 复用 `Copy.NewSession`（「新建会话」），与 PRD §4.4 / §7.8（附件占位）语义不符。
+- **R-3（极低）**：`src/HmiBuilder/ViewModels/ApprovalCardViewModel.cs:88-108` 的「已超时」文案依赖本地 120s 倒计时，而服务端 `WaitAsync(120s)` 注册早于 UI 卡片创建 → 超时分支 `approval.resolved` 先到，`_timedOut` 尚为 false，实际显示「已拒绝」；「已超时」几乎不可达。
 
 ### 6.2 第 2 轮回归（工程师修复后）
 

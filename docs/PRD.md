@@ -3,7 +3,7 @@
 - Language: 中文
 - Programming Language: **C# / .NET 10**
 - UI 技术栈：**Avalonia 12**（本地缓存版本 12.0.4 / 12.1.1）、**CommunityToolkit.Mvvm 8.4.2**（MVVM 源生成器）；测试基线 **xunit 2.9.x + Avalonia.Headless.XUnit 12.0.4**
-- Project Name: `DshUiClone`（解决方案 `DshUiClone.sln`；工程：`src/DshUiClone`（Avalonia 应用）、`src/DshUiClone.Core`（契约 + DTO + 事件 + 进程内 mock 服务，零 UI 依赖）、`tests/DshUiClone.Tests`）
+- Project Name: `HmiBuilder`（解决方案 `HmiBuilder.sln`；工程：`src/HmiBuilder`（Avalonia 应用）、`src/HmiBuilder.Core`（契约 + DTO + 事件 + 进程内 mock 服务，零 UI 依赖）、`tests/HmiBuilder.Tests`）
 - 交付形态：**跨平台本地桌面客户端**（Windows / macOS / Linux），原生 Avalonia 控件渲染；**非 Web 形态**：不嵌入 WebView，不依赖任何网页运行时，不监听本地端口，不发起任何网络请求
 - 版本基线：目标应用 DeepSeek Harness 0.3.0-rc.4（Electron/Web 同源 UI）
 - 事实来源：官方 MIT 源码 `/tmp/_dsh_src`（布局 `ui-layout`、token `ui-theme`、聊天 `ui-chat`/`ui-conversation`、侧边栏 `ui-sidebar`/`ui-workspace`、面板 `ui-approval`/`ui-plan`/`ui-tool` 等）。本文 §4 所有色值/尺寸/文案均从源码 CSS 变量、样式表与 locale 字典提取（**源码事实，技术栈更换不改动**），§5 起为 Avalonia 落地与契约。
@@ -273,29 +273,29 @@
 
 ## 5. 前后端连接点契约（Avalonia 进程内服务 · `IHarnessBackend`）
 
-定位：**单进程、无端口、无网络、无序列化边界**。UI（`DshUiClone`）只引用 `DshUiClone.Core` 的接口、DTO 与事件记录；`DshUiClone.Core` 内提供 `ScriptedHarnessBackend`（确定性脚本 mock：内存存储 + `Channel` 事件 + `Task.Delay` 节奏，零 IO）。未来接入真实后端只需替换 `IHarnessBackend` 实现，View / ViewModel 零改动。
+定位：**单进程、无端口、无网络、无序列化边界**。UI（`HmiBuilder`）只引用 `HmiBuilder.Core` 的接口、DTO 与事件记录；`HmiBuilder.Core` 内提供 `ScriptedHarnessBackend`（确定性脚本 mock：内存存储 + `Channel` 事件 + `Task.Delay` 节奏，零 IO）。未来接入真实后端只需替换 `IHarnessBackend` 实现，View / ViewModel 零改动。
 
 ### 5.0 工程与依赖方向
 
 ```
-DshUiClone (Avalonia 12, MVVM)
+HmiBuilder (Avalonia 12, MVVM)
    │  仅引用 Core 的接口 / DTO / 事件记录；不出现 ScriptedHarnessBackend 具体类型
    ▼
-DshUiClone.Core (net10.0 类库，零 UI 依赖)
+HmiBuilder.Core (net10.0 类库，零 UI 依赖)
    ├─ Abstractions/IHarnessBackend.cs
    ├─ Models/*.cs          (DTO records + 枚举)
    ├─ Events/BackendEvent.cs (11 类事件 record)
    ├─ Errors/HarnessException.cs + HarnessErrorCode
    └─ Mock/ScriptedHarnessBackend.cs (唯一实现：内存 + 脚本流式)
-DshUiClone.Tests (xunit 2.9.x + Avalonia.Headless.XUnit 12.0.4)
+HmiBuilder.Tests (xunit 2.9.x + Avalonia.Headless.XUnit 12.0.4)
    ├─ Core 契约 / 4 剧本 / 错误分支 / 120s 超时单测（TimeProvider 注入）
    └─ Headless 冒烟（窗口构建、ThemeVariant 切换、Hero↔会话切换）
 ```
 
-### 5.1 DTO 与枚举（`DshUiClone.Core.Models`）
+### 5.1 DTO 与枚举（`HmiBuilder.Core.Models`）
 
 ```csharp
-namespace DshUiClone.Core.Models;
+namespace HmiBuilder.Core.Models;
 
 public enum SessionStatus { Idle, Running }
 public enum NodeRole { User, Assistant }
@@ -336,7 +336,7 @@ public sealed record SessionDetailDto(SessionDto Session, IReadOnlyList<ChatNode
 public sealed record TurnHandleDto(string TurnId, ChatNodeDto UserNode);
 ```
 
-### 5.2 服务接口（`DshUiClone.Core.Abstractions`）
+### 5.2 服务接口（`HmiBuilder.Core.Abstractions`）
 
 ```csharp
 public interface IHarnessBackend
@@ -373,7 +373,7 @@ public interface IHarnessBackend
 - **空态判定**：`ListSessionsAsync` 为空 → Hero；有会话但 `Nodes` 为空 → 同款 Hero。
 - **并发**：`ScriptedHarnessBackend` 以 `lock`/`ConcurrentDictionary` 保护会话状态；单会话内脚本顺序执行，多会话可并行。
 
-### 5.3 事件模型（`DshUiClone.Core.Events`，11 类，语义与源事件一一对应）
+### 5.3 事件模型（`HmiBuilder.Core.Events`，11 类，语义与源事件一一对应）
 
 ```csharp
 public abstract record BackendEvent(string Type);
@@ -467,7 +467,7 @@ public sealed class HarnessException : Exception
 - **View 只绑 VM**：`.axaml` 里不出现 `IHarnessBackend`/`ScriptedHarnessBackend` 引用，不写业务分支；`code-behind` 仅保留纯视图职责（滚动跟随、焦点、尺寸测量）。
 - **VM 规范**：`ObservableObject` + `[ObservableProperty]` / `[RelayCommand]`（CommunityToolkit.Mvvm 8.4.2）；消息集合用 `ObservableCollection<ChatNodeViewModel>`；异步命令用 `AsyncRelayCommand` 并传 `CancellationToken`；UI 线程回封统一 `Dispatcher.UIThread.InvokeAsync`。
 - **事件消费**：`ChatViewModel` 以长生命周期任务 `await foreach (var e in backend.SubscribeEventsAsync(sessionId, ct))` 消费，`switch` 表达式分发；切会话时先取消旧订阅再建新订阅；`turn.end` 后调用刷新命令。
-- **主题与字号**：`ThemeService` 把 `SettingsDto.Theme` 映射为 `Application.Current.RequestedThemeVariant`（Light/Dark/System），`ContentFontSize` 写到 `App` 级 `DynamicResource` 供正文/次级/输入框统一读取；`UpdateSettingsAsync` 成功后同时落本地 `settings.json`（路径：Windows `%APPDATA%\DshUiClone\`，macOS `~/Library/Application Support/DshUiClone/`，Linux `~/.config/DshUiClone/`），启动时先读本地值再拉 `GetBootstrapAsync`，避免启动闪白；写盘失败不阻塞 UI（仅日志）。
+- **主题与字号**：`ThemeService` 把 `SettingsDto.Theme` 映射为 `Application.Current.RequestedThemeVariant`（Light/Dark/System），`ContentFontSize` 写到 `App` 级 `DynamicResource` 供正文/次级/输入框统一读取；`UpdateSettingsAsync` 成功后同时落本地 `settings.json`（路径：Windows `%APPDATA%\HmiBuilder\`，macOS `~/Library/Application Support/HmiBuilder/`，Linux `~/.config/HmiBuilder/`），启动时先读本地值再拉 `GetBootstrapAsync`，避免启动闪白；写盘失败不阻塞 UI（仅日志）。
 - **视觉 token 落地**：见 §5.7 映射表——一律 `{DynamicResource dsw-…}`，**控件内禁止裸色值**。
 - **空态**：`ShellViewModel` 以 `Sessions.Count == 0` 或「当前会话 `Nodes.Count == 0`」判定 Hero。
 
@@ -497,7 +497,7 @@ public sealed class HarnessException : Exception
 
 | 维度 | 通过条件 |
 |------|----------|
-| 启动 | `dotnet run --project src/DshUiClone` 直接出原生窗口（默认 1440×900，最小 960×640）；进程不监听任何端口、不发起任何网络请求 |
+| 启动 | `dotnet run --project src/HmiBuilder` 直接出原生窗口（默认 1440×900，最小 960×640）；进程不监听任何端口、不发起任何网络请求 |
 | 布局 | 1440×900 窗口下侧栏 280±1px、聊天列宽 = `clamp(680, 64%, 880)`、输入卡圆角 28、标题栏 40px；窗口拉窄 <1024 侧栏收 56px 轨；<768 侧栏出抽屉 + 遮罩 |
 | 配色 | 浅/深两套下 §4.2 全部关键表面取色一致（bg-base、sidebar-fill、bubble、input-major、审批条、发送按钮、链接、三级文字、四级边框）；`ThemeVariant` 切换即时全量换肤，无残留浅色块 |
 | 排版 | 正文 14/24、次级 13、标题阶梯 21/19/18/14、品牌 18/24 wt600、代码等宽栈与 §4.3 一致；设置改字号 10–22 后正文/次级联动 |

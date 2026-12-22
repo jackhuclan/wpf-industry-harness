@@ -1,10 +1,10 @@
 # DeepSeek Harness UI 复刻版（Avalonia 本地桌面客户端）
 
-`DshUiClone` 是一个 **.NET 10 / Avalonia 12 / C# / MVVM** 的跨平台本地桌面客户端，复刻 DeepSeek Harness 0.3.0-rc.4 的界面外观与关键视觉状态。单进程、单窗口、无 WebView、无本地端口；默认通过 **Microsoft Agent Framework**（`Microsoft.Agents.AI.OpenAI`）真实调用 DeepSeek API 进行多轮流式对话；会话数据仅存内存，外观设置落本地 `settings.json`。
+`HmiBuilder` 是一个 **.NET 10 / Avalonia 12 / C# / MVVM** 的跨平台本地桌面客户端，复刻 DeepSeek Harness 0.3.0-rc.4 的界面外观与关键视觉状态。单进程、单窗口、无 WebView、无本地端口；默认通过 **Microsoft Agent Framework**（`Microsoft.Agents.AI.OpenAI`）真实调用 DeepSeek API 进行多轮流式对话；会话数据仅存内存，外观设置落本地 `settings.json`。
 
 ## 文档索引
 
-全部设计与过程文档位于 `docs/`，并已作为解决方案文件夹纳入 `DshUiClone.sln`（在 IDE 解决方案资源管理器中可直接访问）：
+全部设计与过程文档位于 `docs/`，并已作为解决方案文件夹纳入 `HmiBuilder.sln`（在 IDE 解决方案资源管理器中可直接访问）：
 
 | 文档 | 说明 |
 | --- | --- |
@@ -22,33 +22,33 @@
 ## 工程结构
 
 ```
-DshUiClone.sln
+HmiBuilder.sln
 ├─ Directory.Build.props / Directory.Packages.props / nuget.config / .editorconfig
-├─ src/DshUiClone.Core      # 契约层：IHarnessBackend / DTO / 11 类事件 / HarnessException；DeepSeekHarnessBackend（MAF 真实调用） + ScriptedHarnessBackend（测试桩），零 UI 依赖
-├─ src/DshUiClone           # Avalonia 应用：Views / ViewModels / Services / Styles / Controls / Markdown
-├─ tests/DshUiClone.Tests   # xunit.v3 3.2.2：Core 单测 + Avalonia.Headless 冒烟
+├─ src/HmiBuilder.Core      # 契约层：IHarnessBackend / DTO / 11 类事件 / HarnessException；DeepSeekHarnessBackend（MAF 真实调用） + ScriptedHarnessBackend（测试桩），零 UI 依赖
+├─ src/HmiBuilder           # Avalonia 应用：Views / ViewModels / Services / Styles / Controls / Markdown
+├─ tests/HmiBuilder.Tests   # xunit.v3 3.2.2：Core 单测 + Avalonia.Headless 冒烟
 └─ docs/                    # PRD / ARCHITECTURE / IMPLEMENTATION / QA-REPORT / 参考规范 / 类图+时序图 / archive/（旧版归档）
 ```
 
-依赖方向：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core` 不引用任何 UI 包，仅引入 Microsoft Agent Framework 相关 NuGet 包（`Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`）。
+依赖方向：`HmiBuilder → HmiBuilder.Core`；`HmiBuilder.Tests → 两者`；`HmiBuilder.Core` 不引用任何 UI 包，仅引入 Microsoft Agent Framework 相关 NuGet 包（`Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`）。
 
 ## 快速开始
 
 ```bash
-dotnet restore DshUiClone.sln
-dotnet build DshUiClone.sln -c Release       # 期望：0 警告 0 错误
-dotnet run --project src/DshUiClone          # 打开原生窗口（1440×900，最小 960×640）
-dotnet test DshUiClone.sln                   # 全部用例全绿（含 DeepSeek 后端本地 HTTP 桩测试）
+dotnet restore HmiBuilder.sln
+dotnet build HmiBuilder.sln -c Release       # 期望：0 警告 0 错误
+dotnet run --project src/HmiBuilder          # 打开原生窗口（1440×900，最小 960×640）
+dotnet test HmiBuilder.sln                   # 全部用例全绿（含 DeepSeek 后端本地 HTTP 桩测试）
 # 若某些环境 VSTest 适配器异常，可回退（xunit.v3 自带 console runner）：
-dotnet run --project tests/DshUiClone.Tests -c Release
+dotnet run --project tests/HmiBuilder.Tests -c Release
 ```
 
 发布（按目标平台）：
 
 ```bash
-dotnet publish src/DshUiClone -c Release -r osx-arm64 --self-contained false
-dotnet publish src/DshUiClone -c Release -r win-x64   --self-contained false
-dotnet publish src/DshUiClone -c Release -r linux-x64 --self-contained false
+dotnet publish src/HmiBuilder -c Release -r osx-arm64 --self-contained false
+dotnet publish src/HmiBuilder -c Release -r win-x64   --self-contained false
+dotnet publish src/HmiBuilder -c Release -r linux-x64 --self-contained false
 ```
 
 ## 数据说明
@@ -56,9 +56,9 @@ dotnet publish src/DshUiClone -c Release -r linux-x64 --self-contained false
 - 默认后端为 `DeepSeekHarnessBackend`（真实 DeepSeek API：多轮上下文、流式回复、错误处理）；`ScriptedHarnessBackend` 仅保留给单测/离线视觉验收（`Bootstrapper.Build(options: ...)` 时启用）。
 - 会话、消息、当前轮次均在**进程内存**中：重启应用后会话清空，回到空态 Hero。
 - **外观设置**（主题 / 正文字号 / 模型）写入本地 `settings.json`，重启后恢复：
-  - macOS：`~/Library/Application Support/DshUiClone/settings.json`
-  - Windows：`%APPDATA%\DshUiClone\settings.json`
-  - Linux：`~/.config/DshUiClone/settings.json`
+  - macOS：`~/Library/Application Support/HmiBuilder/settings.json`
+  - Windows：`%APPDATA%\HmiBuilder\settings.json`
+  - Linux：`~/.config/HmiBuilder/settings.json`
 - 脚本化后端（仅测试/离线）：4 种剧本按会话内轮次 `n % 4` 轮转（文本回复 / 思考+回复 / 工具调用 / 需审批），另支持 `/error` 前缀或 `mock-error` 模型触发错误行。
 
 ## 真实 DeepSeek 对话（默认后端）
@@ -69,9 +69,9 @@ dotnet publish src/DshUiClone -c Release -r linux-x64 --self-contained false
 
 1. 环境变量 `DEEPSEEK_API_KEY`（优先级最高）
 2. 平台用户目录下的 `secrets.json`（JSON 字段 `deepseekApiKey`，建议权限 600；已加入 `.gitignore`）：
-   - macOS：`~/Library/Application Support/DshUiClone/secrets.json`
-   - Windows：`%APPDATA%\DshUiClone\secrets.json`
-   - Linux：`~/.config/DshUiClone/secrets.json`
+   - macOS：`~/Library/Application Support/HmiBuilder/secrets.json`
+   - Windows：`%APPDATA%\HmiBuilder\secrets.json`
+   - Linux：`~/.config/HmiBuilder/secrets.json`
 
 ```json
 { "deepseekApiKey": "sk-..." }
@@ -91,7 +91,7 @@ dotnet publish src/DshUiClone -c Release -r linux-x64 --self-contained false
 
 
 
-1. `dotnet run --project src/DshUiClone`：首屏出现 1440×900 浅色窗口，左侧 280px 侧栏（品牌字标 + 新建会话 + 工作区 + 无会话 + 设置），主区为 Hero（鲸鱼 +「探索未至之境」+ 预览版徽标 + 工作区行 + 圆角 28 输入卡）。
+1. `dotnet run --project src/HmiBuilder`：首屏出现 1440×900 浅色窗口，左侧 280px 侧栏（品牌字标 + 新建会话 + 工作区 + 无会话 + 设置），主区为 Hero（鲸鱼 +「探索未至之境」+ 预览版徽标 + 工作区行 + 圆角 28 输入卡）。
 2. 输入文本后 `Enter` 发送（`Shift+Enter` 换行）：右侧出现用户气泡，助手正文逐字流出，尾部显示 0.5px 分隔线 +「深度求索中，用时 0:xx ···」shimmer 运行态；发送键切为「停止」。
 3. 第 2 次发送：出现「思考」折叠行（点击展开/收起）；第 3 次发送：出现工具行 `读取文件`（运行中旋转 → 完成变绿，可展开查看输出）。
 4. 第 4 次发送：出现审批卡片（橙色 1px 边 + 橙色提示条 + 命令预览 + 「拒绝 (Ns)」与「允许」）；点「允许」→ 卡片禁用、提示条转中性、显示「已允许」，正文继续并结束；再次执行第 4 轮点「拒绝」→ 工具行变红、正文「已跳过该命令」。

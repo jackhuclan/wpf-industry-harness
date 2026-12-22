@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace DshUiClone.Host;
+namespace HmiBuilder.Host;
 
 /// <summary>
 /// 宿主主窗口：阶段 4 工业主题（浅色专业风，深色可切换）。

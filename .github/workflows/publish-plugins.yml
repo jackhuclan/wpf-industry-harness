@@ -49,7 +49,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore DshUiClone.slnx
+        run: dotnet restore HmiBuilder.slnx
 
       - name: Publish only changed-version plugins
         shell: bash

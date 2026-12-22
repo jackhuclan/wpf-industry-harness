@@ -10,7 +10,7 @@
 
 | 阶段 | 名称 | 状态 | 核心交付 |
 |------|------|------|----------|
-| 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/DshUiClone.Core/Hmi/` |
+| 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/HmiBuilder.Core/Hmi/` |
 | 1 | 一个打样插件 + 手写装配闭环 | ✅ 已完成 | Modbus 驱动插件 + 宿主骨架 + 装配闭环测试 |
 | 2 | Agent 装配引擎（确定性核心） | ✅ 已完成 | 装配描述模型 + 校验器 + 代码生成器 + 编译流水线 + 插件解析器 |
 | 3 | 对话编排层（LLM，最后加） | ✅ 已完成 | 意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包 |
@@ -27,12 +27,12 @@
 
 | 文件 | 说明 |
 |------|------|
-| `src/DshUiClone.Core/Hmi/Contracts/HmiContracts.cs` | 核心数据契约：`IHmiData` + 7 个强类型接口 + 7 个枚举 + `HmiContractHelper` |
-| `src/DshUiClone.Core/Hmi/Bus/TopicNames.cs` | topic 命名规范 + `TopicMatcher` 通配符匹配 |
-| `src/DshUiClone.Core/Hmi/Bus/IEventBus.cs` | 事件总线接口（含 `FindDanglingSubscriptions` 连接校验） |
-| `src/DshUiClone.Core/Hmi/Bus/InMemoryEventBus.cs` | 进程内线程安全实现 |
-| `src/DshUiClone.Core/Hmi/Plugins/PluginContracts.cs` | 插件五件套：`IPluginBootstrapper` / `IPluginManifest` / `ITopicContract` / `PluginManifest` / `TopicContract` |
-| `tests/DshUiClone.Tests/Core/HmiBusTests.cs` | 12 个单测（topic 路由 / 发布订阅 / 取消订阅 / 悬空检测 / manifest 往返 / 归一化） |
+| `src/HmiBuilder.Core/Hmi/Contracts/HmiContracts.cs` | 核心数据契约：`IHmiData` + 7 个强类型接口 + 7 个枚举 + `HmiContractHelper` |
+| `src/HmiBuilder.Core/Hmi/Bus/TopicNames.cs` | topic 命名规范 + `TopicMatcher` 通配符匹配 |
+| `src/HmiBuilder.Core/Hmi/Bus/IEventBus.cs` | 事件总线接口（含 `FindDanglingSubscriptions` 连接校验） |
+| `src/HmiBuilder.Core/Hmi/Bus/InMemoryEventBus.cs` | 进程内线程安全实现 |
+| `src/HmiBuilder.Core/Hmi/Plugins/PluginContracts.cs` | 插件五件套：`IPluginBootstrapper` / `IPluginManifest` / `ITopicContract` / `PluginManifest` / `TopicContract` |
+| `tests/HmiBuilder.Tests/Core/HmiBusTests.cs` | 12 个单测（topic 路由 / 发布订阅 / 取消订阅 / 悬空检测 / manifest 往返 / 归一化） |
 
 ### 验收
 
@@ -47,9 +47,9 @@
 
 ### 任务（已完成）
 
-1. **建宿主骨架工程**：`src/DshUiClone.Host`——Avalonia 空壳 + `PluginLoader`（plugins 目录扫描 + `IPluginBootstrapper` 反射 + `Configure` 注册）+ `HostBootstrapper`（内置 `InMemoryEventBus` 单例）。
+1. **建宿主骨架工程**：`src/HmiBuilder.Host`——Avalonia 空壳 + `PluginLoader`（plugins 目录扫描 + `IPluginBootstrapper` 反射 + `Configure` 注册）+ `HostBootstrapper`（内置 `InMemoryEventBus` 单例）。
 2. **写第一个插件**：`src/plugins/Hmi.Plugin.ModbusTcp`——完整五件套（manifest.json 内嵌资源 / README / 默认配置 / 契约声明 / `ModbusTcpBootstrapper` 代码），阶段 1 用模拟数据源。
-3. **手写装配闭环测试**：`tests/DshUiClone.Tests/Core/HostAssemblyTests.cs`——3 个用例（加载 manifest / 事件总线单例 / 发布订阅）。
+3. **手写装配闭环测试**：`tests/HmiBuilder.Tests/Core/HostAssemblyTests.cs`——3 个用例（加载 manifest / 事件总线单例 / 发布订阅）。
 
 ### 验收（已完成）
 
@@ -66,7 +66,7 @@
 
 ### 任务（已完成）
 
-1. **装配描述模型**：`src/DshUiClone.Core/Hmi/Assembly/AssemblySpec.cs`——`AssemblySpec`（应用名 + 插件列表）、`PluginSpec`（插件 id + 参数）、`AssemblyValidator`（校验 AppName/去重/manifest 存在/依赖/topic 契约连接）。
+1. **装配描述模型**：`src/HmiBuilder.Core/Hmi/Assembly/AssemblySpec.cs`——`AssemblySpec`（应用名 + 插件列表）、`PluginSpec`（插件 id + 参数）、`AssemblyValidator`（校验 AppName/去重/manifest 存在/依赖/topic 契约连接）。
 2. **声明式装配代码生成器**：`AssemblyCodeGenerator.cs`——输入 `AssemblySpec`，输出零逻辑 C# 装配清单，偏离模板抛 `AssemblyGenerationException`。
 3. **编译流水线**：`CompilationPipeline.cs`——`dotnet build` + 解析 MSBuild 诊断（文件/行/错误码），失败自动定位。
 4. **插件解析器**：`IPluginResolver.cs`——`IPluginResolver` 抽象 + `LocalFilePluginResolver`（本地文件解析，NuGet 多源拉包留阶段 3）。
@@ -82,11 +82,11 @@
 
 ## 阶段 3 · 对话编排层（已完成）
 
-**目标**：在现有 `DshUiClone` 聊天前端上，加意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包。
+**目标**：在现有 `HmiBuilder` 聊天前端上，加意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包。
 
 ### 任务（已完成）
 
-1. **NuGet 多源拉包**：`src/DshUiClone.Core/Hmi/Assembly/NuGetPluginResolver.cs`——用 NuGet.Protocol 从多源查询+下载插件包，落地 plugins 目录（补全阶段 2 遗留的 `IPluginResolver` 真实实现）。
+1. **NuGet 多源拉包**：`src/HmiBuilder.Core/Hmi/Assembly/NuGetPluginResolver.cs`——用 NuGet.Protocol 从多源查询+下载插件包，落地 plugins 目录（补全阶段 2 遗留的 `IPluginResolver` 真实实现）。
 2. **意图路由 + 领域 skill 抽象**：`Hmi/Skills/DomainSkill.cs`——`IDomainSkill`（匹配置信度/需求问题清单/构建 AssemblySpec）+ `IntentRouter`；`ScadaSkill.cs`——SCADA 领域 skill（V1 启用，确定性关键词匹配）。
 3. **装配方案确认书**：`Hmi/Skills/AssemblyProposal.cs`——`AssemblyProposal` + `ProposalBuilder`（客户逐条勾选确认后触发装配）。
 
@@ -105,7 +105,7 @@
 
 ### 任务（已完成）
 
-1. **工业 design tokens**：`src/DshUiClone.Host/Styles/Tokens.axaml`——浅色专业风（Light）+ 深色（Dark）双主题，`hmi-*` 命名空间，含表面/边框/文字/状态色（绿橙红蓝灰）/数据可视化系列/状态胶囊底。
+1. **工业 design tokens**：`src/HmiBuilder.Host/Styles/Tokens.axaml`——浅色专业风（Light）+ 深色（Dark）双主题，`hmi-*` 命名空间，含表面/边框/文字/状态色（绿橙红蓝灰）/数据可视化系列/状态胶囊底。
 2. **度量 tokens**：`Styles/Metrics.axaml`——圆角阶梯、等宽数字字体（`hmi-font-mono`）、字号。
 3. **通用样式**：`Styles/Base.axaml`——`hmi-panel`/`hmi-card`/`hmi-pill`/`hmi-value` 等样式类，插件 UI 组件继承本主题。
 4. **宿主界面落地**：`MainWindow.axaml`——监控界面样例（状态栏 + 数值卡片 + 点位面板），全用 `{DynamicResource hmi-*}`。
@@ -132,7 +132,7 @@
 
 1. **补齐 SCADA 核心插件**：`src/plugins/Hmi.Plugin.AlarmEngine`（报警引擎，四级阈值 + 死区 + 确认/抑制，阶段 5 占位实现阈值判断）、`src/plugins/Hmi.Plugin.TrendChart`（趋势图，订阅点位累积历史值）。
 2. **设备台账契约**：`HmiContracts.cs` 新增 `IEquipmentLedger`（运行小时/启停次数/故障次数/保养倒计时），覆盖 PumpScada 台账能力。
-3. **端到端打通测试**：`tests/DshUiClone.Tests/Core/EndToEndPumpScadaTests.cs`——以 PumpScada 需求文本走完整链路。
+3. **端到端打通测试**：`tests/HmiBuilder.Tests/Core/EndToEndPumpScadaTests.cs`——以 PumpScada 需求文本走完整链路。
 
 ### 验收结果
 

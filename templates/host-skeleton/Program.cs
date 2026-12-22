@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Fonts;
 
-namespace DshUiClone.Host;
+namespace HmiBuilder.Host;
 
 /// <summary>宿主应用入口。</summary>
 public static class Program

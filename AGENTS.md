@@ -6,10 +6,10 @@
 
 ## 1. 项目定位与适用范围
 
-本仓库包含两条主线，**共享同一套 `DshUiClone.Core` 契约层与 Avalonia 前端**：
+本仓库包含两条主线，**共享同一套 `HmiBuilder.Core` 契约层与 Avalonia 前端**：
 
 1. **DeepSeek Harness UI 复刻**（已交付）：一个 `.NET 10 / Avalonia 12 / C# / MVVM` 的本地 AI 对话客户端，复刻 DeepSeek Harness 界面。文档见 `docs/PRD.md`、`docs/ARCHITECTURE.md`、`docs/IMPLEMENTATION.md`、`docs/QA-REPORT.md`。
-2. **通用上位机 Agent**（进行中）：在聊天前端之上，演进为「根据需求选插件、自动装配、生成可编译上位机应用」的生成器。文档见 `docs/ARCHITECTURE-HMI-AGENT.md`、`docs/ROADMAP-HMI-AGENT.md`，已落地代码在 `src/DshUiClone.Core/Hmi/`。
+2. **通用上位机 Agent**（进行中）：在聊天前端之上，演进为「根据需求选插件、自动装配、生成可编译上位机应用」的生成器。文档见 `docs/ARCHITECTURE-HMI-AGENT.md`、`docs/ROADMAP-HMI-AGENT.md`，已落地代码在 `src/HmiBuilder.Core/Hmi/`。
 
 **适用范围**：本规范适用于 `src/`、`tests/`、`docs/` 下的全部改动。改造/新增功能时，两条主线的约束都要遵守。
 
@@ -18,7 +18,7 @@
 ## 2. 目录与文件约定
 
 ```
-DshUiClone.slnx                  # 解决方案（.slnx 格式）
+HmiBuilder.slnx                  # 解决方案（.slnx 格式）
 Directory.Build.props            # 共享元数据（TFM/Nullable/LangVersion/Version/作者/许可证）
 Directory.Packages.props         # CPM 集中版本（唯一版本单点）
 nuget.config                     # 仅 nuget.org
@@ -38,15 +38,15 @@ docs/                            # 全部设计与过程文档
   sequence-diagram.mermaid       # 时序图
   archive/                       # 已归档文档（勿照其实现）
 src/
-  DshUiClone.Core/               # 契约层（零 UI 依赖；含运行时契约 + 装配引擎 + skill）
+  HmiBuilder.Core/               # 契约层（零 UI 依赖；含运行时契约 + 装配引擎 + skill）
     Abstractions/ Models/ Events/ Errors/ Mock/ DeepSeek/ Hmi/
-  DshUiClone/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
+  HmiBuilder/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
     skills/                      # 应用技能统一目录（技能定义包，见 §4 第 10 条；每个技能一个子目录 + SKILL.md）
   plugins/                       # 通用能力插件（Hmi.Plugin.*，源码入库，可跨客户复用；见 §4 第 9 条）
 templates/
   host-skeleton/                 # 宿主骨架模板（独立维护，与 agent 工程分离，见 §4 第 8 条）
 tests/
-  DshUiClone.Tests/              # xunit.v3 测试（Core/ Headless/ Static/ Support/）
+  HmiBuilder.Tests/              # xunit.v3 测试（Core/ Headless/ Static/ Support/）
 artifacts/                       # 打包产物（*.nupkg，不入库，见 .gitignore）
 projects/                        # 客户项目目录（插件源码入库；产物不入库，见 .gitignore + §4 第 7/8 条）
   {项目名称}/                     # 每个客户项目一个子目录（{项目名称} 为占位符）
@@ -54,9 +54,9 @@ projects/                        # 客户项目目录（插件源码入库；产
     output/{版本}/               # 该项目完成装配后编译生成的产物（{版本} 为占位符，不入库）
 ```
 
-**依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL + Agent Framework 包）`。插件工程 `Hmi.Plugin.* → DshUiClone.Core`；宿主 `DshUiClone.Host → DshUiClone.Core`。
+**依赖方向（禁止反向）**：`HmiBuilder → HmiBuilder.Core`；`HmiBuilder.Tests → 两者`；`HmiBuilder.Core → 无（仅 BCL + Agent Framework 包）`。插件工程 `Hmi.Plugin.* → HmiBuilder.Core`；宿主 `HmiBuilder.Host → HmiBuilder.Core`。
 
-**Hmi 子命名空间**（通用上位机 Agent 地基，`DshUiClone.Core.Hmi.*`）：
+**Hmi 子命名空间**（通用上位机 Agent 地基，`HmiBuilder.Core.Hmi.*`）：
 - `Hmi.Contracts` — 核心数据契约（强类型 interface + 枚举）
 - `Hmi.Bus` — 事件总线 + topic 约定
 - `Hmi.Plugins` — 插件五件套接口
@@ -69,11 +69,11 @@ projects/                        # 客户项目目录（插件源码入库；产
 
 补充约定：
 
-- **命名空间**：文件作用域命名空间；Core 用 `DshUiClone.Core.*`，App 用 `DshUiClone.*`，测试用 `DshUiClone.Tests.*`。
+- **命名空间**：文件作用域命名空间；Core 用 `HmiBuilder.Core.*`，App 用 `HmiBuilder.*`，测试用 `HmiBuilder.Tests.*`。
 - **record 优先**：DTO 用 `sealed record`；需要可选/默认值用位置参数默认值（如 `SettingsPatch`）。
 - **契约用 interface，实现用 sealed class**：`IHmiData` 等契约接口；`InMemoryEventBus`、`PluginManifest` 等实现 `sealed`。
 - **中文 XML 文档注释**：公开契约/接口/枚举必须有中文 `///` 说明（含边界语义，如「ct 必须被尊重」）。
-- **零裸色值**：`src/DshUiClone` 除 `Styles/Tokens.axaml`（唯一颜色定义处）与 `Styles/Metrics.axaml`（阴影字符串）外，任何 `.axaml`/`.cs` 不得出现 `#RRGGBB` / `rgb()` / `new SolidColorBrush(...)`；一律 `{DynamicResource dsw-…}`。
+- **零裸色值**：`src/HmiBuilder` 除 `Styles/Tokens.axaml`（唯一颜色定义处）与 `Styles/Metrics.axaml`（阴影字符串）外，任何 `.axaml`/`.cs` 不得出现 `#RRGGBB` / `rgb()` / `new SolidColorBrush(...)`；一律 `{DynamicResource dsw-…}`。
 - **CPM**：`PackageReference` 不写 `Version`；新包必须先在 `Directory.Packages.props` 声明。
 - **字符串**：仅用 ASCII 直引号 `"` `'` 作代码语法；自然语言（注释、文案）用中文全角标点。
 
@@ -81,7 +81,7 @@ projects/                        # 客户项目目录（插件源码入库；产
 
 ## 4. 架构硬约束（不可违反）
 
-1. **Core 零 UI 依赖**：`DshUiClone.Core` 不引用 Avalonia、不引用 App 工程。
+1. **Core 零 UI 依赖**：`HmiBuilder.Core` 不引用 Avalonia、不引用 App 工程。
 2. **UI 只依赖契约**：View/VM 只依赖 `IHarnessBackend` + DTO + 事件 record；`ScriptedHarnessBackend` 只在 `Bootstrapper.cs` 组合根出现一次。
 3. **契约真源是 PRD**：`docs/PRD.md` §5 为契约真源；`ARCHITECTURE.md` §3 是落地副本，冲突以 PRD 为准并回报。
 4. **编译绑定**：Avalonia 编译绑定默认开启，每个 `.axaml` 必须声明 `x:DataType`（`Styles/*.axaml` 资源文件豁免）。
@@ -91,23 +91,23 @@ projects/                        # 客户项目目录（插件源码入库；产
    - 插件 = NuGet 包 = 五件套（代码 + manifest + README + 默认配置 + 契约声明）；
    - V1 只做 SCADA 类，视觉放二期（独立 DAG 引擎）。
 6. **插件发布强制验证**：每个插件新增/改动后，必须完成「打包 → 发布到私有源 → 真实拉包」三步骤（见 §6.1），未完成验证的插件不视为可用。
-7. **生成项目目录规则（强制）**：所有「生成/装配出来的上位机项目」一律放在仓库根目录 `projects/{项目名称}/` 下，**绝不写入或注册到 `DshUiClone.slnx`**（宿主解决方案只含框架工程，不含生成产物）。其中：
+7. **生成项目目录规则（强制）**：所有「生成/装配出来的上位机项目」一律放在仓库根目录 `projects/{项目名称}/` 下，**绝不写入或注册到 `HmiBuilder.slnx`**（宿主解决方案只含框架工程，不含生成产物）。其中：
    - `{项目名称}` 为**占位符**，指代该生成项目的实际名称（如 `PumpScada`），每个项目独占一个子目录。
    - 每个项目目录内须含 `output/{版本}/` 子目录，用于存放该项目**完成装配并编译后生成的产物**（可执行文件、依赖、配置等）；`{版本}` 为**占位符**，指代该次产出的版本号（如 `1.0.0`）。
-   - 生成逻辑统一用 `DshUiClone.Core.Hmi.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/**/output/`、`projects/**/bin/`、`projects/**/obj/` 已 gitignore（产物不入库），但客户定制插件源码（`projects/{项目名称}/plugins/`）入库。
-8. **宿主骨架与 agent 分离（强制）**：宿主骨架工程**独立维护**在 `templates/host-skeleton/`（不在 `DshUiClone.slnx` 内），作为客户项目的可复制模板。规则：
-   - 每接一个客户项目，用 `DshUiClone.Core.Hmi.Assembly.ProjectPackager` 从 `templates/host-skeleton/` 复制一份到 `projects/{项目名称}/`，在该目录集成插件并 `dotnet publish` 打包 exe。
-   - 运行时契约（`Contracts/Bus/Plugins`）由 **`DshUiClone.Core` NuGet 包**提供，宿主模板通过 `PackageReference` 引用（复制后 `dotnet restore` 从私有源拉取），**不得内嵌契约文件**（避免类型重复）。
+   - 生成逻辑统一用 `HmiBuilder.Core.Hmi.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/**/output/`、`projects/**/bin/`、`projects/**/obj/` 已 gitignore（产物不入库），但客户定制插件源码（`projects/{项目名称}/plugins/`）入库。
+8. **宿主骨架与 agent 分离（强制）**：宿主骨架工程**独立维护**在 `templates/host-skeleton/`（不在 `HmiBuilder.slnx` 内），作为客户项目的可复制模板。规则：
+   - 每接一个客户项目，用 `HmiBuilder.Core.Hmi.Assembly.ProjectPackager` 从 `templates/host-skeleton/` 复制一份到 `projects/{项目名称}/`，在该目录集成插件并 `dotnet publish` 打包 exe。
+   - 运行时契约（`Contracts/Bus/Plugins`）由 **`HmiBuilder.Core` NuGet 包**提供，宿主模板通过 `PackageReference` 引用（复制后 `dotnet restore` 从私有源拉取），**不得内嵌契约文件**（避免类型重复）。
    - 客户项目之间**互不干扰**（各自独立复制到独立目录）；打包过程**绝不修改** `templates/host-skeleton/` 里的原始骨架；模板目录不得残留 `bin/`、`obj/` 等构建产物。
 9. **插件归属（强制）**：插件分两类，按「是否可跨客户复用」归类，**与插件 ID/命名是否含 `hmi` 前缀无关**（`hmi.*` 仅是统一标识命名空间，不代表 HMI 专属）：
    - **通用能力插件（可跨客户复用）**：统一放在 `src/plugins/{插件}/`（源码入库），作为 agent 项目的通用能力沉淀。协议驱动（Modbus TCP）、报警引擎、趋势图等 SCADA 通用能力均属此类，即便其 ID 为 `hmi.driver.modbus-tcp` / `hmi.logic.alarm-engine` / `hmi.ui.trend-chart`。
    - **客户定制插件（仅该客户专用）**：放在 `projects/{项目名称}/plugins/`（源码入库），不入 `src/`。
-   - 两类插件的 `ProjectReference` 指向 `DshUiClone.Core` 时须用正确的相对路径（`src/plugins/{插件}/` 到 `src/` 为 2 级 `..`；`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
-10. **技能（skill）统一目录（强制）**：后续所有「新增技能」一律放在 `src/DshUiClone/skills/` 下，每个技能一个子目录（技能名 kebab-case），并以 `SKILL.md` 为入口。定位与既有概念严格区分，不得混放：
-   - `src/DshUiClone/skills/` —— 应用内「技能定义包」（描述 + 参数 schema + 脚本/配置，非编译型 UI 源）；
-   - `src/DshUiClone.Core/Hmi/Skills/` —— 上位机 Agent 的「领域 skill」C# 代码（`IDomainSkill` 实现，如 `ScadaSkill`，决策 D8）；
+   - 两类插件的 `ProjectReference` 指向 `HmiBuilder.Core` 时须用正确的相对路径（`src/plugins/{插件}/` 到 `src/` 为 2 级 `..`；`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
+10. **技能（skill）统一目录（强制）**：后续所有「新增技能」一律放在 `src/HmiBuilder/skills/` 下，每个技能一个子目录（技能名 kebab-case），并以 `SKILL.md` 为入口。定位与既有概念严格区分，不得混放：
+   - `src/HmiBuilder/skills/` —— 应用内「技能定义包」（描述 + 参数 schema + 脚本/配置，非编译型 UI 源）；
+   - `src/HmiBuilder.Core/Hmi/Skills/` —— 上位机 Agent 的「领域 skill」C# 代码（`IDomainSkill` 实现，如 `ScadaSkill`，决策 D8）；
    - `src/plugins/` —— 通用能力「插件」工程（`Hmi.Plugin.*` 五件套）。
-   - 技能目录不得包含 UI 编译源（`.axaml`/`.cs`）；需 C# 领域能力时应复用 `DshUiClone.Core` 既有契约。详细约定见 `src/DshUiClone/skills/README.md`。
+   - 技能目录不得包含 UI 编译源（`.axaml`/`.cs`）；需 C# 领域能力时应复用 `HmiBuilder.Core` 既有契约。详细约定见 `src/HmiBuilder/skills/README.md`。
 
 ---
 
@@ -125,17 +125,17 @@ projects/                        # 客户项目目录（插件源码入库；产
 **命令**（在仓库根执行）：
 
 ```bash
-dotnet restore DshUiClone.slnx
-dotnet build DshUiClone.slnx -c Release        # 期望：0 警告 0 错误
-dotnet test DshUiClone.slnx -c Release         # 期望：全绿
+dotnet restore HmiBuilder.slnx
+dotnet build HmiBuilder.slnx -c Release        # 期望：0 警告 0 错误
+dotnet test HmiBuilder.slnx -c Release         # 期望：全绿
 # 回退（若 VSTest 适配器异常）：
-dotnet run --project tests/DshUiClone.Tests -c Release
+dotnet run --project tests/HmiBuilder.Tests -c Release
 ```
 
 **要求**：
 
-- 新增公开契约/逻辑必须有对应单测（命名 `<被测对象>Tests.cs`，放 `tests/DshUiClone.Tests/Core/` 或对应目录）。
-- 静态守卫测试（`tests/DshUiClone.Tests/Static/ArchitectureGuardTests.cs`）是合规闸门，改动必须让它们通过。
+- 新增公开契约/逻辑必须有对应单测（命名 `<被测对象>Tests.cs`，放 `tests/HmiBuilder.Tests/Core/` 或对应目录）。
+- 静态守卫测试（`tests/HmiBuilder.Tests/Static/ArchitectureGuardTests.cs`）是合规闸门，改动必须让它们通过。
 - 测试用 `xunit.v3`（`[Fact]` / `[Theory]`），时间相关用 `FakeTimeProvider`（`Microsoft.Extensions.TimeProvider.Testing`）。
 - 已知既有问题（不影响本次改动时，如实上报，不擅自扩大改动范围）：详见 §8。
 
@@ -192,6 +192,6 @@ dotnet run --project tests/DshUiClone.Tests -c Release
 | # | 现象 | 根因 | 状态 |
 |---|------|------|------|
 | 1 | `MarkdownParserTests` 的 2 个用例（`Parse_FencedCode_KeepsLanguageAndLines`、`Parse_UnclosedFence_StillProducesCodeBlock_WithoutThrowing`）在 Windows 本地失败 | `git config core.autocrlf=true` 把测试源码里的 `\n` 字面量 checkout 成 `\r\n`，而断言期望 `\n`（`.editorconfig` 要求 `eol=lf`，但被 autocrlf 覆盖） | 待修复：建议加 `.gitattributes`（`*.cs text eol=lf`）并重设换行符；属破坏性变更，需主理人确认后实施 |
-| 2 | `ArchitectureGuardTests.FindRepoRoot` 原只认 `DshUiClone.sln` | 仓库已迁至 `.slnx` | 已修复（现兼容 `.sln` / `.slnx`） |
+| 2 | `ArchitectureGuardTests.FindRepoRoot` 原只认 `HmiBuilder.sln` | 仓库已迁至 `.slnx` | 已修复（现兼容 `.sln` / `.slnx`） |
 
 > 修复问题 1 前，`dotnet test` 会报 2 个失败；这两个失败与「通用上位机 Agent 地基」改动无关，属仓库换行符环境问题。

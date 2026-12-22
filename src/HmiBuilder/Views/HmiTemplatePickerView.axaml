@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HmiBuilder.ViewModels"
+             xmlns:services="using:HmiBuilder.Services"
+             x:Class="HmiBuilder.Views.HmiTemplatePickerView"
+             x:DataType="vm:HmiTemplatePickerViewModel">
+  <Border Background="{DynamicResource dsw-alias-bg-mask-1}"
+          Padding="24">
+    <Border Classes="settings-card"
+            MaxWidth="920"
+            MaxHeight="720"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <!-- 标题 -->
+        <TextBlock Grid.Row="0"
+                   Classes="section-title"
+                   Text="{x:Static services:Copy.HmiTemplatePick}"
+                   Margin="20,16,20,8" />
+
+        <!-- 说明 -->
+        <TextBlock Grid.Row="1"
+                   Classes="hint"
+                   Text="选择界面模板，将应用到生成的 HMI 应用界面呈现"
+                   Margin="20,0,20,12" />
+
+        <!-- 模板网格 -->
+        <ScrollViewer Grid.Row="2"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="20,0,20,12">
+          <StackPanel Spacing="12">
+            <!-- 空提示 -->
+            <TextBlock Classes="hint"
+                       Text="{x:Static services:Copy.HmiTemplateEmpty}"
+                       IsVisible="{Binding IsEmpty}"
+                       HorizontalAlignment="Center"
+                       Margin="0,16,0,0" />
+
+            <!-- 模板卡片网格：按三列布局 -->
+            <ItemsControl ItemsSource="{Binding Templates}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HmiTemplateRowViewModel">
+                  <Button Classes="template-card"
+                          Classes.selected="{Binding IsSelected}"
+                          Command="{Binding SelectCommand}"
+                          Width="264"
+                          Margin="0,0,12,12"
+                          Padding="0"
+                          HorizontalContentAlignment="Stretch">
+                    <StackPanel>
+                      <!-- 截图 -->
+                      <Border Height="150"
+                              Background="{DynamicResource dsw-alias-bg-layer-2}"
+                              BorderBrush="{DynamicResource dsw-alias-border-l2}"
+                              BorderThickness="0,0,0,1">
+                        <Image Source="{Binding Screenshot}"
+                               Stretch="UniformToFill" />
+                      </Border>
+                      <!-- 基本信息 -->
+                      <StackPanel Margin="12" Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Grid.Column="0"
+                                     Text="{Binding DisplayName}"
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     TextTrimming="CharacterEllipsis"
+                                     VerticalAlignment="Center" />
+                          <Border Grid.Column="1"
+                                  Margin="8,0,0,0"
+                                  Padding="6,2"
+                                  CornerRadius="4"
+                                  Background="{DynamicResource dsw-alias-interactive-bg-hover}"
+                                  VerticalAlignment="Center">
+                            <TextBlock Text="{Binding CategoryLabel}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource dsw-alias-label-secondary}" />
+                          </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Description}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource dsw-alias-label-secondary}"
+                                   TextWrapping="Wrap"
+                                   MaxHeight="36"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- 底部操作 -->
+        <Border Grid.Row="3"
+                Padding="20,12"
+                BorderBrush="{DynamicResource dsw-alias-border-l3}"
+                BorderThickness="0,0.5,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Classes="outline"
+                    Command="{Binding SkipCommand}">
+              <TextBlock Text="{x:Static services:Copy.HmiTemplateSkip}" />
+            </Button>
+            <Button Classes="primary"
+                    Command="{Binding ConfirmCommand}">
+              <TextBlock Text="{x:Static services:Copy.HmiTemplateConfirm}" />
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Border>
+</UserControl>
