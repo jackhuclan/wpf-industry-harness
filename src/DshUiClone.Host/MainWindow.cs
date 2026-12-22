@@ -1,24 +1,15 @@
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
 
 namespace DshUiClone.Host;
 
-/// <summary>宿主最小占位窗口（阶段 1 仅验证闭环；阶段 4 起替换为工业主题界面）。</summary>
-public sealed class MainWindow : Window
+/// <summary>
+/// 宿主主窗口：阶段 4 工业主题（浅色专业风，深色可切换）。
+/// 界面在 MainWindow.axaml 中，用主题 tokens（{DynamicResource hmi-*}）构建。
+/// </summary>
+public partial class MainWindow : Window
 {
     public MainWindow()
     {
-        Title = "HMI Host";
-        Width = 800;
-        Height = 500;
-        Content = new TextBlock
-        {
-            Text = "HMI Host —— 阶段 1 占位窗口",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            FontSize = 16,
-        };
+        InitializeComponent();
     }
 }

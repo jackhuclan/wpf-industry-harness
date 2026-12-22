@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- HMI 圆角（键 = hmi-radius-*） -->
+  <CornerRadius x:Key="hmi-radius-xs">4</CornerRadius>
+  <CornerRadius x:Key="hmi-radius-sm">6</CornerRadius>
+  <CornerRadius x:Key="hmi-radius-md">8</CornerRadius>
+  <CornerRadius x:Key="hmi-radius-lg">10</CornerRadius>
+  <CornerRadius x:Key="hmi-radius-panel">12</CornerRadius>
+
+  <!-- HMI 阴影阶梯（浅色专业风：克制的轻阴影） -->
+  <BoxShadows x:Key="hmi-shadow-card">0 1 2 0 #0A101828</BoxShadows>
+  <BoxShadows x:Key="hmi-shadow-hover">0 2 8 0 #142563EB</BoxShadows>
+
+  <!-- 字号（工业上位机：数值大、标签小、等宽数字） -->
+  <x:Double x:Key="hmi-font-card-value">28</x:Double>
+  <x:Double x:Key="hmi-font-panel-title">13</x:Double>
+  <x:Double x:Key="hmi-font-label">12</x:Double>
+  <x:Double x:Key="hmi-font-secondary">11</x:Double>
+
+  <!-- 等宽数字字体栈（数值读数用） -->
+  <FontFamily x:Key="hmi-font-mono">Consolas,JetBrains Mono,SF Mono,Fira Code,Menlo,Courier New</FontFamily>
+  <!-- 界面字体栈 -->
+  <FontFamily x:Key="hmi-font-ui">Inter,Microsoft YaHei,PingFang SC,Noto Sans CJK SC</FontFamily>
+</ResourceDictionary>

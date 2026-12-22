@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    HMI 工业主题颜色 tokens（宿主骨架统一主题，决策 D24）。
+    命名空间 hmi-*，与聊天客户端 DshUiClone 的 dsw-* 区分。
+    唯一颜色定义处：任何 .axaml/.cs 不得出现裸色值，一律 {DynamicResource hmi-*}。
+    设计语言：浅色专业风为主（Light），附深色（Dark），换肤只切 ThemeVariant。
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- 表面与背景 -->
+      <SolidColorBrush x:Key="hmi-bg-base" Color="#F4F6FA" />
+      <SolidColorBrush x:Key="hmi-bg-panel" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="hmi-bg-card" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="hmi-bg-elevated" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="hmi-bg-hover" Color="#F0F3F9" />
+      <SolidColorBrush x:Key="hmi-bg-sidebar" Color="#F8FAFD" />
+      <!-- 边框（细线描边） -->
+      <SolidColorBrush x:Key="hmi-border-l1" Color="#E5E9F0" />
+      <SolidColorBrush x:Key="hmi-border-l2" Color="#D5DCE7" />
+      <SolidColorBrush x:Key="hmi-border-accent" Color="#2B6DE8" />
+      <!-- 文字 -->
+      <SolidColorBrush x:Key="hmi-label-primary" Color="#1A2233" />
+      <SolidColorBrush x:Key="hmi-label-secondary" Color="#5A6B85" />
+      <SolidColorBrush x:Key="hmi-label-tertiary" Color="#8A97AD" />
+      <SolidColorBrush x:Key="hmi-label-on-color" Color="#FFFFFF" />
+      <!-- 状态色（工业语义） -->
+      <SolidColorBrush x:Key="hmi-state-normal" Color="#16A34A" />
+      <SolidColorBrush x:Key="hmi-state-warn" Color="#D97706" />
+      <SolidColorBrush x:Key="hmi-state-alarm" Color="#DC2626" />
+      <SolidColorBrush x:Key="hmi-state-info" Color="#2563EB" />
+      <SolidColorBrush x:Key="hmi-state-offline" Color="#8A97AD" />
+      <!-- 状态胶囊底（半透明，随主题） -->
+      <SolidColorBrush x:Key="hmi-pill-normal-bg" Color="#1F16A34A" />
+      <SolidColorBrush x:Key="hmi-pill-warn-bg" Color="#1FD97706" />
+      <SolidColorBrush x:Key="hmi-pill-alarm-bg" Color="#1FDC2626" />
+      <!-- 数据可视化系列 -->
+      <SolidColorBrush x:Key="hmi-series-1" Color="#2563EB" />
+      <SolidColorBrush x:Key="hmi-series-2" Color="#16A34A" />
+      <SolidColorBrush x:Key="hmi-series-3" Color="#D97706" />
+      <SolidColorBrush x:Key="hmi-series-4" Color="#7C3AED" />
+      <!-- 图表网格线 -->
+      <SolidColorBrush x:Key="hmi-chart-grid" Color="#E5E9F0" />
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Dark">
+      <!-- 表面与背景 -->
+      <SolidColorBrush x:Key="hmi-bg-base" Color="#0B0E14" />
+      <SolidColorBrush x:Key="hmi-bg-panel" Color="#12161F" />
+      <SolidColorBrush x:Key="hmi-bg-card" Color="#161B26" />
+      <SolidColorBrush x:Key="hmi-bg-elevated" Color="#1C2230" />
+      <SolidColorBrush x:Key="hmi-bg-hover" Color="#232B3B" />
+      <SolidColorBrush x:Key="hmi-bg-sidebar" Color="#10141C" />
+      <!-- 边框（细线描边） -->
+      <SolidColorBrush x:Key="hmi-border-l1" Color="#232B3B" />
+      <SolidColorBrush x:Key="hmi-border-l2" Color="#2E384A" />
+      <SolidColorBrush x:Key="hmi-border-accent" Color="#2B6DE8" />
+      <!-- 文字 -->
+      <SolidColorBrush x:Key="hmi-label-primary" Color="#E6EBF4" />
+      <SolidColorBrush x:Key="hmi-label-secondary" Color="#9AA5B8" />
+      <SolidColorBrush x:Key="hmi-label-tertiary" Color="#5E6A80" />
+      <SolidColorBrush x:Key="hmi-label-on-color" Color="#FFFFFF" />
+      <!-- 状态色（工业语义，深色下略提亮） -->
+      <SolidColorBrush x:Key="hmi-state-normal" Color="#22D3A0" />
+      <SolidColorBrush x:Key="hmi-state-warn" Color="#F5A623" />
+      <SolidColorBrush x:Key="hmi-state-alarm" Color="#F04444" />
+      <SolidColorBrush x:Key="hmi-state-info" Color="#3B82F6" />
+      <SolidColorBrush x:Key="hmi-state-offline" Color="#5E6A80" />
+      <!-- 状态胶囊底（半透明，随主题） -->
+      <SolidColorBrush x:Key="hmi-pill-normal-bg" Color="#3322D3A0" />
+      <SolidColorBrush x:Key="hmi-pill-warn-bg" Color="#33F5A623" />
+      <SolidColorBrush x:Key="hmi-pill-alarm-bg" Color="#33F04444" />
+      <!-- 数据可视化系列 -->
+      <SolidColorBrush x:Key="hmi-series-1" Color="#3B82F6" />
+      <SolidColorBrush x:Key="hmi-series-2" Color="#22D3A0" />
+      <SolidColorBrush x:Key="hmi-series-3" Color="#F5A623" />
+      <SolidColorBrush x:Key="hmi-series-4" Color="#A855F7" />
+      <!-- 图表网格线 -->
+      <SolidColorBrush x:Key="hmi-chart-grid" Color="#1C2230" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

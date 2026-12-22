@@ -1,0 +1,74 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- HMI 通用样式类（插件 UI 组件继承本主题，不各自定义风格）。 -->
+
+  <!-- 面板：白色卡片 + 细描边 + 轻阴影 -->
+  <Style Selector="Border.hmi-panel">
+    <Setter Property="Background" Value="{DynamicResource hmi-bg-panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource hmi-border-l1}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource hmi-radius-panel}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource hmi-shadow-card}" />
+  </Style>
+
+  <!-- 数值卡片：hover 时蓝色描边 + 阴影 -->
+  <Style Selector="Border.hmi-card">
+    <Setter Property="Background" Value="{DynamicResource hmi-bg-card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource hmi-border-l1}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource hmi-radius-lg}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource hmi-shadow-card}" />
+  </Style>
+  <Style Selector="Border.hmi-card:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource hmi-border-accent}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource hmi-shadow-hover}" />
+  </Style>
+
+  <!-- 面板标题 -->
+  <Style Selector="TextBlock.hmi-panel-title">
+    <Setter Property="FontSize" Value="{DynamicResource hmi-font-panel-title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource hmi-label-primary}" />
+  </Style>
+
+  <!-- 标签 -->
+  <Style Selector="TextBlock.hmi-label">
+    <Setter Property="FontSize" Value="{DynamicResource hmi-font-label}" />
+    <Setter Property="Foreground" Value="{DynamicResource hmi-label-secondary}" />
+  </Style>
+
+  <!-- 数值（等宽数字） -->
+  <Style Selector="TextBlock.hmi-value">
+    <Setter Property="FontFamily" Value="{DynamicResource hmi-font-mono}" />
+    <Setter Property="FontSize" Value="{DynamicResource hmi-font-card-value}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource hmi-label-primary}" />
+  </Style>
+
+  <!-- 状态胶囊：半透明底 + 同色文字 -->
+  <Style Selector="Border.hmi-pill">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="10,2" />
+  </Style>
+  <Style Selector="Border.hmi-pill.normal">
+    <Setter Property="Background" Value="{DynamicResource hmi-pill-normal-bg}" />
+  </Style>
+  <Style Selector="Border.hmi-pill.warn">
+    <Setter Property="Background" Value="{DynamicResource hmi-pill-warn-bg}" />
+  </Style>
+  <Style Selector="Border.hmi-pill.alarm">
+    <Setter Property="Background" Value="{DynamicResource hmi-pill-alarm-bg}" />
+  </Style>
+  <Style Selector="Border.hmi-pill > TextBlock">
+    <Setter Property="FontSize" Value="{DynamicResource hmi-font-secondary}" />
+  </Style>
+  <Style Selector="Border.hmi-pill.normal > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource hmi-state-normal}" />
+  </Style>
+  <Style Selector="Border.hmi-pill.warn > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource hmi-state-warn}" />
+  </Style>
+  <Style Selector="Border.hmi-pill.alarm > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource hmi-state-alarm}" />
+  </Style>
+</Styles>

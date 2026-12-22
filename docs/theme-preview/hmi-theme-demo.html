@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMI 工业上位机主题 Demo（浅色专业风）</title>
+<style>
+  :root {
+    /* ===== HMI 工业主题 tokens（浅色专业风）===== */
+    --hmi-bg-base: #F4F6FA;
+    --hmi-bg-panel: #FFFFFF;
+    --hmi-bg-card: #FFFFFF;
+    --hmi-bg-hover: #F0F3F9;
+    --hmi-bg-sidebar: #F8FAFD;
+    --hmi-border-l1: #E5E9F0;
+    --hmi-border-l2: #D5DCE7;
+    --hmi-border-accent: #2B6DE8;
+    --hmi-label-primary: #1A2233;
+    --hmi-label-secondary: #5A6B85;
+    --hmi-label-tertiary: #8A97AD;
+    --hmi-state-normal: #16A34A;
+    --hmi-state-warn: #D97706;
+    --hmi-state-alarm: #DC2626;
+    --hmi-state-info: #2563EB;
+    --hmi-state-offline: #8A97AD;
+    --hmi-series-1: #2563EB;
+    --hmi-series-2: #16A34A;
+    --hmi-series-3: #D97706;
+    --hmi-series-4: #7C3AED;
+    --hmi-font-mono: 'Consolas', 'SF Mono', 'JetBrains Mono', monospace;
+    --hmi-font-ui: 'Inter', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--hmi-bg-base); color: var(--hmi-label-primary); font-family: var(--hmi-font-ui); padding: 24px; min-height: 100vh; }
+
+  h1 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { color: var(--hmi-label-tertiary); font-size: 12px; margin-bottom: 24px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; background: var(--hmi-bg-panel); border: 1px solid var(--hmi-border-l1); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .topbar-left { display: flex; gap: 20px; align-items: center; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
+  .brand .accent { color: var(--hmi-state-info); }
+  .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--hmi-label-secondary); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.online { background: var(--hmi-state-normal); }
+  .clock { font-family: var(--hmi-font-mono); font-size: 14px; color: var(--hmi-label-primary); }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--hmi-bg-card); border: 1px solid var(--hmi-border-l1); border-radius: 10px; padding: 16px; position: relative; transition: border-color .2s, box-shadow .2s; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .card:hover { border-color: var(--hmi-border-accent); box-shadow: 0 2px 8px rgba(37,99,235,.08); }
+  .card-label { font-size: 12px; color: var(--hmi-label-secondary); margin-bottom: 8px; }
+  .card-value { font-family: var(--hmi-font-mono); font-size: 28px; font-weight: 600; line-height: 1; }
+  .card-unit { font-size: 13px; color: var(--hmi-label-tertiary); margin-left: 4px; }
+  .card-trend { font-size: 11px; margin-top: 8px; font-family: var(--hmi-font-mono); }
+  .trend-up { color: var(--hmi-state-normal); }
+  .trend-warn { color: var(--hmi-state-warn); }
+  .card .corner { position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-top: 2px solid var(--hmi-border-accent); border-left: 2px solid var(--hmi-border-accent); border-top-left-radius: 10px; opacity: .7; }
+
+  .main { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .panel { background: var(--hmi-bg-panel); border: 1px solid var(--hmi-border-l1); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--hmi-border-l1); font-size: 13px; font-weight: 600; background: var(--hmi-bg-sidebar); }
+  .panel-head .hint { color: var(--hmi-label-tertiary); font-weight: 400; font-size: 11px; }
+  .panel-body { padding: 16px; }
+
+  .chart { width: 100%; height: 220px; }
+  .legend { display: flex; gap: 16px; margin-top: 8px; font-size: 11px; color: var(--hmi-label-secondary); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 10px; height: 3px; border-radius: 2px; }
+
+  .alarm-list { display: flex; flex-direction: column; }
+  .alarm-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--hmi-border-l1); font-size: 12px; }
+  .alarm-item:last-child { border-bottom: none; }
+  .alarm-badge { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .alarm-badge.critical { background: var(--hmi-state-alarm); }
+  .alarm-badge.warn { background: var(--hmi-state-warn); }
+  .alarm-badge.info { background: var(--hmi-state-info); }
+  .alarm-text { flex: 1; color: var(--hmi-label-primary); }
+  .alarm-time { font-family: var(--hmi-font-mono); color: var(--hmi-label-tertiary); font-size: 11px; }
+
+  .table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table th { text-align: left; color: var(--hmi-label-tertiary); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--hmi-border-l2); background: var(--hmi-bg-sidebar); }
+  .table td { padding: 10px 16px; border-bottom: 1px solid var(--hmi-border-l1); font-family: var(--hmi-font-mono); }
+  .table tr:hover td { background: var(--hmi-bg-hover); }
+  .state-pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-family: var(--hmi-font-ui); }
+  .state-pill.normal { background: rgba(22,163,74,.12); color: var(--hmi-state-normal); }
+  .state-pill.warn { background: rgba(217,119,6,.12); color: var(--hmi-state-warn); }
+  .state-pill.alarm { background: rgba(220,38,38,.12); color: var(--hmi-state-alarm); }
+
+  .token-section { margin-top: 20px; }
+  .token-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .token-swatch { width: 90px; height: 56px; border-radius: 6px; border: 1px solid var(--hmi-border-l1); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 10px; color: #fff; font-family: var(--hmi-font-mono); }
+</style>
+</head>
+<body>
+
+  <h1>工业上位机 · 监控主题（浅色专业风）</h1>
+  <div class="subtitle">HMI Design Tokens — 浅色底 · 专业蓝 accent · 等宽数字 · 细线描边 · 状态色语义</div>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="brand"><span class="accent">◆</span> HMI HOST</div>
+      <div class="status-dot"><span class="dot online"></span> 系统在线</div>
+      <div class="status-dot"><span class="dot" style="background:var(--hmi-state-warn)"></span> 2 设备警告</div>
+    </div>
+    <div class="clock">2026-12-22 11:10:23</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="corner"></div>
+      <div class="card-label">炉温 1</div>
+      <div class="card-value">842.5<span class="card-unit">℃</span></div>
+      <div class="card-trend trend-up">▲ +1.2 /min</div>
+    </div>
+    <div class="card">
+      <div class="corner"></div>
+      <div class="card-label">压力 2</div>
+      <div class="card-value">1.28<span class="card-unit">MPa</span></div>
+      <div class="card-trend trend-warn">● 接近上限</div>
+    </div>
+    <div class="card">
+      <div class="corner"></div>
+      <div class="card-label">流量</div>
+      <div class="card-value">356.7<span class="card-unit">m³/h</span></div>
+      <div class="card-trend trend-up">▲ +0.3</div>
+    </div>
+    <div class="card">
+      <div class="corner"></div>
+      <div class="card-label">设备稼动率</div>
+      <div class="card-value">94.2<span class="card-unit">%</span></div>
+      <div class="card-trend">● 稳定</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="panel-head">实时趋势 <span class="hint">最近 60s</span></div>
+      <div class="panel-body">
+        <svg class="chart" viewBox="0 0 600 220" preserveAspectRatio="none">
+          <g stroke="#E5E9F0" stroke-width="1">
+            <line x1="0" y1="40" x2="600" y2="40"/>
+            <line x1="0" y1="90" x2="600" y2="90"/>
+            <line x1="0" y1="140" x2="600" y2="140"/>
+            <line x1="0" y1="190" x2="600" y2="190"/>
+          </g>
+          <polyline fill="none" stroke="#2563EB" stroke-width="2" points="0,150 40,120 80,130 120,95 160,80 200,90 240,60 280,70 320,45 360,55 400,35 440,50 480,30 520,42 560,25 600,38"/>
+          <polyline fill="none" stroke="#16A34A" stroke-width="2" points="0,180 40,175 80,178 120,170 160,172 200,168 240,170 280,165 320,168 360,160 400,165 440,158 480,162 520,155 560,160 600,153"/>
+        </svg>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--hmi-series-1)"></span> 炉温 1</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--hmi-series-2)"></span> 压力 2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">实时报警 <span class="hint">3 条</span></div>
+      <div class="alarm-list">
+        <div class="alarm-item"><span class="alarm-badge critical"></span><span class="alarm-text">炉温 1 超温（845.2℃ &gt; 845℃）</span><span class="alarm-time">11:10:18</span></div>
+        <div class="alarm-item"><span class="alarm-badge warn"></span><span class="alarm-text">压力 2 接近上限（1.28 MPa）</span><span class="alarm-time">11:10:15</span></div>
+        <div class="alarm-item"><span class="alarm-badge info"></span><span class="alarm-text">设备 3 通信延迟 &gt; 500ms</span><span class="alarm-time">11:10:00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">实时点位 <span class="hint">device.modbus.*</span></div>
+    <div class="panel-body" style="padding:0">
+      <table class="table">
+        <thead>
+          <tr><th>点位</th><th>值</th><th>单位</th><th>质量</th><th>状态</th><th>更新时间</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>device.modbus.1.temp1</td><td>842.5</td><td>℃</td><td>Good</td><td><span class="state-pill normal">正常</span></td><td>11:10:23</td></tr>
+          <tr><td>device.modbus.1.pressure2</td><td>1.28</td><td>MPa</td><td>Good</td><td><span class="state-pill warn">警告</span></td><td>11:10:23</td></tr>
+          <tr><td>device.modbus.2.flow</td><td>356.7</td><td>m³/h</td><td>Good</td><td><span class="state-pill normal">正常</span></td><td>11:10:23</td></tr>
+          <tr><td>device.modbus.3.temp1</td><td>—</td><td>℃</td><td>Bad</td><td><span class="state-pill alarm">离线</span></td><td>11:10:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="token-section">
+    <div class="subtitle" style="margin-bottom:0">HMI Color Tokens</div>
+    <div class="token-grid">
+      <div class="token-swatch" style="background:#F4F6FA;color:#1A2233;border-color:#D5DCE7">bg-base</div>
+      <div class="token-swatch" style="background:#FFFFFF;color:#1A2233;border-color:#D5DCE7">bg-panel</div>
+      <div class="token-swatch" style="background:#F8FAFD;color:#1A2233;border-color:#D5DCE7">bg-sidebar</div>
+      <div class="token-swatch" style="background:#E5E9F0;color:#1A2233">border-l1</div>
+      <div class="token-swatch" style="background:#D5DCE7;color:#1A2233">border-l2</div>
+      <div class="token-swatch" style="background:#2B6DE8">accent 蓝</div>
+      <div class="token-swatch" style="background:#1A2233">label-primary</div>
+      <div class="token-swatch" style="background:#5A6B85">label-secondary</div>
+      <div class="token-swatch" style="background:#16A34A">normal 绿</div>
+      <div class="token-swatch" style="background:#D97706">warn 橙</div>
+      <div class="token-swatch" style="background:#DC2626">alarm 红</div>
+      <div class="token-swatch" style="background:#2563EB">info 蓝</div>
+      <div class="token-swatch" style="background:#7C3AED">series-4</div>
+    </div>
+  </div>
+
+</body>
+</html>

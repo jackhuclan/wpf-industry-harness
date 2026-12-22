@@ -1,0 +1,116 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DshUiClone.Host.MainWindow"
+        Title="HMI Host"
+        Width="1080" Height="720"
+        MinWidth="800" MinHeight="560">
+    <Border Background="{DynamicResource hmi-bg-base}" Padding="24">
+        <StackPanel Spacing="16">
+
+            <!-- 顶部状态栏 -->
+            <Border Classes="hmi-panel" Padding="16,12">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Text="◆ HMI HOST"
+                               FontWeight="Bold" FontSize="15"
+                               Foreground="{DynamicResource hmi-label-primary}" />
+                    <TextBlock Grid.Column="1" Text="系统在线 · 2 设备警告"
+                               FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0"
+                               Foreground="{DynamicResource hmi-label-secondary}" />
+                    <TextBlock Grid.Column="2" Text="2026-12-22 11:13:14"
+                               FontFamily="{DynamicResource hmi-font-mono}" FontSize="14"
+                               Foreground="{DynamicResource hmi-label-primary}" />
+                </Grid>
+            </Border>
+
+            <!-- 数值卡片 -->
+            <Grid ColumnDefinitions="*,*,*,*">
+                <Border Grid.Column="0" Classes="hmi-card" Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="hmi-label" Text="炉温 1" />
+                        <TextBlock Classes="hmi-value" Text="842.5" />
+                        <TextBlock FontSize="11" Text="▲ +1.2 /min"
+                                   Foreground="{DynamicResource hmi-state-normal}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="hmi-card" Padding="16" Margin="16,0,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="hmi-label" Text="压力 2" />
+                        <TextBlock Classes="hmi-value" Text="1.28" />
+                        <TextBlock FontSize="11" Text="● 接近上限"
+                                   Foreground="{DynamicResource hmi-state-warn}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="hmi-card" Padding="16" Margin="16,0,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="hmi-label" Text="流量" />
+                        <TextBlock Classes="hmi-value" Text="356.7" />
+                        <TextBlock FontSize="11" Text="▲ +0.3"
+                                   Foreground="{DynamicResource hmi-state-normal}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Classes="hmi-card" Padding="16" Margin="16,0,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="hmi-label" Text="设备稼动率" />
+                        <TextBlock Classes="hmi-value" Text="94.2" />
+                        <TextBlock FontSize="11" Text="● 稳定"
+                                   Foreground="{DynamicResource hmi-label-tertiary}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 实时点位面板 -->
+            <Border Classes="hmi-panel">
+                <StackPanel>
+                    <Border Background="{DynamicResource hmi-bg-sidebar}"
+                            Padding="16,12"
+                            BorderBrush="{DynamicResource hmi-border-l1}"
+                            BorderThickness="0,0,0,1">
+                        <TextBlock Classes="hmi-panel-title" Text="实时点位 · device.modbus.*" />
+                    </Border>
+                    <StackPanel Spacing="8" Margin="16">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Text="device.modbus.1.temp1"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-primary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="842.5 ℃"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-secondary}"
+                                       VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Classes="hmi-pill normal" Margin="16,0,0,0">
+                                <TextBlock Text="正常" />
+                            </Border>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Text="device.modbus.1.pressure2"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-primary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="1.28 MPa"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-secondary}"
+                                       VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Classes="hmi-pill warn" Margin="16,0,0,0">
+                                <TextBlock Text="警告" />
+                            </Border>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock Text="device.modbus.3.temp1"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-primary}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="— ℃"
+                                       FontFamily="{DynamicResource hmi-font-mono}" FontSize="12"
+                                       Foreground="{DynamicResource hmi-label-secondary}"
+                                       VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Classes="hmi-pill alarm" Margin="16,0,0,0">
+                                <TextBlock Text="离线" />
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </Border>
+</Window>
