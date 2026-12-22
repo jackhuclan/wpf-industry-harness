@@ -36,7 +36,7 @@
 
     <ScrollViewer Grid.Row="1" Padding="32,16" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="16" MaxWidth="880" HorizontalAlignment="Left">
-        <!-- 外观 -->
+        <!-- 外观：主题 + 正文字号（模型为能力配置，已拆分为独立卡片） -->
         <Border Classes="settings-card">
           <StackPanel>
             <TextBlock Classes="section-title" Text="{x:Static services:Copy.Appearance}" />
@@ -84,10 +84,14 @@
                          TextAlignment="Right"
                          VerticalAlignment="Center" />
             </Grid>
+          </StackPanel>
+        </Border>
 
-            <!-- 模型单选 -->
+        <!-- 模型：能力配置，从外观中独立，紧随个性化设置之后 -->
+        <Border Classes="settings-card">
+          <StackPanel>
+            <TextBlock Classes="section-title" Text="{x:Static services:Copy.Model}" />
             <StackPanel Margin="0,4,0,8" Spacing="6">
-              <TextBlock Classes="row-label" Text="{x:Static services:Copy.Model}" />
               <ItemsControl ItemsSource="{Binding ModelOptions}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModelOptionViewModel">
@@ -138,7 +142,7 @@
               <TextBlock Classes="row-label" Text="{x:Static services:Copy.HmiTemplate}" />
               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Classes="hint"
-                           Text="为生成的上位机应用选择界面模板"
+                           Text="{x:Static services:Copy.HmiTemplateHint}"
                            FontSize="13"
                            LineHeight="20"
                            VerticalAlignment="Center" />
@@ -147,34 +151,6 @@
                   <TextBlock Text="{x:Static services:Copy.HmiTemplatePick}" />
                 </Button>
               </StackPanel>
-            </Grid>
-          </StackPanel>
-        </Border>
-
-        <!-- 通用 -->
-        <Border Classes="settings-card">
-          <StackPanel>
-            <TextBlock Classes="section-title" Text="{x:Static services:Copy.General}" />
-
-            <Grid ColumnDefinitions="160,*" Height="42">
-              <TextBlock Classes="row-label" Text="{x:Static services:Copy.DataSource}" />
-              <TextBlock Grid.Column="1" Text="{Binding DataSource}" FontSize="14" LineHeight="22" VerticalAlignment="Center" />
-            </Grid>
-            <Grid ColumnDefinitions="160,*" Height="42">
-              <TextBlock Classes="row-label" Text="{x:Static services:Copy.Version}" />
-              <TextBlock Grid.Column="1" Classes="tabular" Text="{Binding Version}" FontSize="14" LineHeight="22" VerticalAlignment="Center" />
-            </Grid>
-            <Grid ColumnDefinitions="160,*" MinHeight="42">
-              <TextBlock Classes="row-label" Text="{x:Static services:Copy.SettingsFile}" />
-              <TextBlock Grid.Column="1"
-                         Text="{Binding PersistenceInfo}"
-                         FontFamily="{DynamicResource dsh-font-code}"
-                         FontSize="11"
-                         LineHeight="18"
-                         Foreground="{DynamicResource dsw-alias-label-secondary}"
-                         TextWrapping="Wrap"
-                         VerticalAlignment="Center"
-                         Margin="0,8,0,8" />
             </Grid>
           </StackPanel>
         </Border>
@@ -306,6 +282,34 @@
 
         <!-- NuGet 配置（包搜索/下载 + 源管理） -->
         <ContentControl Content="{Binding NuGetManager}" />
+
+        <!-- 通用/关于：只读系统信息沉底，避免打断高频操作流 -->
+        <Border Classes="settings-card">
+          <StackPanel>
+            <TextBlock Classes="section-title" Text="{x:Static services:Copy.General}" />
+
+            <Grid ColumnDefinitions="160,*" Height="42">
+              <TextBlock Classes="row-label" Text="{x:Static services:Copy.DataSource}" />
+              <TextBlock Grid.Column="1" Text="{Binding DataSource}" FontSize="14" LineHeight="22" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="160,*" Height="42">
+              <TextBlock Classes="row-label" Text="{x:Static services:Copy.Version}" />
+              <TextBlock Grid.Column="1" Classes="tabular" Text="{Binding Version}" FontSize="14" LineHeight="22" VerticalAlignment="Center" />
+            </Grid>
+            <Grid ColumnDefinitions="160,*" MinHeight="42">
+              <TextBlock Classes="row-label" Text="{x:Static services:Copy.SettingsFile}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding PersistenceInfo}"
+                         FontFamily="{DynamicResource dsh-font-code}"
+                         FontSize="11"
+                         LineHeight="18"
+                         Foreground="{DynamicResource dsw-alias-label-secondary}"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center"
+                         Margin="0,8,0,8" />
+            </Grid>
+          </StackPanel>
+        </Border>
 
         <TextBlock Classes="danger" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
       </StackPanel>

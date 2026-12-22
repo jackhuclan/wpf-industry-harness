@@ -411,4 +411,8 @@
   <Style Selector="Button.footer-icon.active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Foreground" Value="{DynamicResource dsw-alias-state-business-primary}" />
   </Style>
+  <!-- 占位操作（当前版本未开放）：透明底按钮的不可用态，消除虚假可点 -->
+  <Style Selector="Button.footer-icon:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
 </Styles>

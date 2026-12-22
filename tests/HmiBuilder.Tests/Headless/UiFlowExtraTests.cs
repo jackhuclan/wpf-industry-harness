@@ -328,8 +328,8 @@ public class UiFlowExtraTests
             Assert.NotNull(inputCard);
             Assert.Equal(new CornerRadius(28), inputCard!.CornerRadius);
 
-            // 标题栏：高 40、0.5px 底分隔线
-            Assert.Contains(borders, b => Math.Abs(b.Height - 40) < 0.5 && Math.Abs(b.BorderThickness.Bottom - 0.5) < 0.01);
+            // 统一页头：高 44（与轨迹页统计栏对齐，消除对话态双重页头）、0.5px 底分隔线
+            Assert.Contains(borders, b => Math.Abs(b.Height - 44) < 0.5 && Math.Abs(b.BorderThickness.Bottom - 0.5) < 0.01);
         }
         finally
         {

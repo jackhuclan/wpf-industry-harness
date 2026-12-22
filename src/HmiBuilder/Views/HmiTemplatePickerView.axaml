@@ -21,7 +21,7 @@
         <!-- 说明 -->
         <TextBlock Grid.Row="1"
                    Classes="hint"
-                   Text="选择界面模板，将应用到生成的 HMI 应用界面呈现"
+                   Text="{x:Static services:Copy.HmiTemplatePickerHint}"
                    Margin="20,0,20,12" />
 
         <!-- 模板网格 -->

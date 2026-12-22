@@ -6,9 +6,9 @@
              x:Class="HmiBuilder.Views.SidebarView"
              x:DataType="vm:SidebarViewModel">
   <Grid>
-    <!-- 展开态：280 宽（品牌 60 / 新建 38 / 分组头 36 / 列表 * / 设置 42） -->
+    <!-- 展开态：280 宽（品牌 56 / 新建 40 / 分组标签 28 / 列表 * / 设置 44）；行高收敛到 4px 阶梯 -->
     <Border IsVisible="{Binding !IsRail}" Padding="8,6">
-    <Grid RowDefinitions="60,38,36,*,42">
+    <Grid RowDefinitions="56,40,28,*,44">
       <!-- 品牌行 -->
       <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8,8,8,8">
         <controls:BrandWordmark Grid.Column="0"
@@ -65,8 +65,8 @@
         </Grid>
       </Button>
 
-      <!-- 工作区分组头 -->
-      <Border Grid.Row="2" Height="36" Padding="12,0,0,0">
+      <!-- 工作区分组标签（降为轻量 label，不再独占 36px） -->
+      <Border Grid.Row="2" Height="28" Padding="12,0,0,0">
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <Path Data="{StaticResource icon-folder}"
                 Stroke="{DynamicResource dsw-alias-label-tertiary}"
@@ -186,12 +186,6 @@
               Height="16"
               Stretch="None" />
       </Button>
-      <Border Height="48" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <controls:FishLogo Width="26"
-                           Height="19.1"
-                           Foreground="{DynamicResource dsw-alias-label-primary}"
-                           VerticalAlignment="Center" />
-      </Border>
       <Button Classes="round-icon"
               HorizontalAlignment="Center"
               Command="{Binding NewSessionCommand}"

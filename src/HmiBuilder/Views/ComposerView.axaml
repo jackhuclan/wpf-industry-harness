@@ -33,7 +33,8 @@
       <Grid ColumnDefinitions="Auto,*,Auto">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <Button Classes="round-icon"
-                  ToolTip.Tip="{x:Static services:Copy.InputCommandsTip}">
+                  IsEnabled="False"
+                  ToolTip.Tip="{x:Static services:Copy.AttachUnavailable}">
             <Path Data="{StaticResource icon-plus}"
                   Stroke="{DynamicResource dsw-alias-label-primary}"
                   StrokeThickness="1.5"
@@ -68,13 +69,13 @@
                     VerticalAlignment="Center" />
             </StackPanel>
           </Button>
-        </StackPanel>
-
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <!-- 上下文用量胶囊 -->
+          <!-- 上下文用量（只读状态）归入左侧状态组，与右侧决策/操作分离 -->
           <Border Classes="context-pill">
             <TextBlock Classes="tabular context-pill-text" Text="{Binding ContextTokensText}" />
           </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
           <Button x:Name="ModelChip"
                   Classes="chip"
                   Command="{Binding ToggleMenuCommand}">

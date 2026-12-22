@@ -274,4 +274,18 @@
   <Style Selector="Border.trace-bar-tool">
     <Setter Property="Background" Value="{DynamicResource dsw-alias-state-done-primary}" />
   </Style>
+
+  <!-- 轨迹占比条图例色块：与文字成对出现，不单靠颜色表意（accessible chart） -->
+  <Style Selector="Border.trace-swatch">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.trace-swatch.out">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-business-primary}" />
+  </Style>
+  <Style Selector="Border.trace-swatch.tool">
+    <Setter Property="Background" Value="{DynamicResource dsw-alias-state-done-primary}" />
+  </Style>
 </Styles>

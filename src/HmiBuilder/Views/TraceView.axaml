@@ -86,10 +86,23 @@
     <!-- 输出 / 工具占比条 -->
     <Border Grid.Row="1" Padding="20,10,20,10" IsVisible="{Binding HasSession}">
       <StackPanel Spacing="6">
-        <TextBlock Text="{x:Static services:Copy.TraceLegend}"
-                   FontSize="11"
-                   LineHeight="16"
-                   Foreground="{DynamicResource dsw-alias-label-caption}" />
+        <!-- 图例：色块 + 文字成对，避免仅靠颜色表意 -->
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Border Classes="trace-swatch out" />
+            <TextBlock Text="{x:Static services:Copy.TraceOutput}"
+                       FontSize="11" LineHeight="16"
+                       Foreground="{DynamicResource dsw-alias-label-caption}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <Border Classes="trace-swatch tool" />
+            <TextBlock Text="{x:Static services:Copy.TraceTool}"
+                       FontSize="11" LineHeight="16"
+                       Foreground="{DynamicResource dsw-alias-label-caption}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
         <Border Classes="trace-bar-track" Width="{Binding ContentWidth}" HorizontalAlignment="Left">
           <StackPanel Orientation="Horizontal">
             <Border Classes="trace-bar-output" Width="{Binding OutputBarWidth}" />

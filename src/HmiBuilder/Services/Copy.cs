@@ -103,6 +103,8 @@ public static class Copy
     public const string Like = "点赞";
     public const string Dislike = "点踩";
     public const string Share = "分享";
+    public const string ShareUnavailable = "分享功能暂未开放";
+    public const string AttachUnavailable = "添加文件/指令暂未开放";
 
     // 错误
     public const string EmptyMessage = "消息内容不能为空";
@@ -150,6 +152,8 @@ public static class Copy
     public const string HmiTemplateSkip = "使用默认模板";
     public const string HmiTemplateEmpty = "暂无可用模板";
     public const string HmiTemplateConfirm = "确认选择";
+    public const string HmiTemplateHint = "为生成的上位机应用选择界面模板";
+    public const string HmiTemplatePickerHint = "选择界面模板，将应用到生成的 HMI 应用界面呈现";
 
     // 轨迹
     public const string Conversation = "对话";

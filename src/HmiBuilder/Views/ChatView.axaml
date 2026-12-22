@@ -6,23 +6,11 @@
              xmlns:services="using:HmiBuilder.Services"
              x:Class="HmiBuilder.Views.ChatView"
              x:DataType="vm:ChatViewModel">
-  <Grid RowDefinitions="Auto,*,Auto">
-    <!-- 标题栏：高 40 / padding 20 10 28 0 / 0.5px 底分隔 -->
-    <Border Grid.Row="0"
-            Height="40"
-            Padding="20,10,28,0"
-            BorderBrush="{DynamicResource dsw-alias-border-l3}"
-            BorderThickness="0,0,0,0.5">
-      <TextBlock Text="{Binding HeaderTitle}"
-                 FontSize="14"
-                 LineHeight="20"
-                 FontWeight="Medium"
-                 VerticalAlignment="Center"
-                 TextTrimming="CharacterEllipsis" />
-    </Border>
+  <Grid RowDefinitions="*,Auto">
+    <!-- 页头标题已上移至 Shell 统一页头（与对话/轨迹切换同行），此处不再重复 40px 标题栏 -->
 
     <!-- 会话流 / Hero 空态 -->
-    <Grid Grid.Row="1">
+    <Grid Grid.Row="0">
       <views:HeroView IsVisible="{Binding IsEmpty}" />
 
       <ScrollViewer x:Name="StreamScroll"
@@ -133,17 +121,46 @@
                                  Foreground="{DynamicResource dsw-alias-label-tertiary}" />
                     </Border>
 
-                    <!-- 底栏：copy / 👍 / 👎 / share（三节点）/ 用量 / 时间 -->
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="4"
-                                Margin="0,10,0,0"
-                                IsVisible="{Binding HasStatus}">
-                      <Button Classes="footer-icon"
-                              Command="{Binding CopyCommand}"
-                              ToolTip.Tip="{x:Static services:Copy.CopyText}">
-                        <Grid>
-                          <Path IsVisible="{Binding !IsCopied}"
-                                Data="{StaticResource icon-copy}"
+                    <!-- 底栏：左=主操作组（复制·赞·踩·分享），右=元信息组（用量·时间）；两组分离建立主次 -->
+                    <Grid ColumnDefinitions="Auto,*"
+                          Margin="0,10,0,0"
+                          IsVisible="{Binding HasStatus}">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Classes="footer-icon"
+                                Command="{Binding CopyCommand}"
+                                ToolTip.Tip="{x:Static services:Copy.CopyText}">
+                          <Grid>
+                            <Path IsVisible="{Binding !IsCopied}"
+                                  Data="{StaticResource icon-copy}"
+                                  Stroke="{Binding $parent[Button].Foreground}"
+                                  StrokeThickness="1.5"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="14"
+                                  Height="14"
+                                  Stretch="None" />
+                            <Path IsVisible="{Binding IsCopied}"
+                                  Data="{StaticResource icon-check}"
+                                  Stroke="{DynamicResource dsw-alias-state-success-primary}"
+                                  StrokeThickness="1.5"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="14"
+                                  Height="14"
+                                  Stretch="None" />
+                          </Grid>
+                        </Button>
+                        <TextBlock Text="{x:Static services:Copy.Copied}"
+                                   IsVisible="{Binding IsCopied}"
+                                   FontSize="12"
+                                   LineHeight="18"
+                                   Foreground="{DynamicResource dsw-alias-state-success-primary}"
+                                   VerticalAlignment="Center" />
+                        <Button Classes="footer-icon"
+                                Classes.active="{Binding IsLiked}"
+                                Command="{Binding ToggleLikeCommand}"
+                                ToolTip.Tip="{x:Static services:Copy.Like}">
+                          <Path Data="{StaticResource icon-thumb-up}"
                                 Stroke="{Binding $parent[Button].Foreground}"
                                 StrokeThickness="1.5"
                                 StrokeLineCap="Round"
@@ -151,86 +168,61 @@
                                 Width="14"
                                 Height="14"
                                 Stretch="None" />
-                          <Path IsVisible="{Binding IsCopied}"
-                                Data="{StaticResource icon-check}"
-                                Stroke="{DynamicResource dsw-alias-state-success-primary}"
+                        </Button>
+                        <Button Classes="footer-icon"
+                                Classes.active="{Binding IsDisliked}"
+                                Command="{Binding ToggleDislikeCommand}"
+                                ToolTip.Tip="{x:Static services:Copy.Dislike}">
+                          <Path Data="{StaticResource icon-thumb-down}"
+                                Stroke="{Binding $parent[Button].Foreground}"
                                 StrokeThickness="1.5"
                                 StrokeLineCap="Round"
                                 StrokeJoin="Round"
                                 Width="14"
                                 Height="14"
                                 Stretch="None" />
-                        </Grid>
-                      </Button>
-                      <TextBlock Text="{x:Static services:Copy.Copied}"
-                                 IsVisible="{Binding IsCopied}"
-                                 FontSize="12"
-                                 LineHeight="18"
-                                 Foreground="{DynamicResource dsw-alias-state-success-primary}"
-                                 VerticalAlignment="Center" />
-                      <Button Classes="footer-icon"
-                              Classes.active="{Binding IsLiked}"
-                              Command="{Binding ToggleLikeCommand}"
-                              ToolTip.Tip="{x:Static services:Copy.Like}">
-                        <Path Data="{StaticResource icon-thumb-up}"
-                              Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.5"
-                              StrokeLineCap="Round"
-                              StrokeJoin="Round"
-                              Width="14"
-                              Height="14"
-                              Stretch="None" />
-                      </Button>
-                      <Button Classes="footer-icon"
-                              Classes.active="{Binding IsDisliked}"
-                              Command="{Binding ToggleDislikeCommand}"
-                              ToolTip.Tip="{x:Static services:Copy.Dislike}">
-                        <Path Data="{StaticResource icon-thumb-down}"
-                              Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.5"
-                              StrokeLineCap="Round"
-                              StrokeJoin="Round"
-                              Width="14"
-                              Height="14"
-                              Stretch="None" />
-                      </Button>
-                      <Button Classes="footer-icon"
-                              ToolTip.Tip="{x:Static services:Copy.Share}">
-                        <Path Data="{StaticResource icon-share}"
-                              Stroke="{Binding $parent[Button].Foreground}"
-                              StrokeThickness="1.5"
-                              StrokeLineCap="Round"
-                              StrokeJoin="Round"
-                              Width="14"
-                              Height="14"
-                              Stretch="None" />
-                      </Button>
-                      <StackPanel Orientation="Horizontal"
-                                  Spacing="4"
-                                  Margin="6,0,0,0"
-                                  IsVisible="{Binding HasUsage}"
-                                  ToolTip.Tip="{Binding UsageDetailTip}">
-                        <Path Data="{StaticResource icon-usage}"
-                              Stroke="{DynamicResource dsw-alias-label-secondary}"
-                              StrokeThickness="1.5"
-                              StrokeLineCap="Round"
-                              Width="14"
-                              Height="14"
-                              Stretch="None"
-                              VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding UsageText}"
+                        </Button>
+                        <Button Classes="footer-icon"
+                                IsEnabled="False"
+                                ToolTip.Tip="{x:Static services:Copy.ShareUnavailable}">
+                          <Path Data="{StaticResource icon-share}"
+                                Stroke="{Binding $parent[Button].Foreground}"
+                                StrokeThickness="1.5"
+                                StrokeLineCap="Round"
+                                StrokeJoin="Round"
+                                Width="14"
+                                Height="14"
+                                Stretch="None" />
+                        </Button>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="4"
+                                    IsVisible="{Binding HasUsage}"
+                                    ToolTip.Tip="{Binding UsageDetailTip}">
+                          <Path Data="{StaticResource icon-usage}"
+                                Stroke="{DynamicResource dsw-alias-label-secondary}"
+                                StrokeThickness="1.5"
+                                StrokeLineCap="Round"
+                                Width="14"
+                                Height="14"
+                                Stretch="None"
+                                VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding UsageText}"
+                                     FontSize="12"
+                                     LineHeight="18"
+                                     Foreground="{DynamicResource dsw-alias-label-secondary}"
+                                     VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding TimeText}"
                                    FontSize="12"
                                    LineHeight="18"
-                                   Foreground="{DynamicResource dsw-alias-label-secondary}"
+                                   Foreground="{DynamicResource dsw-alias-label-caption}"
+                                   Margin="4,0,0,0"
                                    VerticalAlignment="Center" />
                       </StackPanel>
-                      <TextBlock Text="{Binding TimeText}"
-                                 FontSize="12"
-                                 LineHeight="18"
-                                 Foreground="{DynamicResource dsw-alias-label-caption}"
-                                 Margin="8,0,0,0"
-                                 VerticalAlignment="Center" />
-                    </StackPanel>
+                    </Grid>
                   </StackPanel>
                 </Grid>
               </DataTemplate>
@@ -388,7 +380,7 @@
     </Grid>
 
     <!-- docked 输入卡（空态时由 HeroView 承载） -->
-    <StackPanel Grid.Row="2"
+    <StackPanel Grid.Row="1"
                 IsVisible="{Binding !IsEmpty}"
                 HorizontalAlignment="Center"
                 Spacing="6"

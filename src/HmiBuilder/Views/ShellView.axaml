@@ -17,25 +17,36 @@
       </Border>
 
       <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
-        <!-- 顶部视图切换 tab：对话 / 轨迹（设置页隐藏） -->
+        <!-- 统一页头（44px）：左侧当前会话标题 + 右侧对话/轨迹切换（设置页整体隐藏） -->
         <Border Grid.Row="0"
-                Height="40"
-                Padding="20,0,0,0"
+                Height="44"
+                Padding="20,0,20,0"
                 IsVisible="{Binding IsConversationView}"
                 BorderBrush="{DynamicResource dsw-alias-border-l3}"
                 BorderThickness="0,0,0,0.5">
-          <StackPanel Orientation="Horizontal" Spacing="4">
-            <Button Classes="trace-tab" Classes.active="{Binding IsChatActive}"
-                    Command="{Binding ShowChatCommand}"
-                    ToolTip.Tip="{x:Static services:Copy.Conversation}">
-              <TextBlock Text="{x:Static services:Copy.Conversation}" />
-            </Button>
-            <Button Classes="trace-tab" Classes.active="{Binding IsTraceActive}"
-                    Command="{Binding ShowTraceCommand}"
-                    ToolTip.Tip="{x:Static services:Copy.Trace}">
-              <TextBlock Text="{x:Static services:Copy.Trace}" />
-            </Button>
-          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <!-- 标题与切换同处一行，消除双重页头；Chat 为 T04 起常驻非空 -->
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Chat.HeaderTitle}"
+                       FontSize="14"
+                       LineHeight="20"
+                       FontWeight="Medium"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,0,12,0" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <Button Classes="trace-tab" Classes.active="{Binding IsChatActive}"
+                      Command="{Binding ShowChatCommand}"
+                      ToolTip.Tip="{x:Static services:Copy.Conversation}">
+                <TextBlock Text="{x:Static services:Copy.Conversation}" />
+              </Button>
+              <Button Classes="trace-tab" Classes.active="{Binding IsTraceActive}"
+                      Command="{Binding ShowTraceCommand}"
+                      ToolTip.Tip="{x:Static services:Copy.Trace}">
+                <TextBlock Text="{x:Static services:Copy.Trace}" />
+              </Button>
+            </StackPanel>
+          </Grid>
         </Border>
 
         <Border Grid.Row="1"
