@@ -1,0 +1,23 @@
+{
+  "id": "hmi.ui.trend-chart",
+  "version": "0.1.0",
+  "displayName": "趋势图",
+  "description": "订阅实时点位，缓存历史值并绘制趋势曲线。",
+  "capabilities": [
+    "趋势",
+    "曲线",
+    "历史",
+    "scada"
+  ],
+  "dependencies": [
+    "hmi.core.contracts"
+  ],
+  "parameterSchema": "{\"type\":\"object\",\"properties\":{\"windowSeconds\":{\"type\":\"integer\",\"description\":\"时间窗口（秒）\"}}}",
+  "topicContracts": [
+    {
+      "pattern": "device.modbus.*.*",
+      "direction": "Consumer",
+      "contractType": "DshUiClone.Core.Hmi.Contracts.IRealtimePoint"
+    }
+  ]
+}

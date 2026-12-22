@@ -162,6 +162,29 @@ public interface IVisionResult : IHmiData
     string? Measurements { get; }
 }
 
+/// <summary>
+/// 设备台账：设备的运行累计统计（运行小时、启停次数、故障次数、保养倒计时）。
+/// 用于 SCADA 场景的设备管理（如 PumpScada 的「设备台账」能力）。
+/// 与 <see cref="IDeviceStatus"/>（实时状态）互补：前者是累计统计，后者是当前状态。
+/// </summary>
+public interface IEquipmentLedger : IHmiData
+{
+    /// <summary>设备标识（如「pump.1」「tank.3」）。</summary>
+    string DeviceId { get; }
+
+    /// <summary>累计运行小时数。</summary>
+    double RunningHours { get; }
+
+    /// <summary>累计启停次数。</summary>
+    long StartStopCount { get; }
+
+    /// <summary>累计故障次数。</summary>
+    long FaultCount { get; }
+
+    /// <summary>下次保养剩余小时数（如 2000h 保养倒计时）。</summary>
+    double MaintenanceRemainingHours { get; }
+}
+
 /// <summary>点位值类型。</summary>
 public enum HmiValueKind
 {

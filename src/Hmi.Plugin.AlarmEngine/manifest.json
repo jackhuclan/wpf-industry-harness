@@ -1,0 +1,28 @@
+{
+  "id": "hmi.logic.alarm-engine",
+  "version": "0.1.0",
+  "displayName": "报警引擎",
+  "description": "订阅实时点位，按阈值规则产生报警事件（四级阈值 + 死区 + 确认/抑制）。",
+  "capabilities": [
+    "报警",
+    "告警",
+    "scada",
+    "阈值"
+  ],
+  "dependencies": [
+    "hmi.core.contracts"
+  ],
+  "parameterSchema": "{\"type\":\"object\",\"properties\":{\"rules\":{\"type\":\"string\",\"description\":\"报警规则 JSON 文件路径\"}}}",
+  "topicContracts": [
+    {
+      "pattern": "device.modbus.*.*",
+      "direction": "Consumer",
+      "contractType": "DshUiClone.Core.Hmi.Contracts.IRealtimePoint"
+    },
+    {
+      "pattern": "alarm.*",
+      "direction": "Producer",
+      "contractType": "DshUiClone.Core.Hmi.Contracts.IAlarmEvent"
+    }
+  ]
+}
