@@ -41,11 +41,14 @@ src/
   DshUiClone.Core/               # 契约层（零 UI 依赖）
     Abstractions/ Models/ Events/ Errors/ Mock/ DeepSeek/ Hmi/
   DshUiClone/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
+  DshUiClone.Host/               # HMI 宿主骨架（Avalonia 壳 + PluginLoader + Styles 工业主题）
+  Hmi.Plugin.*/                  # HMI 插件（每个插件 = NuGet 包五件套，见 §6.1）
 tests/
   DshUiClone.Tests/              # xunit.v3 测试（Core/ Headless/ Static/ Support/）
+artifacts/                       # 打包产物（*.nupkg，不入库，见 .gitignore）
 ```
 
-**依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL + Agent Framework 包）`。
+**依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL + Agent Framework 包）`。插件工程 `Hmi.Plugin.* → DshUiClone.Core`；宿主 `DshUiClone.Host → DshUiClone.Core`。
 
 **Hmi 子命名空间**（通用上位机 Agent 地基，`DshUiClone.Core.Hmi.*`）：
 - `Hmi.Contracts` — 核心数据契约（强类型 interface + 枚举）
@@ -81,6 +84,7 @@ tests/
    - 装配代码零逻辑（声明式 `AddPlugin<...>`）；
    - 插件 = NuGet 包 = 五件套（代码 + manifest + README + 默认配置 + 契约声明）；
    - V1 只做 SCADA 类，视觉放二期（独立 DAG 引擎）。
+6. **插件发布强制验证**：每个插件新增/改动后，必须完成「打包 → 发布到私有源 → 真实拉包」三步骤（见 §6.1），未完成验证的插件不视为可用。
 
 ---
 
@@ -114,11 +118,45 @@ dotnet run --project tests/DshUiClone.Tests -c Release
 
 ---
 
+## 6.1 插件打包 / 发布 / 拉包验证（每个插件强制）
+
+> 每个 HMI 插件（`src/Hmi.Plugin.*`）在「新增或改动」后，都必须完成下面的**完整验证闭环**，缺一不可。这是插件进入可用状态的前提，不是可选步骤。
+
+**验证闭环三步骤：**
+
+1. **打包**：把插件工程打成 `.nupkg` 包。
+   ```bash
+   dotnet pack src/Hmi.Plugin.<Name>/Hmi.Plugin.<Name>.csproj -c Release -o artifacts/
+   ```
+   - 必须确认 `.nupkg` 内包含五件套：代码（`lib/*/Hmi.Plugin.<Name>.dll`）+ `manifest.json`（内嵌或作为 content）+ README + 默认配置 + 契约声明。
+   - manifest.json 的 `id` 必须与 `IPluginBootstrapper.PluginId` 一致。
+
+2. **发布到私有源**：用 API Key 推送 `.nupkg` 到私有源（`http://localhost:5000/v3/index.json`）。
+   ```bash
+   dotnet nuget push artifacts/Hmi.Plugin.<Name>.<Version>.nupkg \
+     --api-key <key> --source http://localhost:5000/v3/index.json
+   ```
+   - **API Key 不得写进命令历史/源码/仓库**；从 `nuget.sources.json`（已 gitignore）或环境变量读取。
+   - 发布后确认私有源能查询到该包（`/v3/search?q=<id>` 返回结果）。
+
+3. **真实拉包**：用 `NuGetPluginResolver` 从私有源真实拉取该包并装配，验证「源 → 落地 plugins 目录 → 提取 manifest → 装配」闭环。
+   - 走 `NuGetSourceConfigLoader.Load()` 读取私有源配置（含凭据）。
+   - 拉取成功后，`ResolvedPlugin.Manifest.Id` 与插件 ID 一致，`.nupkg` 落地目标目录。
+
+**验证产物与回报：**
+
+- 报告 `.nupkg` 的绝对路径、字节数、包内文件清单。
+- 报告私有源查询结果（是否可见该包及版本）。
+- 报告真实拉包是否成功、落地路径、manifest 校验结果。
+- 三步骤全部成功，该插件才算「已发布可用」；任一失败则回退修复，不视为完成。
+
+---
+
 ## 7. 提交与协作规则
 
 - **阶段完成即提交推送（强制）**：每完成一个实施阶段（见 `docs/ROADMAP-HMI-AGENT.md` 的阶段划分，或任务列表中每个独立阶段），**立即**将本阶段所有变更 `git commit` 并 `git push` 到当前分支。提交信息须明确标注对应阶段（如 `阶段0：HMI 地基契约 + 事件总线`）。**只有 commit + push 都成功，该阶段才算完成**；禁止攒到全部阶段结束后再统一提交/推送。
 - **小步提交**：阶段内一个逻辑变更一个 commit，提交信息说明「做了什么 + 为什么」。
-- **不提交**：`bin/ obj/ .vs/ *.user logs/ secrets.json`（已在 `.gitignore`）。
+- **不提交**：`bin/ obj/ .vs/ *.user logs/ secrets.json artifacts/`（已在 `.gitignore`）。
 - **不改动自动生成物**：`obj/`、`bin/`、`TestResults/` 不纳入版本。
 - **文档同步**：功能改动若影响架构/契约，同步更新对应 `docs/` 文档；新增决策记录到 `ARCHITECTURE-HMI-AGENT.md` 决策表。
 - **回报验证结果**：完成任务后，报告 `dotnet build` / `dotnet test` 的实际结果（含通过/失败数），而非口头声称「已通过」。

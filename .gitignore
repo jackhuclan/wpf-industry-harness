@@ -8,6 +8,7 @@ logs/
 TestResults/
 *.binlog
 .DS_Store
+artifacts/
 
 # WorkBuddy 本地工作数据
 .workbuddy/
