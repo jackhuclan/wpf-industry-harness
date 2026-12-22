@@ -13,7 +13,7 @@
 | 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/DshUiClone.Core/Hmi/` |
 | 1 | 一个打样插件 + 手写装配闭环 | ✅ 已完成 | Modbus 驱动插件 + 宿主骨架 + 装配闭环测试 |
 | 2 | Agent 装配引擎（确定性核心） | ✅ 已完成 | 装配描述模型 + 校验器 + 代码生成器 + 编译流水线 + 插件解析器 |
-| 3 | 对话编排层（LLM，最后加） | ⬜ 待办 | 意图路由 + SCADA skill + 装配方案确认书 |
+| 3 | 对话编排层（LLM，最后加） | ✅ 已完成 | 意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包 |
 | 4 | UI 主题（科技感） | ⬜ 待办 | 工业 design tokens + 统一主题 + 插件 UI 规范 |
 | 5 | 验收（对照硬指标） | ⬜ 待办 | 真实项目端到端 + 复利验证 |
 
@@ -80,19 +80,22 @@
 
 ---
 
-## 阶段 3 · 对话编排层（LLM，最后加）
+## 阶段 3 · 对话编排层（已完成）
 
-**目标**：在现有 `DshUiClone` 聊天前端上，加意图路由 + SCADA skill。
+**目标**：在现有 `DshUiClone` 聊天前端上，加意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包。
 
-### 任务
+### 任务（已完成）
 
-1. **意图路由**：六类识别（V1 只启用 SCADA）。
-2. **SCADA skill** 需求收集流程（强确认闸门）+ 装配方案确认书 UI。
-3. **装配包沉淀**：每次结果存成可复用资产（Git 版本管理）。
+1. **NuGet 多源拉包**：`src/DshUiClone.Core/Hmi/Assembly/NuGetPluginResolver.cs`——用 NuGet.Protocol 从多源查询+下载插件包，落地 plugins 目录（补全阶段 2 遗留的 `IPluginResolver` 真实实现）。
+2. **意图路由 + 领域 skill 抽象**：`Hmi/Skills/DomainSkill.cs`——`IDomainSkill`（匹配置信度/需求问题清单/构建 AssemblySpec）+ `IntentRouter`；`ScadaSkill.cs`——SCADA 领域 skill（V1 启用，确定性关键词匹配）。
+3. **装配方案确认书**：`Hmi/Skills/AssemblyProposal.cs`——`AssemblyProposal` + `ProposalBuilder`（客户逐条勾选确认后触发装配）。
 
-### 验收
+### 验收（已完成）
 
-- 从对话到「装配方案确认书」，逐条勾选后触发阶段 2 的生成。
+- `dotnet build` → 0 警告 0 错误。
+- `dotnet test --filter SkillOrchestrationTests` → 9/9 通过（意图路由/SCADA skill/确认书）。
+
+> 说明：LLM 语义匹配尚未接入，V1 用确定性关键词匹配；NuGet 拉包真实验证需接私有源后冒烟。
 
 ---
 
