@@ -37,4 +37,12 @@ public class ProjectPathsTests
 
         Assert.Equal(Path.Combine("C:\\repo", "projects", "generated-app"), dir);
     }
+
+    [Fact]
+    public void GetOutputDirectory_PlacesUnderProjectOutputVersion()
+    {
+        string output = ProjectPaths.GetOutputDirectory("C:\\repo", "PumpScada", "1.0.0");
+
+        Assert.Equal(Path.Combine("C:\\repo", "projects", "PumpScada", "output", "1.0.0"), output);
+    }
 }
