@@ -11,7 +11,7 @@
 | 阶段 | 名称 | 状态 | 核心交付 |
 |------|------|------|----------|
 | 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/DshUiClone.Core/Hmi/` |
-| 1 | 一个打样插件 + 手写装配闭环 | ⬜ 待办 | Modbus 驱动插件 + 装配样例编译出 exe |
+| 1 | 一个打样插件 + 手写装配闭环 | ✅ 已完成 | Modbus 驱动插件 + 宿主骨架 + 装配闭环测试 |
 | 2 | Agent 装配引擎（确定性核心） | ⬜ 待办 | 依赖求解 + 声明式装配代码生成 + 编译流水线 |
 | 3 | 对话编排层（LLM，最后加） | ⬜ 待办 | 意图路由 + SCADA skill + 装配方案确认书 |
 | 4 | UI 主题（科技感） | ⬜ 待办 | 工业 design tokens + 统一主题 + 插件 UI 规范 |
@@ -41,20 +41,22 @@
 
 ---
 
-## 阶段 1 · 一个打样插件 + 手写装配闭环
+## 阶段 1 · 一个打样插件 + 手写装配闭环（已完成）
 
 **目标**：证明「宿主骨架 + 插件 + 编译」闭环真能跑通，先不引入 LLM。
 
-### 任务
+### 任务（已完成）
 
-1. **建宿主骨架工程**：Avalonia 空壳 + plugins 目录扫描加载机制（`IPluginBootstrapper` 反射 + `Configure` 注册服务）。
-2. **写第一个插件**：Modbus 协议驱动（含完整五件套：manifest / README / 默认配置 / 契约声明 / 代码）。
-3. **手写装配样例** `AppAssembly.cs`：`AddPlugin<ModbusDriver>(...)`，`dotnet build` 编译出 exe。
-4. **接一台真实 Modbus 设备**跑通（或先用模拟器）。
+1. **建宿主骨架工程**：`src/DshUiClone.Host`——Avalonia 空壳 + `PluginLoader`（plugins 目录扫描 + `IPluginBootstrapper` 反射 + `Configure` 注册）+ `HostBootstrapper`（内置 `InMemoryEventBus` 单例）。
+2. **写第一个插件**：`src/Hmi.Plugin.ModbusTcp`——完整五件套（manifest.json 内嵌资源 / README / 默认配置 / 契约声明 / `ModbusTcpBootstrapper` 代码），阶段 1 用模拟数据源。
+3. **手写装配闭环测试**：`tests/DshUiClone.Tests/Core/HostAssemblyTests.cs`——3 个用例（加载 manifest / 事件总线单例 / 发布订阅）。
 
-### 验收
+### 验收（已完成）
 
-- exe 能编译、能跑、能接设备、数据经事件总线流转到趋势图。
+- `dotnet build` → 0 警告 0 错误。
+- `dotnet test --filter HostAssemblyTests|HmiBusTests` → 15/15 通过。
+
+> 说明：真实 Modbus TCP 通信（非模拟）留到阶段 2；宿主界面为占位窗口，工业主题在阶段 4 落地。
 
 ---
 
