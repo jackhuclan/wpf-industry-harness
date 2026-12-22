@@ -11,8 +11,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\DshUiClone.Core\DshUiClone.Core.csproj" />
+    <!-- 运行时契约（Contracts/Bus/Plugins）来自 DshUiClone.Core 的 NuGet 包，复制后 dotnet restore 从私有源拉取。 -->
+    <PackageReference Include="DshUiClone.Core" />
   </ItemGroup>
 </Project>

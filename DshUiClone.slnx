@@ -17,10 +17,6 @@
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>
-    <Project Path="src/DshUiClone.Host/DshUiClone.Host.csproj">
-      <Platform Solution="*|x64" Project="Any CPU" />
-      <Platform Solution="*|x86" Project="Any CPU" />
-    </Project>
     <Project Path="src/Hmi.Plugin.ModbusTcp/Hmi.Plugin.ModbusTcp.csproj">
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />

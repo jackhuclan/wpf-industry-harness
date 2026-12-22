@@ -20,6 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DshUiClone.Core\DshUiClone.Core.csproj" />
     <ProjectReference Include="..\..\src\DshUiClone\DshUiClone.csproj" />
-    <ProjectReference Include="..\..\src\DshUiClone.Host\DshUiClone.Host.csproj" />
+    <ProjectReference Include="..\..\templates\host-skeleton\Host.csproj" />
   </ItemGroup>
 </Project>

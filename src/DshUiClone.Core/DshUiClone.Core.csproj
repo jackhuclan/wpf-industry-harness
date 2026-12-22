@@ -1,12 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>DshUiClone.Core</RootNamespace>
+    <AssemblyName>DshUiClone.Core</AssemblyName>
+    <!-- NuGet 打包元数据：运行时契约（Contracts/Bus/Plugins）供宿主模板 + 插件引用。 -->
+    <PackageId>DshUiClone.Core</PackageId>
+    <Description>通用上位机 Agent 核心契约库：数据契约 + 事件总线 + 插件五件套接口。</Description>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Agents.AI" />
     <PackageReference Include="Microsoft.Agents.AI.OpenAI" />
     <PackageReference Include="NuGet.Protocol" />
     <PackageReference Include="NuGet.Packaging" />
   </ItemGroup>
-  <PropertyGroup>
-    <RootNamespace>DshUiClone.Core</RootNamespace>
-    <AssemblyName>DshUiClone.Core</AssemblyName>
-  </PropertyGroup>
 </Project>

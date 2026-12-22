@@ -9,7 +9,7 @@ namespace DshUiClone.Tests.Static;
 /// </summary>
 public class HmiThemeGuardTests
 {
-    private const string Root = "src/DshUiClone.Host";
+    private const string Root = "templates/host-skeleton";
 
     private static string FindRepoRoot()
     {
