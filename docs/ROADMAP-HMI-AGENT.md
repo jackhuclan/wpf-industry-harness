@@ -1,0 +1,125 @@
+# 通用上位机 Agent —— 分期施工计划
+
+- 依据：`docs/ARCHITECTURE-HMI-AGENT.md`（决策 D1–D25）。
+- 原则：**克制**（V1 只做一类）、**确定性**（LLM 不碰代码）、**复利**（装配包沉淀）。
+- 状态：阶段 0 已落地；阶段 1 起为待办。
+
+---
+
+## 总览
+
+| 阶段 | 名称 | 状态 | 核心交付 |
+|------|------|------|----------|
+| 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/DshUiClone.Core/Hmi/` |
+| 1 | 一个打样插件 + 手写装配闭环 | ⬜ 待办 | Modbus 驱动插件 + 装配样例编译出 exe |
+| 2 | Agent 装配引擎（确定性核心） | ⬜ 待办 | 依赖求解 + 声明式装配代码生成 + 编译流水线 |
+| 3 | 对话编排层（LLM，最后加） | ⬜ 待办 | 意图路由 + SCADA skill + 装配方案确认书 |
+| 4 | UI 主题（科技感） | ⬜ 待办 | 工业 design tokens + 统一主题 + 插件 UI 规范 |
+| 5 | 验收（对照硬指标） | ⬜ 待办 | 真实项目端到端 + 复利验证 |
+
+> ⚠️ **顺序铁律**：阶段 1（手写装配跑通）必须在阶段 2/3（自动化）之前。先证明「宿主骨架 + 插件 + 编译」这条路本身通，再谈让 Agent 来做，否则会同时调试两条未知链路。
+
+---
+
+## 阶段 0 · 地基（已完成）
+
+### 交付清单
+
+| 文件 | 说明 |
+|------|------|
+| `src/DshUiClone.Core/Hmi/Contracts/HmiContracts.cs` | 核心数据契约：`IHmiData` + 7 个强类型接口 + 7 个枚举 + `HmiContractHelper` |
+| `src/DshUiClone.Core/Hmi/Bus/TopicNames.cs` | topic 命名规范 + `TopicMatcher` 通配符匹配 |
+| `src/DshUiClone.Core/Hmi/Bus/IEventBus.cs` | 事件总线接口（含 `FindDanglingSubscriptions` 连接校验） |
+| `src/DshUiClone.Core/Hmi/Bus/InMemoryEventBus.cs` | 进程内线程安全实现 |
+| `src/DshUiClone.Core/Hmi/Plugins/PluginContracts.cs` | 插件五件套：`IPluginBootstrapper` / `IPluginManifest` / `ITopicContract` / `PluginManifest` / `TopicContract` |
+| `tests/DshUiClone.Tests/Core/HmiBusTests.cs` | 12 个单测（topic 路由 / 发布订阅 / 取消订阅 / 悬空检测 / manifest 往返 / 归一化） |
+
+### 验收
+
+- `dotnet build` → 0 警告 0 错误。
+- `dotnet test --filter HmiBusTests` → 12/12 通过。
+
+---
+
+## 阶段 1 · 一个打样插件 + 手写装配闭环
+
+**目标**：证明「宿主骨架 + 插件 + 编译」闭环真能跑通，先不引入 LLM。
+
+### 任务
+
+1. **建宿主骨架工程**：Avalonia 空壳 + plugins 目录扫描加载机制（`IPluginBootstrapper` 反射 + `Configure` 注册服务）。
+2. **写第一个插件**：Modbus 协议驱动（含完整五件套：manifest / README / 默认配置 / 契约声明 / 代码）。
+3. **手写装配样例** `AppAssembly.cs`：`AddPlugin<ModbusDriver>(...)`，`dotnet build` 编译出 exe。
+4. **接一台真实 Modbus 设备**跑通（或先用模拟器）。
+
+### 验收
+
+- exe 能编译、能跑、能接设备、数据经事件总线流转到趋势图。
+
+---
+
+## 阶段 2 · Agent 装配引擎（确定性核心）
+
+**目标**：把「手写装配」升级为「确定性生成」，LLM 仍不介入。
+
+### 任务
+
+1. **依赖求解器**：从 manifest 拉依赖 → `NuGet.Protocol` 多源下载 → 落地 plugins 目录。
+2. **声明式装配代码生成器**：schema → `AddPlugin<...>` 模板，强校验，偏离模板即报错。
+3. **编译流水线**：`dotnet restore/build`，失败自动定位（而不是靠 LLM 猜）。
+
+### 验收
+
+- 给定一份 schema，自动产出可编译的装配工程。
+
+---
+
+## 阶段 3 · 对话编排层（LLM，最后加）
+
+**目标**：在现有 `DshUiClone` 聊天前端上，加意图路由 + SCADA skill。
+
+### 任务
+
+1. **意图路由**：六类识别（V1 只启用 SCADA）。
+2. **SCADA skill** 需求收集流程（强确认闸门）+ 装配方案确认书 UI。
+3. **装配包沉淀**：每次结果存成可复用资产（Git 版本管理）。
+
+### 验收
+
+- 从对话到「装配方案确认书」，逐条勾选后触发阶段 2 的生成。
+
+---
+
+## 阶段 4 · UI 主题（科技感）
+
+**目标**：稳定、统一、专业的工业界面，不追求惊艳。
+
+### 任务
+
+1. 提炼工业 design tokens（深色、等宽数字、状态色、细线描边）。
+2. 统一主题应用到宿主骨架。
+3. 插件 UI 组件规范：插件只提供内容控件，继承宿主主题。
+
+### 验收
+
+- 任意插件拼出的界面风格统一、专业、不出错。
+
+---
+
+## 阶段 5 · 验收（对照硬指标）
+
+两个硬指标：
+
+1. **端到端可用**：一个真实的 SCADA 类需求，从对话到 exe 落地 ≤ 半天，exe 能编译、能跑、能接真设备、界面统一专业。
+2. **复利**：第 2 个同类项目交付时间 ≤ 第 1 个的 50%。
+
+---
+
+## 遗留风险清单（诚实告知）
+
+1. **代码生成的可编译性**——已用「声明式零逻辑 + 骨架强校验」收敛，但仍是最大风险，需阶段 2 的失败定位机制兜底。
+2. **核心数据契约一旦定错，返工成本极高**——全项目真正的地基，需持续评审。
+3. **视觉检测的 DAG 执行引擎**——二期工作量可能等于再造一个核心。
+4. **私有 NuGet 源运维**——BaGet 虽轻，但仍是额外运维项。
+5. **「科技感」不可量化**——已用「统一主题 + tokens + Agent 不碰 UI」保证稳定复现，但审美上限取决于设计资源投入。
+6. **LLM 幻觉导致错误装配**——已用「强确认闸门 + 确认书 + LLM 不碰代码」缓解，但无法 100% 消除，需保留人工复核入口。

@@ -13,7 +13,9 @@
 | [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | 实现说明与自验记录（T01–T05） |
 | [`docs/QA-REPORT.md`](docs/QA-REPORT.md) | QA 验证报告 |
 | [`docs/参考规范-ddd-wpf-hmi.md`](docs/参考规范-ddd-wpf-hmi.md) | 参考仓库 `ddd-wpf-hmi` 工程管理规范证据提取 |
-| [`docs/class-diagram.mermaid`](docs/class-diagram.mermaid) | 类图（Core 契约/实现 + App VM/服务） |
+| [`docs/ARCHITECTURE-HMI-AGENT.md`](docs/ARCHITECTURE-HMI-AGENT.md) | 通用上位机 Agent 系统架构设计（决策 D1–D25） |
+| [`docs/ROADMAP-HMI-AGENT.md`](docs/ROADMAP-HMI-AGENT.md) | 通用上位机 Agent 分期施工计划（阶段 0–5） |
+| [`class-diagram.mermaid`](docs/class-diagram.mermaid) | 类图（Core 契约/实现 + App VM/服务） |
 | [`docs/sequence-diagram.mermaid`](docs/sequence-diagram.mermaid) | 时序图（C1–C6） |
 | [`docs/archive/ARCHITECTURE-web-superseded.md`](docs/archive/ARCHITECTURE-web-superseded.md) | 旧 Web 版架构（已归档，仅存档，勿照其实现） |
 
