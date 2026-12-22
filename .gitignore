@@ -17,3 +17,4 @@ secrets.json
 *.secret
 .env
 appsettings.*.local.json
+nuget.sources.json

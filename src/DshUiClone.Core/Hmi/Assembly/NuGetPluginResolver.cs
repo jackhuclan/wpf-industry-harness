@@ -8,6 +8,12 @@ using NuGet.Protocol.Core.Types;
 namespace DshUiClone.Core.Hmi.Assembly;
 
 /// <summary>
+/// NuGet 源配置：源地址 + 可选 API Key（私有源凭据）。
+/// 凭据不硬编码、不入源码，由调用方从环境变量/本地配置注入。
+/// </summary>
+public sealed record NuGetSourceConfig(string SourceUrl, string? ApiKey = null);
+
+/// <summary>
 /// NuGet 多源插件解析器（决策 D21/D22/D23）：从多个可配置的 NuGet 源
 /// （默认 api.nuget.org + 用户自定义私有源）查询并下载插件包，落地 plugins 目录。
 ///
@@ -16,7 +22,7 @@ namespace DshUiClone.Core.Hmi.Assembly;
 /// </summary>
 public sealed class NuGetPluginResolver : IPluginResolver
 {
-    private readonly IReadOnlyList<string> _sources;
+    private readonly IReadOnlyList<NuGetSourceConfig> _sources;
     private readonly string _targetDirectory;
     private readonly ILogger _logger;
     private readonly ConcurrentDictionary<string, PackageSource> _sourceCache = new();
@@ -24,14 +30,22 @@ public sealed class NuGetPluginResolver : IPluginResolver
     /// <summary>
     /// 构造 NuGet 解析器。
     /// </summary>
-    /// <param name="sources">NuGet 源地址列表（如 https://api.nuget.org/v3/index.json）。为空则用默认源。</param>
+    /// <param name="sources">NuGet 源配置列表。为空则用默认公共源。</param>
     /// <param name="targetDirectory">插件包落地目录（plugins 目录）。</param>
     /// <param name="logger">日志器（可选）。</param>
-    public NuGetPluginResolver(IEnumerable<string>? sources, string targetDirectory, ILogger? logger = null)
+    public NuGetPluginResolver(IEnumerable<NuGetSourceConfig>? sources, string targetDirectory, ILogger? logger = null)
     {
-        _sources = sources?.ToList() ?? [NuGetConstants.V3FeedUrl];
+        _sources = sources?.ToList() ?? [new NuGetSourceConfig(NuGetConstants.V3FeedUrl)];
         _targetDirectory = targetDirectory;
         _logger = logger ?? NullLogger.Instance;
+    }
+
+    /// <summary>
+    /// 兼容旧构造：仅源地址（无凭据）。
+    /// </summary>
+    public NuGetPluginResolver(IEnumerable<string>? sources, string targetDirectory, ILogger? logger = null)
+        : this(sources?.Select(s => new NuGetSourceConfig(s)), targetDirectory, logger)
+    {
     }
 
     /// <inheritdoc />
@@ -39,9 +53,28 @@ public sealed class NuGetPluginResolver : IPluginResolver
     {
         Directory.CreateDirectory(_targetDirectory);
 
-        foreach (string sourceUrl in _sources)
+        foreach (NuGetSourceConfig sourceConfig in _sources)
         {
-            PackageSource source = _sourceCache.GetOrAdd(sourceUrl, static url => new PackageSource(url));
+            PackageSource source = _sourceCache.GetOrAdd(sourceConfig.SourceUrl, static url => new PackageSource(url));
+
+            // 本机/内网私有源常用 HTTP（如 localhost:5000），NuGet 默认要求 HTTPS，
+            // 对 HTTP 源显式放行（仅限明确配置的私有源）。
+            if (sourceConfig.SourceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            {
+                source.AllowInsecureConnections = true;
+            }
+
+            // 私有源凭据：API Key 作为用户名 + 密码（BaGet/NuGet.Server 常用约定）。
+            if (!string.IsNullOrEmpty(sourceConfig.ApiKey))
+            {
+                source.Credentials = new PackageSourceCredential(
+                    sourceConfig.SourceUrl,
+                    "apiKey",
+                    sourceConfig.ApiKey,
+                    isPasswordClearText: true,
+                    validAuthenticationTypesText: null);
+            }
+
             SourceRepository repository = Repository.Factory.GetCoreV3(source);
 
             ResolvedPlugin? resolved = await TryResolveFromSourceAsync(repository, pluginId, cancellationToken);
