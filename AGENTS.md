@@ -135,14 +135,15 @@ dotnet run --project tests/DshUiClone.Tests -c Release
    ```bash
    dotnet pack src/Hmi.Plugin.<Name>/Hmi.Plugin.<Name>.csproj -c Release -o artifacts/
    ```
-   - 必须确认 `.nupkg` 内包含五件套：代码（`lib/*/Hmi.Plugin.<Name>.dll`）+ `manifest.json`（内嵌或作为 content）+ README + 默认配置 + 契约声明。
-   - manifest.json 的 `id` 必须与 `IPluginBootstrapper.PluginId` 一致。
+   - 包名（PackageId）统一用 manifest 的 `id`（如 `hmi.driver.modbus-tcp`），与 `IPluginBootstrapper.PluginId` 三者一致，保证「查包 → 下载 → 读 manifest → 装配」闭环无歧义。
+   - 必须确认 `.nupkg` 内包含五件套：代码（`lib/*/<AssemblyName>.dll`）+ `manifest.json`（内嵌或作为 content）+ README + 默认配置 + 契约声明。
 
 2. **发布到私有源**：用 API Key 推送 `.nupkg` 到私有源（`http://localhost:5000/v3/index.json`）。
    ```bash
-   dotnet nuget push artifacts/Hmi.Plugin.<Name>.<Version>.nupkg \
+   dotnet nuget push artifacts/<PackageId>.<Version>.nupkg \
      --api-key <key> --source http://localhost:5000/v3/index.json
    ```
+   - `<PackageId>` 即 manifest 的 `id`（如 `hmi.driver.modbus-tcp`），`<Version>` 为版本号。
    - **API Key 不得写进命令历史/源码/仓库**；从 `nuget.sources.json`（已 gitignore）或环境变量读取。
    - 发布后确认私有源能查询到该包（`/v3/search?q=<id>` 返回结果）。
 
