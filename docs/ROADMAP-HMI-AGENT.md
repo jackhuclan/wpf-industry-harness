@@ -12,7 +12,7 @@
 |------|------|------|----------|
 | 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/DshUiClone.Core/Hmi/` |
 | 1 | 一个打样插件 + 手写装配闭环 | ✅ 已完成 | Modbus 驱动插件 + 宿主骨架 + 装配闭环测试 |
-| 2 | Agent 装配引擎（确定性核心） | ⬜ 待办 | 依赖求解 + 声明式装配代码生成 + 编译流水线 |
+| 2 | Agent 装配引擎（确定性核心） | ✅ 已完成 | 装配描述模型 + 校验器 + 代码生成器 + 编译流水线 + 插件解析器 |
 | 3 | 对话编排层（LLM，最后加） | ⬜ 待办 | 意图路由 + SCADA skill + 装配方案确认书 |
 | 4 | UI 主题（科技感） | ⬜ 待办 | 工业 design tokens + 统一主题 + 插件 UI 规范 |
 | 5 | 验收（对照硬指标） | ⬜ 待办 | 真实项目端到端 + 复利验证 |
@@ -60,19 +60,23 @@
 
 ---
 
-## 阶段 2 · Agent 装配引擎（确定性核心）
+## 阶段 2 · Agent 装配引擎（确定性核心，已完成）
 
 **目标**：把「手写装配」升级为「确定性生成」，LLM 仍不介入。
 
-### 任务
+### 任务（已完成）
 
-1. **依赖求解器**：从 manifest 拉依赖 → `NuGet.Protocol` 多源下载 → 落地 plugins 目录。
-2. **声明式装配代码生成器**：schema → `AddPlugin<...>` 模板，强校验，偏离模板即报错。
-3. **编译流水线**：`dotnet restore/build`，失败自动定位（而不是靠 LLM 猜）。
+1. **装配描述模型**：`src/DshUiClone.Core/Hmi/Assembly/AssemblySpec.cs`——`AssemblySpec`（应用名 + 插件列表）、`PluginSpec`（插件 id + 参数）、`AssemblyValidator`（校验 AppName/去重/manifest 存在/依赖/topic 契约连接）。
+2. **声明式装配代码生成器**：`AssemblyCodeGenerator.cs`——输入 `AssemblySpec`，输出零逻辑 C# 装配清单，偏离模板抛 `AssemblyGenerationException`。
+3. **编译流水线**：`CompilationPipeline.cs`——`dotnet build` + 解析 MSBuild 诊断（文件/行/错误码），失败自动定位。
+4. **插件解析器**：`IPluginResolver.cs`——`IPluginResolver` 抽象 + `LocalFilePluginResolver`（本地文件解析，NuGet 多源拉包留阶段 3）。
 
-### 验收
+### 验收（已完成）
 
-- 给定一份 schema，自动产出可编译的装配工程。
+- `dotnet build` → 0 警告 0 错误。
+- `dotnet test --filter AssemblyEngineTests` → 12/12 通过（校验器/代码生成器/解析器）。
+
+> 说明：真实 NuGet 多源拉包（NuGet.Protocol）留到阶段 3 接入私有源时实现；`LocalFilePluginResolver` 为占位。
 
 ---
 

@@ -344,9 +344,11 @@ public class ArchitectureGuardTests
             string rel = Relative(file);
             string text = File.ReadAllText(file);
             bool isDeepSeekBackend = rel.StartsWith("src/DshUiClone.Core/DeepSeek/", StringComparison.Ordinal);
+            // 编译流水线（装配引擎）需启动 dotnet 进程，豁免 Process.Start。
+            bool isCompilationPipeline = rel == "src/DshUiClone.Core/Hmi/Assembly/CompilationPipeline.cs";
             foreach (string token in processTokens)
             {
-                if (text.Contains(token, StringComparison.Ordinal))
+                if (text.Contains(token, StringComparison.Ordinal) && !isCompilationPipeline)
                 {
                     violations.Add($"{rel} → {token}");
                 }
