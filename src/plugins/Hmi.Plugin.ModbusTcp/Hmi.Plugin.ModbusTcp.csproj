@@ -11,7 +11,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\DshUiClone.Core\DshUiClone.Core.csproj" />
+    <ProjectReference Include="..\..\DshUiClone.Core\DshUiClone.Core.csproj" />
   </ItemGroup>
   <!-- manifest.json 双用途：内嵌资源（PluginLoader 从 dll 读）+ 包内容（PackageArchiveReader 从 nupkg 读）。 -->
   <ItemGroup>

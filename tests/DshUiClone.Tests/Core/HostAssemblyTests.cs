@@ -15,11 +15,11 @@ public class HostAssemblyTests
     /// <summary>定位 Modbus 插件程序集（构建产物，与测试同目录树）。</summary>
     private static string FindModbusPluginAssembly()
     {
-        // 测试程序集在 tests/.../bin/Debug/net10.0/，插件在 projects/PumpScada/plugins/.../bin/。
+        // 测试程序集在 tests/.../bin/Debug/net10.0/，插件在 src/plugins/.../bin/。
         string? dir = AppContext.BaseDirectory;
         while (dir is not null)
         {
-            string candidate = Path.Combine(dir, "projects", "PumpScada", "plugins", "Hmi.Plugin.ModbusTcp", "bin");
+            string candidate = Path.Combine(dir, "src", "plugins", "Hmi.Plugin.ModbusTcp", "bin");
             if (Directory.Exists(candidate))
             {
                 string? dll = Directory.EnumerateFiles(candidate, "Hmi.Plugin.ModbusTcp.dll", SearchOption.AllDirectories)

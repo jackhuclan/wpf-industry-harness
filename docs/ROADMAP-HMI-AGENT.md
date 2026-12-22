@@ -48,7 +48,7 @@
 ### 任务（已完成）
 
 1. **建宿主骨架工程**：`src/DshUiClone.Host`——Avalonia 空壳 + `PluginLoader`（plugins 目录扫描 + `IPluginBootstrapper` 反射 + `Configure` 注册）+ `HostBootstrapper`（内置 `InMemoryEventBus` 单例）。
-2. **写第一个插件**：`src/Hmi.Plugin.ModbusTcp`——完整五件套（manifest.json 内嵌资源 / README / 默认配置 / 契约声明 / `ModbusTcpBootstrapper` 代码），阶段 1 用模拟数据源。
+2. **写第一个插件**：`src/plugins/Hmi.Plugin.ModbusTcp`——完整五件套（manifest.json 内嵌资源 / README / 默认配置 / 契约声明 / `ModbusTcpBootstrapper` 代码），阶段 1 用模拟数据源。
 3. **手写装配闭环测试**：`tests/DshUiClone.Tests/Core/HostAssemblyTests.cs`——3 个用例（加载 manifest / 事件总线单例 / 发布订阅）。
 
 ### 验收（已完成）
@@ -130,7 +130,7 @@
 
 ### 任务（已完成）
 
-1. **补齐 SCADA 核心插件**：`projects/PumpScada/plugins/Hmi.Plugin.AlarmEngine`（报警引擎，四级阈值 + 死区 + 确认/抑制，阶段 5 占位实现阈值判断）、`projects/PumpScada/plugins/Hmi.Plugin.TrendChart`（趋势图，订阅点位累积历史值）。
+1. **补齐 SCADA 核心插件**：`src/plugins/Hmi.Plugin.AlarmEngine`（报警引擎，四级阈值 + 死区 + 确认/抑制，阶段 5 占位实现阈值判断）、`src/plugins/Hmi.Plugin.TrendChart`（趋势图，订阅点位累积历史值）。
 2. **设备台账契约**：`HmiContracts.cs` 新增 `IEquipmentLedger`（运行小时/启停次数/故障次数/保养倒计时），覆盖 PumpScada 台账能力。
 3. **端到端打通测试**：`tests/DshUiClone.Tests/Core/EndToEndPumpScadaTests.cs`——以 PumpScada 需求文本走完整链路。
 

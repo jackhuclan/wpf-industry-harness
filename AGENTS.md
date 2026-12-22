@@ -41,6 +41,7 @@ src/
   DshUiClone.Core/               # 契约层（零 UI 依赖；含运行时契约 + 装配引擎 + skill）
     Abstractions/ Models/ Events/ Errors/ Mock/ DeepSeek/ Hmi/
   DshUiClone/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
+  plugins/                       # 通用能力插件（Hmi.Plugin.*，源码入库，可跨客户复用；见 §4 第 9 条）
 templates/
   host-skeleton/                 # 宿主骨架模板（独立维护，与 agent 工程分离，见 §4 第 8 条）
 tests/
@@ -97,7 +98,10 @@ projects/                        # 客户项目目录（插件源码入库；产
    - 每接一个客户项目，用 `DshUiClone.Core.Hmi.Assembly.ProjectPackager` 从 `templates/host-skeleton/` 复制一份到 `projects/{项目名称}/`，在该目录集成插件并 `dotnet publish` 打包 exe。
    - 运行时契约（`Contracts/Bus/Plugins`）由 **`DshUiClone.Core` NuGet 包**提供，宿主模板通过 `PackageReference` 引用（复制后 `dotnet restore` 从私有源拉取），**不得内嵌契约文件**（避免类型重复）。
    - 客户项目之间**互不干扰**（各自独立复制到独立目录）；打包过程**绝不修改** `templates/host-skeleton/` 里的原始骨架；模板目录不得残留 `bin/`、`obj/` 等构建产物。
-9. **客户定制插件归属（强制）**：针对特定客户需求开发的插件（如 PumpScada 的 Modbus 驱动、报警引擎、趋势图）**不属于 agent 项目**，应放在 `projects/{项目名称}/plugins/` 下（源码入库），而非 `src/`。通用能力插件（可跨客户复用）才考虑沉淀回 agent 项目。插件的 `ProjectReference` 指向 `DshUiClone.Core` 时须用正确的相对路径（`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
+9. **插件归属（强制）**：插件分两类，按「是否可跨客户复用」归类，**与插件 ID/命名是否含 `hmi` 前缀无关**（`hmi.*` 仅是统一标识命名空间，不代表 HMI 专属）：
+   - **通用能力插件（可跨客户复用）**：统一放在 `src/plugins/{插件}/`（源码入库），作为 agent 项目的通用能力沉淀。协议驱动（Modbus TCP）、报警引擎、趋势图等 SCADA 通用能力均属此类，即便其 ID 为 `hmi.driver.modbus-tcp` / `hmi.logic.alarm-engine` / `hmi.ui.trend-chart`。
+   - **客户定制插件（仅该客户专用）**：放在 `projects/{项目名称}/plugins/`（源码入库），不入 `src/`。
+   - 两类插件的 `ProjectReference` 指向 `DshUiClone.Core` 时须用正确的相对路径（`src/plugins/{插件}/` 到 `src/` 为 2 级 `..`；`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
 
 ---
 
@@ -133,13 +137,13 @@ dotnet run --project tests/DshUiClone.Tests -c Release
 
 ## 6.1 插件打包 / 发布 / 拉包验证（每个插件强制）
 
-> 每个 HMI 插件（`src/Hmi.Plugin.*`）在「新增或改动」后，都必须完成下面的**完整验证闭环**，缺一不可。这是插件进入可用状态的前提，不是可选步骤。
+> 每个通用能力插件（`src/plugins/Hmi.Plugin.*`）在「新增或改动」后，都必须完成下面的**完整验证闭环**，缺一不可。这是插件进入可用状态的前提，不是可选步骤。
 
 **验证闭环三步骤：**
 
 1. **打包**：把插件工程打成 `.nupkg` 包。
    ```bash
-   dotnet pack src/Hmi.Plugin.<Name>/Hmi.Plugin.<Name>.csproj -c Release -o artifacts/
+   dotnet pack src/plugins/Hmi.Plugin.<Name>/Hmi.Plugin.<Name>.csproj -c Release -o artifacts/
    ```
    - 包名（PackageId）统一用 manifest 的 `id`（如 `hmi.driver.modbus-tcp`），与 `IPluginBootstrapper.PluginId` 三者一致，保证「查包 → 下载 → 读 manifest → 装配」闭环无歧义。
    - 必须确认 `.nupkg` 内包含五件套：代码（`lib/*/<AssemblyName>.dll`）+ `manifest.json`（内嵌或作为 content）+ README + 默认配置 + 契约声明。

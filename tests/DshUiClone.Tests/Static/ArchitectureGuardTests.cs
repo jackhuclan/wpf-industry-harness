@@ -174,7 +174,8 @@ public class ArchitectureGuardTests
     public void CsprojFiles_UseCentralPackageManagement_NoVersionAttributes()
     {
         string[] csprojs = [.. SourceFiles("src", "*.csproj"), .. SourceFiles("tests", "*.csproj")];
-        Assert.Equal(3, csprojs.Length);
+        // src 下工程：DshUiClone.Core / DshUiClone / DshUiClone.Host + src/plugins/ 三个通用能力插件（Hmi.Plugin.*）共 6 个。
+        Assert.Equal(6, csprojs.Length);
         foreach (string csproj in csprojs)
         {
             string text = File.ReadAllText(csproj);
