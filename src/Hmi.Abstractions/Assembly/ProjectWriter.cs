@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 项目落盘器：把生成的装配内容（装配代码 + 工程文件 + 配置）实际写入磁盘，

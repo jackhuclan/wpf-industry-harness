@@ -1,4 +1,4 @@
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 生成项目的路径约定（决策：目录规则统一写入 AGENTS.md）。

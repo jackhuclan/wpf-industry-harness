@@ -6,7 +6,7 @@ using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 一个可配置的 NuGet 源（含唯一标识与启用开关）。

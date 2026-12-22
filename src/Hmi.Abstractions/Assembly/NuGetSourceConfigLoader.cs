@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// NuGet 源配置加载器：从本地配置文件（nuget.sources.json，不入库）或环境变量

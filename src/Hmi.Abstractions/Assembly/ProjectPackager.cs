@@ -1,4 +1,4 @@
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 客户项目打包器：从宿主骨架模板复制生成客户项目，集成插件，打包 exe。

@@ -1,5 +1,3 @@
-using HmiBuilder.Core.Hmi.Skills;
-
 namespace HmiBuilder.Core.Skills;
 
 /// <summary>

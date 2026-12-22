@@ -1,7 +1,7 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using Hmi.Abstractions.Plugins;
 
-namespace HmiBuilder.Core.Hmi.Skills;
+namespace HmiBuilder.Core.Skills;
 
 /// <summary>
 /// 装配方案确认书（决策 Q21/Q22）：skill 收集完需求后，产出一份「最终装配方案」，
@@ -19,7 +19,7 @@ public sealed record AssemblyProposal
     public required string AppName { get; init; }
 
     /// <summary>装配描述（skill 构建的最终方案）。</summary>
-    public required Assembly.AssemblySpec Spec { get; init; }
+    public required AssemblySpec Spec { get; init; }
 
     /// <summary>待客户逐条确认的条目（每个插件一条 + 应用信息一条）。</summary>
     public required IReadOnlyList<ProposalItem> Items { get; init; }
@@ -41,7 +41,7 @@ public sealed record ProposalItem
 }
 
 /// <summary>
-/// 确认书生成器：把 <see cref="Assembly.AssemblySpec"/> 转成 <see cref="AssemblyProposal"/>。
+/// 确认书生成器：把 <see cref="AssemblySpec"/> 转成 <see cref="AssemblyProposal"/>。
 /// </summary>
 public static class ProposalBuilder
 {
@@ -50,7 +50,7 @@ public static class ProposalBuilder
     /// </summary>
     /// <param name="spec">装配描述。</param>
     /// <param name="manifests">可用插件清单（用于展示插件显示名）。</param>
-    public static AssemblyProposal Build(Assembly.AssemblySpec spec, IReadOnlyDictionary<string, IPluginManifest> manifests)
+    public static AssemblyProposal Build(AssemblySpec spec, IReadOnlyDictionary<string, IPluginManifest> manifests)
     {
         var items = new List<ProposalItem>
         {

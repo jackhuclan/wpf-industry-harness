@@ -1,8 +1,8 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using Hmi.Abstractions.Bus;
 using Hmi.Abstractions.Contracts;
 using Hmi.Abstractions.Plugins;
-using HmiBuilder.Core.Hmi.Skills;
+using HmiBuilder.Core.Skills;
 using HmiBuilder.Host;
 using Xunit;
 

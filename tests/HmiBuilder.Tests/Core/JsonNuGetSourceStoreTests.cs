@@ -1,4 +1,4 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using HmiBuilder.Services;
 using Xunit;
 

@@ -1,6 +1,6 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using Hmi.Abstractions.Plugins;
-using HmiBuilder.Core.Hmi.Skills;
+using HmiBuilder.Core.Skills;
 using Xunit;
 
 namespace HmiBuilder.Tests.Core;

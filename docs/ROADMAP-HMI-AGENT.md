@@ -10,7 +10,7 @@
 
 | 阶段 | 名称 | 状态 | 核心交付 |
 |------|------|------|----------|
-| 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/HmiBuilder.Core/Hmi/` |
+| 0 | 地基（契约 + 总线 + 插件五件套接口） | ✅ 已完成 | `src/Hmi.Abstractions/` |
 | 1 | 一个打样插件 + 手写装配闭环 | ✅ 已完成 | Modbus 驱动插件 + 宿主骨架 + 装配闭环测试 |
 | 2 | Agent 装配引擎（确定性核心） | ✅ 已完成 | 装配描述模型 + 校验器 + 代码生成器 + 编译流水线 + 插件解析器 |
 | 3 | 对话编排层（LLM，最后加） | ✅ 已完成 | 意图路由 + SCADA skill + 装配方案确认书 + NuGet 多源拉包 |
@@ -27,11 +27,11 @@
 
 | 文件 | 说明 |
 |------|------|
-| `src/HmiBuilder.Core/Hmi/Contracts/HmiContracts.cs` | 核心数据契约：`IHmiData` + 7 个强类型接口 + 7 个枚举 + `HmiContractHelper` |
-| `src/HmiBuilder.Core/Hmi/Bus/TopicNames.cs` | topic 命名规范 + `TopicMatcher` 通配符匹配 |
-| `src/HmiBuilder.Core/Hmi/Bus/IEventBus.cs` | 事件总线接口（含 `FindDanglingSubscriptions` 连接校验） |
-| `src/HmiBuilder.Core/Hmi/Bus/InMemoryEventBus.cs` | 进程内线程安全实现 |
-| `src/HmiBuilder.Core/Hmi/Plugins/PluginContracts.cs` | 插件五件套：`IPluginBootstrapper` / `IPluginManifest` / `ITopicContract` / `PluginManifest` / `TopicContract` |
+| `src/Hmi.Abstractions/Contracts/HmiContracts.cs` | 核心数据契约：`IHmiData` + 7 个强类型接口 + 7 个枚举 + `HmiContractHelper` |
+| `src/Hmi.Abstractions/Bus/TopicNames.cs` | topic 命名规范 + `TopicMatcher` 通配符匹配 |
+| `src/Hmi.Abstractions/Bus/IEventBus.cs` | 事件总线接口（含 `FindDanglingSubscriptions` 连接校验） |
+| `src/Hmi.Abstractions/Bus/InMemoryEventBus.cs` | 进程内线程安全实现 |
+| `src/Hmi.Abstractions/Plugins/PluginContracts.cs` | 插件五件套：`IPluginBootstrapper` / `IPluginManifest` / `ITopicContract` / `PluginManifest` / `TopicContract` |
 | `tests/HmiBuilder.Tests/Core/HmiBusTests.cs` | 12 个单测（topic 路由 / 发布订阅 / 取消订阅 / 悬空检测 / manifest 往返 / 归一化） |
 
 ### 验收
@@ -66,7 +66,7 @@
 
 ### 任务（已完成）
 
-1. **装配描述模型**：`src/HmiBuilder.Core/Hmi/Assembly/AssemblySpec.cs`——`AssemblySpec`（应用名 + 插件列表）、`PluginSpec`（插件 id + 参数）、`AssemblyValidator`（校验 AppName/去重/manifest 存在/依赖/topic 契约连接）。
+1. **装配描述模型**：`src/Hmi.Abstractions/Assembly/AssemblySpec.cs`——`AssemblySpec`（应用名 + 插件列表）、`PluginSpec`（插件 id + 参数）、`AssemblyValidator`（校验 AppName/去重/manifest 存在/依赖/topic 契约连接）。
 2. **声明式装配代码生成器**：`AssemblyCodeGenerator.cs`——输入 `AssemblySpec`，输出零逻辑 C# 装配清单，偏离模板抛 `AssemblyGenerationException`。
 3. **编译流水线**：`CompilationPipeline.cs`——`dotnet build` + 解析 MSBuild 诊断（文件/行/错误码），失败自动定位。
 4. **插件解析器**：`IPluginResolver.cs`——`IPluginResolver` 抽象 + `LocalFilePluginResolver`（本地文件解析，NuGet 多源拉包留阶段 3）。
@@ -86,9 +86,9 @@
 
 ### 任务（已完成）
 
-1. **NuGet 多源拉包**：`src/HmiBuilder.Core/Hmi/Assembly/NuGetPluginResolver.cs`——用 NuGet.Protocol 从多源查询+下载插件包，落地 plugins 目录（补全阶段 2 遗留的 `IPluginResolver` 真实实现）。
-2. **意图路由 + 领域 skill 抽象**：`Hmi/Skills/DomainSkill.cs`——`IDomainSkill`（匹配置信度/需求问题清单/构建 AssemblySpec）+ `IntentRouter`；`ScadaSkill.cs`——SCADA 领域 skill（V1 启用，确定性关键词匹配）。
-3. **装配方案确认书**：`Hmi/Skills/AssemblyProposal.cs`——`AssemblyProposal` + `ProposalBuilder`（客户逐条勾选确认后触发装配）。
+1. **NuGet 多源拉包**：`src/Hmi.Abstractions/Assembly/NuGetPluginResolver.cs`——用 NuGet.Protocol 从多源查询+下载插件包，落地 plugins 目录（补全阶段 2 遗留的 `IPluginResolver` 真实实现）。
+2. **意图路由 + 领域 skill 抽象**：`src/HmiBuilder.Core/Skills/DomainSkill.cs`——`IDomainSkill`（匹配置信度/需求问题清单/构建 AssemblySpec）+ `IntentRouter`；`ScadaSkill.cs`——SCADA 领域 skill（V1 启用，确定性关键词匹配）。
+3. **装配方案确认书**：`src/HmiBuilder.Core/Skills/AssemblyProposal.cs`——`AssemblyProposal` + `ProposalBuilder`（客户逐条勾选确认后触发装配）。
 
 ### 验收（已完成）
 

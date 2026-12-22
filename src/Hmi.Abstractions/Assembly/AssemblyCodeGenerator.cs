@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 声明式装配代码生成器（决策 D2/D3/D18）：把 <see cref="AssemblySpec"/> 转成声明式 C# 装配代码。

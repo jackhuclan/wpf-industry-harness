@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using HmiBuilder.Services;
 
 namespace HmiBuilder.ViewModels;
@@ -114,7 +114,7 @@ public partial class NuGetPackageRowViewModel : ViewModelBase
 }
 
 /// <summary>
-/// NuGet 包管理页 VM：源管理（增删改、启停）+ 按关键字搜索包、列版本、下载指定版本到 packages 目录。
+/// 设置页 NuGet 分区 VM：源管理（增删改、启停）+ 按关键字搜索包、列版本、下载指定版本到 packages 目录。
 /// 状态反馈（就绪/搜索中/下载中/结果/错误）与错误处理（HarnessException 风格的领域校验 + 网络失败提示）。
 /// </summary>
 public partial class NuGetManagerViewModel : ViewModelBase
@@ -207,9 +207,6 @@ public partial class NuGetManagerViewModel : ViewModelBase
     /// <summary>是否可下载。</summary>
     public bool CanDownload => !IsDownloading && !string.IsNullOrWhiteSpace(SelectedVersion);
 
-    /// <summary>请求返回聊天视图（Shell 监听）。</summary>
-    public event EventHandler? CloseRequested;
-
     /// <summary>构造。</summary>
     public NuGetManagerViewModel(NuGetSourceManager sourceManager, NuGetPackageManager packageManager, INuGetSourceStore sourceStore)
     {
@@ -227,10 +224,6 @@ public partial class NuGetManagerViewModel : ViewModelBase
         ReloadSources();
         return Task.CompletedTask;
     }
-
-    /// <summary>返回聊天视图。</summary>
-    [RelayCommand]
-    private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>打开新增源表单。</summary>
     [RelayCommand]

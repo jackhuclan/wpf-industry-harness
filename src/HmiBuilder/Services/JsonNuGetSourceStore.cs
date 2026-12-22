@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 
 namespace HmiBuilder.Services;
 

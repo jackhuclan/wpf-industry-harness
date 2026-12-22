@@ -9,7 +9,7 @@
 | 目录 | 定位 | 内容形态 |
 |------|------|----------|
 | `src/HmiBuilder/skills/`（本目录） | 应用内「技能」定义 | 技能描述 + 参数 schema + 行为脚本/配置（非编译型 UI 源） |
-| `src/HmiBuilder.Core/Hmi/Skills/` | 上位机 Agent 的**领域 skill**（决策 D8） | C# 代码（`IDomainSkill` 实现，如 `ScadaSkill`） |
+| `src/HmiBuilder.Core/Skills/` | 统一技能管理代码 + 上位机 Agent 的**领域 skill**（决策 D8） | C# 代码（`SkillCatalog`/`SkillDiscoverer`/`IDomainSkill`/`ScadaSkill`） |
 | `src/plugins/` | 通用能力**插件**（NuGet 五件套） | `Hmi.Plugin.*` 工程（代码 + manifest + README + 默认配置 + 契约声明） |
 
 ## 目录约定
@@ -46,7 +46,7 @@ skills/
 1. 每个技能放在 `skills/<技能名>/` 下，技能名用 kebab-case（如 `modbus-diagnose`）。
 2. 每个技能目录须含一个 `SKILL.md` 作为入口，**frontmatter 必须含 `name`（kebab-case）与 `description`（一句话用途）**，正文写明：触发条件、输入参数、输出、边界与异常处理。缺 `name`/`description` 或名字非法的技能会被发现器跳过并记录错误。
 3. 技能只做「能力描述 + 参数声明」，不得包含 UI 编译源（`.axaml`/`.cs`）；需要可执行逻辑时以脚本/配置形式放入技能目录。
-4. 若技能需要 C# 领域能力，应复用到 `HmiBuilder.Core` 的既有契约（含 `HmiBuilder.Core.Hmi.Skills` 的 `IDomainSkill`），而非在本目录内重新实现。
+4. 若技能需要 C# 领域能力，应复用到 `HmiBuilder.Core.Skills` 的既有契约（含 `IDomainSkill`），而非在本目录内重新实现。
 
 ## 命名空间说明
 

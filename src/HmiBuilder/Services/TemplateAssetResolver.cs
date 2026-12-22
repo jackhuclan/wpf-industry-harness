@@ -1,4 +1,4 @@
-using HmiBuilder.Core.Hmi.Templates;
+using Hmi.Abstractions.Templates;
 
 namespace HmiBuilder.Services;
 

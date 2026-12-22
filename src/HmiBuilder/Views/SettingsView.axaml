@@ -35,7 +35,7 @@
     </Border>
 
     <ScrollViewer Grid.Row="1" Padding="32,16" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
+      <StackPanel Spacing="16" MaxWidth="880" HorizontalAlignment="Left">
         <!-- 外观 -->
         <Border Classes="settings-card">
           <StackPanel>
@@ -303,6 +303,9 @@
             </Grid>
           </StackPanel>
         </Border>
+
+        <!-- NuGet 配置（包搜索/下载 + 源管理） -->
+        <ContentControl Content="{Binding NuGetManager}" />
 
         <TextBlock Classes="danger" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" />
       </StackPanel>

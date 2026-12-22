@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace HmiBuilder.Core.Hmi.Templates;
+namespace Hmi.Abstractions.Templates;
 
 /// <summary>
 /// 界面模板契约：一类上位机界面「呈现风格」的描述。
@@ -11,7 +11,7 @@ namespace HmiBuilder.Core.Hmi.Templates;
 ///  - 模板（本接口）是「呈现层」资产，描述一个界面的布局骨架、主题引用与预览截图。
 ///
 /// 模板是预置的固定布局（由模板库提供），而非 LLM 现生成，保证「一定渲染得出来」。
-/// 一个 <see cref="Assembly.AssemblySpec"/> 通过 <c>TemplateId</c> 引用某个模板，
+/// 一个 <see cref="Hmi.Abstractions.Assembly.AssemblySpec"/> 通过 <c>TemplateId</c> 引用某个模板，
 /// 生成项目时宿主按该模板渲染界面。
 ///
 /// 本文件零 UI 依赖、零框架依赖，仅供 Core / 插件 / 宿主骨架引用。

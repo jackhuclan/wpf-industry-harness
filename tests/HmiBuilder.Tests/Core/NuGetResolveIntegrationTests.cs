@@ -1,4 +1,4 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using Xunit;
 
 namespace HmiBuilder.Tests.Core;

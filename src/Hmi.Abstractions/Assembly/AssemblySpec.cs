@@ -1,7 +1,7 @@
 using Hmi.Abstractions.Bus;
 using Hmi.Abstractions.Plugins;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 装配描述（决策 D9/D10）：装配引擎的输入 schema。

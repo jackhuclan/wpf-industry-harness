@@ -1,4 +1,4 @@
-namespace HmiBuilder.Core.Hmi.Templates;
+namespace Hmi.Abstractions.Templates;
 
 /// <summary>
 /// 模板库：内置模板注册表 + 查询能力。

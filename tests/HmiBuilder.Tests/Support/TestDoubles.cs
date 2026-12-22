@@ -1,5 +1,5 @@
 using Avalonia.Styling;
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 using HmiBuilder.Core.Models;
 using HmiBuilder.Core.Providers;
 using HmiBuilder.Services;

@@ -24,13 +24,14 @@
 ```
 HmiBuilder.sln
 ├─ Directory.Build.props / Directory.Packages.props / nuget.config / .editorconfig
-├─ src/HmiBuilder.Core      # 契约层：IHarnessBackend / DTO / 11 类事件 / HarnessException；DeepSeekHarnessBackend（MAF 真实调用） + ScriptedHarnessBackend（测试桩），零 UI 依赖
+├─ src/Hmi.Abstractions     # 上位机 Agent 契约与装配层：Contracts / Bus / Plugins / Assembly / Templates，零 UI 依赖
+├─ src/HmiBuilder.Core      # Harness 核心：IHarnessBackend / DTO / 11 类事件 / HarnessException；DeepSeekHarnessBackend（MAF 真实调用） + ScriptedHarnessBackend（测试桩）+ Skills，零 UI 依赖
 ├─ src/HmiBuilder           # Avalonia 应用：Views / ViewModels / Services / Styles / Controls / Markdown
 ├─ tests/HmiBuilder.Tests   # xunit.v3 3.2.2：Core 单测 + Avalonia.Headless 冒烟
 └─ docs/                    # PRD / ARCHITECTURE / IMPLEMENTATION / QA-REPORT / 参考规范 / 类图+时序图 / archive/（旧版归档）
 ```
 
-依赖方向：`HmiBuilder → HmiBuilder.Core`；`HmiBuilder.Tests → 两者`；`HmiBuilder.Core` 不引用任何 UI 包，仅引入 Microsoft Agent Framework 相关 NuGet 包（`Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`）。
+依赖方向：`HmiBuilder → Hmi.Abstractions + HmiBuilder.Core`；`HmiBuilder.Tests → 全部`；`HmiBuilder.Core → Hmi.Abstractions`；`Hmi.Abstractions` 不引用任何 UI 包，仅引入 `NuGet.Protocol` / `NuGet.Packaging`（装配引擎用），`HmiBuilder.Core` 仅引入 Microsoft Agent Framework 相关 NuGet 包（`Microsoft.Agents.AI` / `Microsoft.Agents.AI.OpenAI`）。
 
 ## 快速开始
 

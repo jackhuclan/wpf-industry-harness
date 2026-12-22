@@ -3,7 +3,7 @@
 - 定位：在 `HmiBuilder`（Avalonia AI 对话客户端）之上，演进为**通用上位机 Agent**：根据客户需求，通过对话选择插件、自动装配、生成可编译的 C# 上位机应用。
 - 本项目的既有实现（DeepSeek Harness UI 复刻）是 Agent 的**对话/编排前端**；本文件描述的是在其上扩展出的「上位机生成器」整体架构。
 - 前置决策来源：与主理人的逐轮设计拷问（grilling），形成决策 D1–D25（见 §3）。
-- 状态：**阶段 0 地基已落地**（`src/HmiBuilder.Core/Hmi/`），其余为设计蓝图，按 `docs/ROADMAP-HMI-AGENT.md` 分期实施。
+- 状态：**阶段 0 地基已落地**（`src/Hmi.Abstractions/`），其余为设计蓝图，按 `docs/ROADMAP-HMI-AGENT.md` 分期实施。
 
 ---
 
@@ -138,17 +138,19 @@
 
 ## 4. 已落地代码（阶段 0 地基）
 
-阶段 0 已落地于 `src/HmiBuilder.Core/Hmi/`，命名空间 `HmiBuilder.Core.Hmi.*`。这是全项目地基，先于任何业务插件。
+阶段 0 已落地于 `src/Hmi.Abstractions/`，命名空间 `Hmi.Abstractions.*`。这是全项目地基，先于任何业务插件；装配引擎（`Assembly`）与模板库（`Templates`）亦位于该工程，统一技能目录位于 `src/HmiBuilder.Core/Skills/`（`HmiBuilder.Core.Skills`）。
 
 ### 4.1 目录结构
 
 ```
-src/HmiBuilder.Core/Hmi/
+src/Hmi.Abstractions/
 ├─ Contracts/HmiContracts.cs    # 核心数据契约（强类型 interface + 枚举）
 ├─ Bus/TopicNames.cs            # topic 命名规范 + 通配符匹配
 ├─ Bus/IEventBus.cs             # 事件总线接口
 ├─ Bus/InMemoryEventBus.cs      # 进程内实现
-└─ Plugins/PluginContracts.cs   # 插件五件套接口 + manifest 反序列化
+├─ Plugins/PluginContracts.cs   # 插件五件套接口 + manifest 反序列化
+├─ Assembly/                    # 装配引擎（描述/代码生成/编译/NuGet 解析/落盘与打包）
+└─ Templates/                   # 界面模板契约、模板库与 manifest 加载器
 ```
 
 ### 4.2 核心数据契约（`Hmi.Contracts`）

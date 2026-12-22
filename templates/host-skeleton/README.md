@@ -5,13 +5,13 @@
 ## 定位
 
 - 模板是**独立**的宿主骨架：复制到 `projects/{项目名称}/` 后，`dotnet restore` 会从 NuGet 源（公共源 + 私有源）拉取依赖，无需引用本地工程即可编译。
-- 运行时契约（`HmiBuilder.Core.Hmi.Contracts/Bus/Plugins`）由 **`HmiBuilder.Core` NuGet 包**提供（非内嵌），与 agent 侧的装配引擎（`Hmi.Assembly`）和 skill（`Hmi.Skills`）解耦。
+- 运行时契约与装配能力（`Hmi.Abstractions.Contracts/Bus/Plugins/Assembly/Templates`）由 **`Hmi.Abstractions` NuGet 包**提供（非内嵌），与 agent 侧的 skill（`HmiBuilder.Core.Skills`）解耦。
 
 ## 结构
 
 ```
 templates/host-skeleton/
-├─ Host.csproj            # 宿主工程文件（PackageReference 引用 HmiBuilder.Core）
+├─ Host.csproj            # 宿主工程文件（PackageReference 引用 Hmi.Abstractions）
 ├─ Program.cs             # 应用入口
 ├─ App.axaml(.cs)         # Avalonia 应用 + 主题资源加载
 ├─ MainWindow.axaml(.cs)  # 主窗口（工业主题样例）

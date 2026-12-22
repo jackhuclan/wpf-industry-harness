@@ -2,8 +2,8 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using HmiBuilder.Core.Abstractions;
 using HmiBuilder.Core.DeepSeek;
-using HmiBuilder.Core.Hmi.Assembly;
-using HmiBuilder.Core.Hmi.Templates;
+using Hmi.Abstractions.Assembly;
+using Hmi.Abstractions.Templates;
 using HmiBuilder.Core.Mock;
 using HmiBuilder.Core.Providers;
 using HmiBuilder.Services;
@@ -59,10 +59,6 @@ public static class Bootstrapper
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<SettingsCoordinator>(),
             sp.GetRequiredService<IClipboardService>()));
-        services.AddSingleton(sp => new SettingsViewModel(
-            sp.GetRequiredService<SettingsCoordinator>(),
-            sp.GetRequiredService<IHarnessBackend>(),
-            sp.GetRequiredService<ProviderCoordinator>()));
         services.AddSingleton<INuGetSourceStore>(sourceStore);
         services.AddSingleton(sp => new NuGetSourceManager(sp.GetRequiredService<INuGetSourceStore>()));
         services.AddSingleton(sp => new NuGetPackageManager(
@@ -72,6 +68,11 @@ public static class Bootstrapper
             sp.GetRequiredService<NuGetSourceManager>(),
             sp.GetRequiredService<NuGetPackageManager>(),
             sp.GetRequiredService<INuGetSourceStore>()));
+        services.AddSingleton(sp => new SettingsViewModel(
+            sp.GetRequiredService<SettingsCoordinator>(),
+            sp.GetRequiredService<IHarnessBackend>(),
+            sp.GetRequiredService<ProviderCoordinator>(),
+            sp.GetRequiredService<NuGetManagerViewModel>()));
         services.AddSingleton(sp => new TraceViewModel(
             sp.GetRequiredService<IHarnessBackend>(),
             sp.GetRequiredService<ChatViewModel>(),
@@ -90,7 +91,6 @@ public static class Bootstrapper
             sp.GetRequiredService<SettingsViewModel>(),
             sp.GetRequiredService<ISettingsStore>(),
             sp.GetRequiredService<TraceViewModel>(),
-            sp.GetRequiredService<NuGetManagerViewModel>(),
             sp.GetRequiredService<HmiTemplatePickerViewModel>()));
         return services.BuildServiceProvider();
     }

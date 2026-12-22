@@ -1,6 +1,6 @@
-using HmiBuilder.Core.Hmi.Assembly;
+using Hmi.Abstractions.Assembly;
 
-namespace HmiBuilder.Core.Hmi.Skills;
+namespace HmiBuilder.Core.Skills;
 
 /// <summary>
 /// SCADA（数据采集监控）领域 skill（决策 D16：V1 只启用本类）。

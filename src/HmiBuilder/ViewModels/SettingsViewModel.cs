@@ -9,13 +9,14 @@ using HmiBuilder.Services;
 namespace HmiBuilder.ViewModels;
 
 /// <summary>
-/// 设置页 VM：主题三选、正文字号滑杆（10–22，120ms 防抖落盘）、模型单选、服务商配置；错误行内提示、返回聊天。
+/// 设置页 VM：主题三选、正文字号滑杆（10–22，120ms 防抖落盘）、模型单选、服务商配置、NuGet 分区；错误行内提示、返回聊天。
 /// </summary>
 public partial class SettingsViewModel : ViewModelBase
 {
     private readonly SettingsCoordinator _settings;
     private readonly IHarnessBackend _backend;
     private readonly ProviderCoordinator _providers;
+    private readonly NuGetManagerViewModel? _nugetManager;
     private CancellationTokenSource? _fontCts;
 
     /// <summary>当前主题模式。</summary>
@@ -106,12 +107,20 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>请求打开模板选择弹窗（Shell 监听并弹出）。</summary>
     public event EventHandler? TemplatePickerRequested;
 
+    /// <summary>NuGet 分区 VM（源管理 + 包搜索/下载）。</summary>
+    public NuGetManagerViewModel? NuGetManager => _nugetManager;
+
     /// <summary>构造。</summary>
-    public SettingsViewModel(SettingsCoordinator settings, IHarnessBackend backend, ProviderCoordinator providers)
+    public SettingsViewModel(
+        SettingsCoordinator settings,
+        IHarnessBackend backend,
+        ProviderCoordinator providers,
+        NuGetManagerViewModel? nugetManager = null)
     {
         _settings = settings;
         _backend = backend;
         _providers = providers;
+        _nugetManager = nugetManager;
         _persistenceInfo = new JsonSettingsStore().FilePath;
         _providerFileInfo = new JsonProviderStore().FilePath;
         _settings.Changed += (_, _) => OnUi(SyncFromCoordinator);
@@ -120,9 +129,10 @@ public partial class SettingsViewModel : ViewModelBase
         SyncProvidersFromCoordinator();
     }
 
-    /// <summary>进入设置页时刷新模型列表与当前值。</summary>
+    /// <summary>进入设置页时刷新模型列表、当前值与 NuGet 源列表。</summary>
     public async Task RefreshAsync()
     {
+        _nugetManager?.RefreshAsync();
         try
         {
             BootstrapDto bootstrap = await _backend.GetBootstrapAsync();

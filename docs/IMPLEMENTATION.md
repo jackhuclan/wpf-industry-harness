@@ -84,7 +84,7 @@
 
 ## 7. 技能管理能力（统一目录 + 动态发现/解析/校验/加载）
 
-新增 `HmiBuilder.Core/Skills/` 命名空间，为 `src/HmiBuilder/skills/` 下的技能定义提供统一管理机制，并把 `Hmi.Skills.IDomainSkill` 领域技能纳入同一目录。
+新增 `HmiBuilder.Core/Skills/` 命名空间（`HmiBuilder.Core.Skills`），为 `src/HmiBuilder/skills/` 下的技能定义提供统一管理机制，并把原 `Hmi/Skills/` 的 `IDomainSkill` 领域技能（`AssemblyProposal.cs`/`DomainSkill.cs`/`ScadaSkill.cs`）物理合并进同一目录，形成 8 个文件的统一 C# 技能管理目录。
 
 - **文件交付**（5 个）：
   - `SkillMetadata.cs` —— `SkillMetadata`（名/描述/来源/路径）与 `SkillSource`（Definition / Coded）枚举，两类技能统一归一化。

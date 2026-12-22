@@ -2,17 +2,15 @@
   <PropertyGroup>
     <RootNamespace>HmiBuilder.Core</RootNamespace>
     <AssemblyName>HmiBuilder.Core</AssemblyName>
-    <!-- NuGet 打包元数据：运行时契约（Contracts/Bus/Plugins）供宿主模板 + 插件引用。 -->
+    <!-- NuGet 打包元数据：DeepSeek Harness 核心逻辑与统一技能目录，供 App 与测试引用。 -->
     <PackageId>HmiBuilder.Core</PackageId>
-    <!-- 独立版本：契约库自身版本，独立于各插件。 -->
+    <!-- 独立版本：核心库自身版本，独立于各插件。 -->
     <Version>0.1.0</Version>
-    <Description>通用上位机 Agent 核心契约库：数据契约 + 事件总线 + 插件五件套接口。</Description>
+    <Description>DeepSeek Harness 核心逻辑与统一技能目录（SkillCatalog / IDomainSkill / ScadaSkill）。</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Agents.AI" />
     <PackageReference Include="Microsoft.Agents.AI.OpenAI" />
-    <PackageReference Include="NuGet.Protocol" />
-    <PackageReference Include="NuGet.Packaging" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Hmi.Abstractions\Hmi.Abstractions.csproj" />

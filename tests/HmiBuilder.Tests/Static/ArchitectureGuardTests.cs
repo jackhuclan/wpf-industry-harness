@@ -356,7 +356,7 @@ public class ArchitectureGuardTests
             string text = File.ReadAllText(file);
             bool isDeepSeekBackend = rel.StartsWith("src/HmiBuilder.Core/DeepSeek/", StringComparison.Ordinal);
             // 编译流水线（装配引擎）需启动 dotnet 进程，豁免 Process.Start。
-            bool isCompilationPipeline = rel == "src/HmiBuilder.Core/Hmi/Assembly/CompilationPipeline.cs";
+            bool isCompilationPipeline = rel == "src/Hmi.Abstractions/Assembly/CompilationPipeline.cs";
             foreach (string token in processTokens)
             {
                 if (text.Contains(token, StringComparison.Ordinal) && !isCompilationPipeline)

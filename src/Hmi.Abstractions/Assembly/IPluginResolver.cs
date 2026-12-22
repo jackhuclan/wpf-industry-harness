@@ -1,6 +1,6 @@
 using Hmi.Abstractions.Plugins;
 
-namespace HmiBuilder.Core.Hmi.Assembly;
+namespace Hmi.Abstractions.Assembly;
 
 /// <summary>
 /// 插件解析器（决策 D22）：把「插件标识」解析为「可加载的插件程序集 + 其 manifest」。

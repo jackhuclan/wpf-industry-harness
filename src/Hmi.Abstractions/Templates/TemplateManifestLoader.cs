@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace HmiBuilder.Core.Hmi.Templates;
+namespace Hmi.Abstractions.Templates;
 
 /// <summary>
 /// 模板库 manifest 加载器：从模板库 manifest.json 反序列化出全部内置模板，

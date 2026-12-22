@@ -1,12 +1,13 @@
+using Hmi.Abstractions.Assembly;
 using Hmi.Abstractions.Plugins;
 
-namespace HmiBuilder.Core.Hmi.Skills;
+namespace HmiBuilder.Core.Skills;
 
 /// <summary>
 /// 领域 skill（决策 D8）：一类上位机场景的「提问与装配策略」。
 ///
 /// 职责边界：
-///  - 领域 skill 只负责「识别自己是否匹配客户需求」+「收集需求填满 <see cref="Assembly.AssemblySpec"/>」；
+///  - 领域 skill 只负责「识别自己是否匹配客户需求」+「收集需求填满 <see cref="AssemblySpec"/>」；
 ///  - 不负责代码生成（那是装配引擎 L4 的职责）；
 ///  - 不直接调用 LLM（LLM 由编排层 L5 统一调度，skill 只声明「需要问什么」）。
 ///
@@ -37,11 +38,11 @@ public interface IDomainSkill
     IReadOnlyList<RequirementQuestion> Questions { get; }
 
     /// <summary>
-    /// 根据客户已回答的需求，构建装配描述（<see cref="Assembly.AssemblySpec"/>）。
+    /// 根据客户已回答的需求，构建装配描述（<see cref="AssemblySpec"/>）。
     /// 当需求尚未收集完整时，返回 null 并附带缺项提示。
     /// </summary>
     /// <param name="answers">客户对 <see cref="Questions"/> 的回答（键 = 问题 Id，值 = 回答）。</param>
-    Assembly.AssemblySpec? BuildSpec(IReadOnlyDictionary<string, string> answers);
+    AssemblySpec? BuildSpec(IReadOnlyDictionary<string, string> answers);
 }
 
 /// <summary>

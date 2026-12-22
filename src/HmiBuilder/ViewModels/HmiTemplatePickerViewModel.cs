@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HmiBuilder.Core.Hmi.Templates;
+using Hmi.Abstractions.Templates;
 using HmiBuilder.Services;
 
 namespace HmiBuilder.ViewModels;

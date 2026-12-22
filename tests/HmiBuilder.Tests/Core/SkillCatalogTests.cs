@@ -1,4 +1,3 @@
-using HmiBuilder.Core.Hmi.Skills;
 using HmiBuilder.Core.Skills;
 using Xunit;
 

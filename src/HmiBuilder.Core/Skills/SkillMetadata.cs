@@ -9,7 +9,7 @@ public enum SkillSource
     /// <summary>目录定义型技能：以 <c>skills/&lt;名称&gt;/SKILL.md</c> 为入口，运行时从磁盘发现。</summary>
     Definition,
 
-    /// <summary>代码型技能：实现 <see cref="Hmi.Skills.IDomainSkill"/> 接口，编译期注册。</summary>
+    /// <summary>代码型技能：实现 <see cref="IDomainSkill"/> 接口，编译期注册。</summary>
     Coded,
 }
 
