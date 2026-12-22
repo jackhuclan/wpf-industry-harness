@@ -41,15 +41,15 @@ src/
   DshUiClone.Core/               # 契约层（零 UI 依赖；含运行时契约 + 装配引擎 + skill）
     Abstractions/ Models/ Events/ Errors/ Mock/ DeepSeek/ Hmi/
   DshUiClone/                    # Avalonia 应用（Views/ViewModels/Services/Styles/Controls/Markdown）
-  Hmi.Plugin.*/                  # HMI 插件（每个插件 = NuGet 包五件套，见 §6.1）
 templates/
   host-skeleton/                 # 宿主骨架模板（独立维护，与 agent 工程分离，见 §4 第 8 条）
 tests/
   DshUiClone.Tests/              # xunit.v3 测试（Core/ Headless/ Static/ Support/）
 artifacts/                       # 打包产物（*.nupkg，不入库，见 .gitignore）
-projects/                        # 生成的上位机项目输出目录（不入库，见 .gitignore；规则见 §4 第 7 条）
-  {项目名称}/                     # 每个生成项目一个子目录（{项目名称} 为占位符）
-    output/{版本}/               # 该项目完成装配后编译生成的产物（{版本} 为占位符）
+projects/                        # 客户项目目录（插件源码入库；产物不入库，见 .gitignore + §4 第 7/8 条）
+  {项目名称}/                     # 每个客户项目一个子目录（{项目名称} 为占位符）
+    plugins/                     # 该客户项目的定制插件（Hmi.Plugin.*，源码入库）
+    output/{版本}/               # 该项目完成装配后编译生成的产物（{版本} 为占位符，不入库）
 ```
 
 **依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL + Agent Framework 包）`。插件工程 `Hmi.Plugin.* → DshUiClone.Core`；宿主 `DshUiClone.Host → DshUiClone.Core`。
@@ -92,11 +92,12 @@ projects/                        # 生成的上位机项目输出目录（不入
 7. **生成项目目录规则（强制）**：所有「生成/装配出来的上位机项目」一律放在仓库根目录 `projects/{项目名称}/` 下，**绝不写入或注册到 `DshUiClone.slnx`**（宿主解决方案只含框架工程，不含生成产物）。其中：
    - `{项目名称}` 为**占位符**，指代该生成项目的实际名称（如 `PumpScada`），每个项目独占一个子目录。
    - 每个项目目录内须含 `output/{版本}/` 子目录，用于存放该项目**完成装配并编译后生成的产物**（可执行文件、依赖、配置等）；`{版本}` 为**占位符**，指代该次产出的版本号（如 `1.0.0`）。
-   - 生成逻辑统一用 `DshUiClone.Core.Hmi.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/` 已 gitignore，不入库。
+   - 生成逻辑统一用 `DshUiClone.Core.Hmi.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/**/output/`、`projects/**/bin/`、`projects/**/obj/` 已 gitignore（产物不入库），但客户定制插件源码（`projects/{项目名称}/plugins/`）入库。
 8. **宿主骨架与 agent 分离（强制）**：宿主骨架工程**独立维护**在 `templates/host-skeleton/`（不在 `DshUiClone.slnx` 内），作为客户项目的可复制模板。规则：
    - 每接一个客户项目，用 `DshUiClone.Core.Hmi.Assembly.ProjectPackager` 从 `templates/host-skeleton/` 复制一份到 `projects/{项目名称}/`，在该目录集成插件并 `dotnet publish` 打包 exe。
    - 运行时契约（`Contracts/Bus/Plugins`）由 **`DshUiClone.Core` NuGet 包**提供，宿主模板通过 `PackageReference` 引用（复制后 `dotnet restore` 从私有源拉取），**不得内嵌契约文件**（避免类型重复）。
    - 客户项目之间**互不干扰**（各自独立复制到独立目录）；打包过程**绝不修改** `templates/host-skeleton/` 里的原始骨架；模板目录不得残留 `bin/`、`obj/` 等构建产物。
+9. **客户定制插件归属（强制）**：针对特定客户需求开发的插件（如 PumpScada 的 Modbus 驱动、报警引擎、趋势图）**不属于 agent 项目**，应放在 `projects/{项目名称}/plugins/` 下（源码入库），而非 `src/`。通用能力插件（可跨客户复用）才考虑沉淀回 agent 项目。插件的 `ProjectReference` 指向 `DshUiClone.Core` 时须用正确的相对路径（`projects/{项目名称}/plugins/{插件}/` 到仓库根为 4 级 `..`）。
 
 ---
 

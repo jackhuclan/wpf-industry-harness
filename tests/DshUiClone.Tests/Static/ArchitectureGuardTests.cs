@@ -174,7 +174,7 @@ public class ArchitectureGuardTests
     public void CsprojFiles_UseCentralPackageManagement_NoVersionAttributes()
     {
         string[] csprojs = [.. SourceFiles("src", "*.csproj"), .. SourceFiles("tests", "*.csproj")];
-        Assert.Equal(6, csprojs.Length);
+        Assert.Equal(3, csprojs.Length);
         foreach (string csproj in csprojs)
         {
             string text = File.ReadAllText(csproj);

@@ -17,15 +17,18 @@
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>
-    <Project Path="src/Hmi.Plugin.ModbusTcp/Hmi.Plugin.ModbusTcp.csproj">
+  </Folder>
+
+  <Folder Name="/projects/PumpScada/plugins/" Id="{A1B2C3D4-0001-4A6E-9E93-A62454337F01}">
+    <Project Path="projects/PumpScada/plugins/Hmi.Plugin.ModbusTcp/Hmi.Plugin.ModbusTcp.csproj">
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>
-    <Project Path="src/Hmi.Plugin.AlarmEngine/Hmi.Plugin.AlarmEngine.csproj">
+    <Project Path="projects/PumpScada/plugins/Hmi.Plugin.AlarmEngine/Hmi.Plugin.AlarmEngine.csproj">
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>
-    <Project Path="src/Hmi.Plugin.TrendChart/Hmi.Plugin.TrendChart.csproj">
+    <Project Path="projects/PumpScada/plugins/Hmi.Plugin.TrendChart/Hmi.Plugin.TrendChart.csproj">
       <Platform Solution="*|x64" Project="Any CPU" />
       <Platform Solution="*|x86" Project="Any CPU" />
     </Project>

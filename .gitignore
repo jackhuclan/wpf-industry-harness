@@ -9,7 +9,10 @@ TestResults/
 *.binlog
 .DS_Store
 artifacts/
-projects/
+# 客户项目的「生成产物」不入库；但客户定制插件「源码」入库（版本管理、跨会话共享）。
+projects/**/output/
+projects/**/bin/
+projects/**/obj/
 
 # WorkBuddy 本地工作数据
 .workbuddy/

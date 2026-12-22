@@ -24,7 +24,7 @@ public class EndToEndPumpScadaTests
         string? dir = AppContext.BaseDirectory;
         while (dir is not null)
         {
-            string candidate = Path.Combine(dir, "src", pluginName, "bin");
+            string candidate = Path.Combine(dir, "projects", "PumpScada", "plugins", pluginName, "bin");
             if (Directory.Exists(candidate))
             {
                 string? dll = Directory.EnumerateFiles(candidate, $"{pluginName}.dll", SearchOption.AllDirectories).FirstOrDefault();
