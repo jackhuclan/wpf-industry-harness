@@ -46,6 +46,7 @@ src/
 tests/
   DshUiClone.Tests/              # xunit.v3 测试（Core/ Headless/ Static/ Support/）
 artifacts/                       # 打包产物（*.nupkg，不入库，见 .gitignore）
+projects/                        # 生成的上位机项目输出目录（不入库，见 .gitignore；规则见 §4 第 7 条）
 ```
 
 **依赖方向（禁止反向）**：`DshUiClone → DshUiClone.Core`；`DshUiClone.Tests → 两者`；`DshUiClone.Core → 无（仅 BCL + Agent Framework 包）`。插件工程 `Hmi.Plugin.* → DshUiClone.Core`；宿主 `DshUiClone.Host → DshUiClone.Core`。
@@ -85,6 +86,7 @@ artifacts/                       # 打包产物（*.nupkg，不入库，见 .git
    - 插件 = NuGet 包 = 五件套（代码 + manifest + README + 默认配置 + 契约声明）；
    - V1 只做 SCADA 类，视觉放二期（独立 DAG 引擎）。
 6. **插件发布强制验证**：每个插件新增/改动后，必须完成「打包 → 发布到私有源 → 真实拉包」三步骤（见 §6.1），未完成验证的插件不视为可用。
+7. **生成项目目录规则（强制）**：所有「生成/装配出来的上位机项目」一律放在仓库根目录 `projects/{项目名称}/` 下，**绝不写入或注册到 `DshUiClone.slnx`**（宿主解决方案只含框架工程，不含生成产物）。生成逻辑统一用 `DshUiClone.Core.Hmi.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/` 已 gitignore，不入库。
 
 ---
 
