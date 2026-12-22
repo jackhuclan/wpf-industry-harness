@@ -16,15 +16,15 @@ public sealed class ProviderRegistry : IProviderRegistry
     /// <summary>内置 DeepSeek 默认 provider Id（未配置任何 provider 时的回退）。</summary>
     public const string BuiltInProviderId = "deepseek";
 
-    /// <summary>DeepSeek OpenAI 兼容接口默认地址（与 DeepSeekOptions.DefaultBaseUrl 一致）。</summary>
-    public const string DeepSeekBaseUrl = "https://api.deepseek.com";
+    /// <summary>默认服务商 OpenAI 兼容接口地址（内网 DeepSeek V4.1 Flash；与 DeepSeekOptions.DefaultBaseUrl 一致）。</summary>
+    public const string DeepSeekBaseUrl = "http://192.168.3.184:3001/v1";
 
     private readonly object _gate = new();
     private readonly Dictionary<string, ProviderEntry> _providers = new(StringComparer.Ordinal);
     private readonly Func<string?>? _envKeyProvider;
     private string _activeId = BuiltInProviderId;
 
-    /// <summary>构造：注册内置 DeepSeek 默认 provider（无 ApiKey，运行时回退环境变量/安全文件）。</summary>
+    /// <summary>构造：注册内置默认 provider（无 ApiKey，运行时回退环境变量/安全文件）。</summary>
     /// <param name="envKeyProvider">内置 provider 缺 Key 时的回退来源；null 表示回退环境变量/安全文件（生产行为）。</param>
     public ProviderRegistry(Func<string?>? envKeyProvider = null)
     {
@@ -32,9 +32,9 @@ public sealed class ProviderRegistry : IProviderRegistry
         _providers[BuiltInProviderId] = new ProviderEntry
         {
             Id = BuiltInProviderId,
-            Name = "DeepSeek",
+            Name = "DeepSeek-V4.1-Flash",
             BaseUrl = DeepSeekBaseUrl,
-            DefaultModelId = "deepseek-v3",
+            DefaultModelId = "deepseek-v4.1-flash",
             ApiKey = null,
         };
     }

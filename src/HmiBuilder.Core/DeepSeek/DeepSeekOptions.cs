@@ -11,13 +11,13 @@ public sealed class DeepSeekOptions
     /// <summary>环境变量名（推荐）。</summary>
     public const string EnvVarName = "DEEPSEEK_API_KEY";
 
-    /// <summary>DeepSeek OpenAI 兼容接口默认地址。</summary>
-    public const string DefaultBaseUrl = "https://api.deepseek.com";
+    /// <summary>默认服务商 OpenAI 兼容接口地址（内网 DeepSeek V4.1 Flash）。</summary>
+    public const string DefaultBaseUrl = "http://192.168.3.184:3001/v1";
 
-    /// <summary>默认模型 Id（对应 DeepSeek API 的 deepseek-chat）。</summary>
-    public const string DefaultModelId = "deepseek-v3";
+    /// <summary>默认模型 Id（服务商实际模型名，请求时原样透传）。</summary>
+    public const string DefaultModelId = "deepseek-v4.1-flash";
 
-    /// <summary>推理模型 Id（对应 DeepSeek API 的 deepseek-reasoner）。</summary>
+    /// <summary>推理模型 Id（保留兼容 DeepSeek 官方 reasoner 语义）。</summary>
     public const string ReasoningModelId = "deepseek-r1";
 
     /// <summary>默认工作区 Id。</summary>
@@ -39,14 +39,14 @@ public sealed class DeepSeekOptions
     /// <summary>单次请求超时时间。</summary>
     public TimeSpan RequestTimeout { get; init; } = TimeSpan.FromSeconds(120);
 
-    /// <summary>界面可选模型列表。</summary>
+    /// <summary>界面可选模型列表（默认服务商为内网 DeepSeek V4.1 Flash）。</summary>
     public static IReadOnlyList<ModelDto> Models { get; } =
     [
         new ModelDto(DefaultModelId, "DeepSeek-V4.1-Flash", "DeepSeek", false),
         new ModelDto(ReasoningModelId, "DeepSeek-V4-Pro", "DeepSeek", true),
     ];
 
-    /// <summary>默认设置（浅色 / 14px / deepseek-v3）。</summary>
+    /// <summary>默认设置（浅色 / 14px / deepseek-v4.1-flash）。</summary>
     public static SettingsDto DefaultSettings { get; } = new(ThemeMode.Light, 14, DefaultModelId);
 
     /// <summary>工作区种子（本地默认工作区）。</summary>
@@ -55,11 +55,23 @@ public sealed class DeepSeekOptions
         new WorkspaceDto(DefaultWorkspaceId, "默认工作区", "/workspace"),
     ];
 
-    /// <summary>将界面模型 Id 映射为 DeepSeek API 的 model 名称。</summary>
+    /// <summary>
+    /// 将界面模型 Id 映射为服务商 API 的 model 名称：
+    /// DeepSeek 官方别名（deepseek-v3 / deepseek-r1）做兼容转换，其余（含内网自定义模型）原样透传。
+    /// </summary>
     public static string ResolveApiModel(string? modelId)
     {
-        return string.Equals(modelId, ReasoningModelId, StringComparison.Ordinal)
-            ? "deepseek-reasoner"
-            : "deepseek-chat";
+        if (string.IsNullOrWhiteSpace(modelId))
+        {
+            return DefaultModelId;
+        }
+
+        string trimmed = modelId.Trim();
+        return trimmed switch
+        {
+            ReasoningModelId => "deepseek-reasoner",
+            "deepseek-v3" => "deepseek-chat",
+            _ => trimmed,
+        };
     }
 }

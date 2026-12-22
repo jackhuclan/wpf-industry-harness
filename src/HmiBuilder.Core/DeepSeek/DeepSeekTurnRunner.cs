@@ -120,7 +120,7 @@ internal sealed class DeepSeekTurnRunner
         }
         catch (OperationCanceledException)
         {
-            EmitError("Timeout", "请求超时：DeepSeek API 在限定时间内未响应，请稍后重试。");
+            EmitError("Timeout", "请求超时：服务商 API 在限定时间内未响应，请稍后重试。");
         }
         catch (ClientResultException ex)
         {
@@ -128,11 +128,11 @@ internal sealed class DeepSeekTurnRunner
         }
         catch (HttpRequestException ex)
         {
-            EmitError("NetworkError", Redact($"网络异常：无法连接 DeepSeek API（{ex.Message}）"));
+            EmitError("NetworkError", Redact($"网络异常：无法连接服务商 API（{ex.Message}）"));
         }
         catch (TimeoutException)
         {
-            EmitError("Timeout", "请求超时：DeepSeek API 在限定时间内未响应，请稍后重试。");
+            EmitError("Timeout", "请求超时：服务商 API 在限定时间内未响应，请稍后重试。");
         }
         catch (Exception ex)
         {
@@ -252,16 +252,16 @@ internal sealed class DeepSeekTurnRunner
             case 403:
                 EmitError(
                     "AuthFailed",
-                    $"鉴权失败：DeepSeek API Key 无效或无权限（HTTP {status}）。请检查环境变量 {DeepSeekOptions.EnvVarName} 或 secrets.json 配置。");
+                    $"鉴权失败：服务商 API Key 无效或无权限（HTTP {status}）。请检查设置页中的服务商配置，或环境变量 {DeepSeekOptions.EnvVarName} / secrets.json。");
                 break;
             case 429:
                 EmitError("RateLimited", "请求失败：请求过于频繁或额度不足（HTTP 429），请稍后重试。");
                 break;
             case >= 500:
-                EmitError("ServerError", $"请求失败：DeepSeek 服务暂时不可用（HTTP {status}），请稍后重试。");
+                EmitError("ServerError", $"请求失败：服务商暂时不可用（HTTP {status}），请稍后重试。");
                 break;
             default:
-                EmitError("ApiError", Redact($"请求失败：DeepSeek API 返回错误（HTTP {status}）：{ex.Message}"));
+                EmitError("ApiError", Redact($"请求失败：服务商 API 返回错误（HTTP {status}）：{ex.Message}"));
                 break;
         }
     }

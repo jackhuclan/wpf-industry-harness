@@ -26,8 +26,8 @@ public class DeepSeekBackendTests
         var backend = new DeepSeekHarnessBackend();
 
         BootstrapDto boot = await backend.GetBootstrapAsync();
-        Assert.Equal(["deepseek-v3", "deepseek-r1"], boot.Models.Select(m => m.Id).ToArray());
-        Assert.Equal("deepseek-v3", boot.Settings.ModelId);
+        Assert.Equal(["deepseek-v4.1-flash", "deepseek-r1"], boot.Models.Select(m => m.Id).ToArray());
+        Assert.Equal("deepseek-v4.1-flash", boot.Settings.ModelId);
         Assert.Equal("ws_default", boot.ActiveWorkspaceId);
 
         HarnessException badSize = await Assert.ThrowsAsync<HarnessException>(

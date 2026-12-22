@@ -121,7 +121,7 @@ public class SettingsEdgeCaseTests
         Assert.Equal(0, store.SaveCount);
         Assert.Equal(0, changed);
         Assert.Equal(SettingsCoordinator.DefaultSettings, coordinator.Current);
-        Assert.Equal(SettingsCoordinator.DefaultSettings, await backend.GetSettingsAsync());
+        Assert.Equal(MockSeed.DefaultSettings, await backend.GetSettingsAsync());
     }
 
     [Fact]

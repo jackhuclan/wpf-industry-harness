@@ -22,9 +22,9 @@ public class ProviderRegistryTests
         Assert.Equal("deepseek", config.ActiveProviderId);
         ProviderDto builtIn = Assert.Single(config.Providers);
         Assert.Equal("deepseek", builtIn.Id);
-        Assert.Equal("DeepSeek", builtIn.Name);
+        Assert.Equal("DeepSeek-V4.1-Flash", builtIn.Name);
         Assert.True(builtIn.IsCurrent);
-        Assert.Equal("https://api.deepseek.com", builtIn.BaseUrl);
+        Assert.Equal("http://192.168.3.184:3001/v1", builtIn.BaseUrl);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public class ProviderRegistryTests
         Assert.NotNull(credential);
         Assert.Equal("env-key-123", credential!.ApiKey);
         Assert.Equal("deepseek", credential.ProviderId);
-        Assert.Equal("https://api.deepseek.com", credential.BaseUrl);
+        Assert.Equal("http://192.168.3.184:3001/v1", credential.BaseUrl);
     }
 }
 
