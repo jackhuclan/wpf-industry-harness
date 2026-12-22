@@ -1,0 +1,24 @@
+# 统一行尾为 LF（配合 .editorconfig 的 end_of_line = lf）。
+# 修复 core.autocrlf=true 导致工作区 .cs 字面量 \n 被转成 \r\n 的问题。
+
+# 源码与文本类文件：checkout 时强制 LF
+*.cs    text eol=lf
+*.csproj text eol=lf
+*.props text eol=lf
+*.targets text eol=lf
+*.axaml text eol=lf
+*.xaml  text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.mermaid text eol=lf
+*.slnx  text eol=lf
+
+# 二进制文件：不做换行符转换
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.dll  binary
+*.nupkg binary
+*.zip  binary

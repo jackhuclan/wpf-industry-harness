@@ -50,7 +50,7 @@ public static partial class MarkdownParser
                 i++;
                 while (i < lines.Length && !lines[i].Trim().StartsWith("```", StringComparison.Ordinal))
                 {
-                    code.AppendLine(lines[i]);
+                    code.Append(lines[i]).Append('\n');
                     i++;
                 }
 
