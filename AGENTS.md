@@ -103,7 +103,7 @@ projects/                        # 客户项目目录（插件源码入库；产
    - `{项目名称}` 为**占位符**，指代该生成项目的实际名称（如 `PumpScada`），每个项目独占一个子目录。
    - 每个项目目录内须含 `output/{版本}/` 子目录，用于存放该项目**完成装配并编译后生成的产物**（可执行文件、依赖、配置等）；`{版本}` 为**占位符**，指代该次产出的版本号（如 `1.0.0`）。
    - 生成逻辑统一用 `Hmi.Abstractions.Assembly.ProjectPaths` 计算路径，不得硬编码其他位置。`projects/**/output/`、`projects/**/bin/`、`projects/**/obj/` 已 gitignore（产物不入库），但客户定制插件源码（`projects/{项目名称}/plugins/`）入库。
-8. **宿主骨架与 agent 分离（强制）**：宿主骨架工程**独立维护**在 `templates/host-skeleton/`（不在 `HmiBuilder.slnx` 内），作为客户项目的可复制模板。规则：
+8. **宿主骨架与 agent 分离（强制）**：宿主骨架工程**独立维护**在 `templates/host-skeleton/`（在 `HmiBuilder.slnx` 的 `/templates/` 解决方案文件夹下纳入管理，用于统一还原与编译校验，但不属于客户生成产物），作为客户项目的可复制模板。规则：
    - 每接一个客户项目，用 `Hmi.Abstractions.Assembly.ProjectPackager` 从 `templates/host-skeleton/` 复制一份到 `projects/{项目名称}/`，在该目录集成插件并 `dotnet publish` 打包 exe。
    - 运行时契约与装配能力（`Contracts/Bus/Plugins/Assembly/Templates`）由 **`Hmi.Abstractions` NuGet 包**提供，宿主模板通过 `PackageReference` 引用（复制后 `dotnet restore` 从私有源拉取），**不得内嵌契约文件**（避免类型重复）。
    - 客户项目之间**互不干扰**（各自独立复制到独立目录）；打包过程**绝不修改** `templates/host-skeleton/` 里的原始骨架；模板目录不得残留 `bin/`、`obj/` 等构建产物。
@@ -146,6 +146,32 @@ dotnet run --project tests/HmiBuilder.Tests -c Release
 - 静态守卫测试（`tests/HmiBuilder.Tests/Static/ArchitectureGuardTests.cs`）是合规闸门，改动必须让它们通过。
 - 测试用 `xunit.v3`（`[Fact]` / `[Theory]`），时间相关用 `FakeTimeProvider`（`Microsoft.Extensions.TimeProvider.Testing`）。
 - 已知既有问题（不影响本次改动时，如实上报，不擅自扩大改动范围）：详见 §8。
+
+### 6.0 生成项目 exe 的 GUI 实际启动验证（强制）
+
+> 凡是「生成/装配出的上位机项目」（`projects/{项目名称}/`），构建产出 exe 后，**必须做 GUI 实际启动验证**才算交付完成。仅凭「PE 头有效 + 依赖 dll 齐全 + 构建 0 错误」不足以宣称可运行——那只证明「编译产物合法」，不证明「运行时能进入 GUI 事件循环」。
+
+**验证步骤（缺一不可）：**
+
+1. **进程存活验证**：启动 exe，在观察窗口（建议 ≥ 6 秒）内进程须持续存活（`poll() is None`），证明已创建窗口并进入消息循环，而非启动即崩溃。
+   ```bash
+   python src/HmiBuilder/skills/scadaskill/scripts/verify_gui_launch.py \
+     --exe "projects/{项目名称}/output/{版本}/HmiBuilder.Host.exe" --wait-seconds 8
+   ```
+   - 判定：`success=true` / `reason=gui_event_loop_alive`。
+   - 脚本自带超时与进程清理（terminate/kill），**不得留下孤儿进程**。
+2. **主窗口验证**（GUI 平台）：确认主窗口标题非空，证明窗口真实创建（不只是后台进程存活）。Windows 用 PowerShell：
+   ```powershell
+   $p = Start-Process -FilePath "<exe>" -WorkingDirectory "<exe目录>" -PassThru
+   Start-Sleep -Seconds 6; $p.Refresh()
+   $p.MainWindowTitle   # 非空即通过
+   if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+   ```
+3. **清理**：验证结束必须终止测试进程，不留后台驻留。
+
+**回报要求**：报告 exe 绝对路径、字节数、进程存活观察时长、主窗口标题。任一项不通过则回退修复，不得声称「可运行」。
+
+**例外**：无 GUI 的控制台装配工程（如 `HmiBuilder.Core` 单测）不适用本节；仅针对 `OutputType=WinExe` 的生成上位机项目。
 
 ---
 

@@ -38,6 +38,13 @@
     </Project>
   </Folder>
 
+  <Folder Name="/templates/" Id="{AD45D80E-AF91-4D6A-93D6-FB4FAE43B21B}">
+    <Project Path="templates/host-skeleton/Host.csproj" Id="{C9749580-7672-4B18-89B0-750074E4B229}">
+      <Platform Solution="*|x64" Project="Any CPU" />
+      <Platform Solution="*|x86" Project="Any CPU" />
+    </Project>
+  </Folder>
+
   <Folder Name="/tests/" Id="{0AB3BF05-4346-4AA6-1389-037BE0695223}">
     <Project Path="tests/HmiBuilder.Tests/HmiBuilder.Tests.csproj" Id="{9BB1166E-5B97-4EB0-AC52-494A864499A4}">
       <Platform Solution="*|x64" Project="Any CPU" />

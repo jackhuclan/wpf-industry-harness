@@ -23,3 +23,8 @@ secrets.json
 .env
 appsettings.*.local.json
 nuget.sources.json
+/projects/PumpScada/source
+
+# Python 缓存
+__pycache__/
+*.pyc
